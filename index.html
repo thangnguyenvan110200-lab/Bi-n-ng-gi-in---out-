@@ -202,7 +202,7 @@ table.t td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line);
 .modal h4{margin:16px 0 2px;font-size:13px}
 @media print{body.printing .app,body.printing .tip,body.printing .fab{display:none!important}body.printing .modal{position:static;background:none;padding:0}body.printing .modal .sheet{box-shadow:none;max-width:none}body.printing .noprint{display:none}}
 .ov{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow);overflow:auto}
-.ov table{width:100%;border-collapse:collapse;font-size:13px;min-width:900px}
+.ov table{width:100%;border-collapse:collapse;font-size:13px;min-width:980px;table-layout:fixed}
 .ov thead th{position:sticky;top:0;z-index:2;background:var(--surface-2);font-size:11px;font-weight:700;color:var(--text-2);padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 .ov thead th:first-child{text-align:left}
 .ov td{padding:5px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--grid)}
@@ -728,7 +728,7 @@ function side0Events(){
 // =====================================================================
 // PAGE · TỔNG QUAN 6 THÁNG (một bảng)
 // =====================================================================
-const S6={scope:'top10',g:'',q:'',c:'',byCust:true,met:new Set(['gross','reb','net','asp','cu','q'])};
+const S6={open:new Set(),scope:'top10',g:'',q:'',c:'',byCust:true,met:new Set(['gross','reb','net','asp','cu','q'])};
 const OVM=[['gross','Gross FCA','var(--m-fca)'],['reb','Rebate','var(--m-reb)'],['net','Net FCA','var(--m-net)'],['asp','Giá bán','var(--m-price)'],['cu','Lãi / máy',null],['q','SL bán',null]];
 function renderOverview(){
   let skus=S6.scope==='top10'?Object.keys(SKU_BODY).filter(k=>PN[k]):PROD.filter(p=>(PQ[p]||0)>=20);
@@ -739,7 +739,12 @@ function renderOverview(){
   let html='', cur=null;
   L.forEach(x=>{
     if(S6.scope==='top10'&&x.body!==cur){cur=x.body; html+=`<tr class="bd"><td colspan="${M.length+3}"><span class="rank" style="width:24px;height:24px;margin-right:8px;font-size:11px">${String(cur.rank).padStart(2,'0')}</span>${esc(cur.model)} <span style="opacity:.6;font-weight:500">${esc(cur.code)}</span></td></tr>`;}
-    html+=`<tr class="sku"><td colspan="${M.length+3}"><b style="font-size:14px">${esc(x.p)}</b> <span class="muted" style="font-size:12px">${esc(PN[x.p]||'')}</span> <span class="badge" style="margin-left:6px">${fmt(x.tot.q)} máy · ${Object.keys(byKey(x.rows,r=>r.c)).length} khách</span>${x.rows.some(r=>r.bst==='REVIEW')?' <span class="badge warn">có dòng REVIEW</span>':''}</td></tr>`;
+    const isOpen=S6.open.has(x.p)||L.length<=2;
+    html+=`<tr class="sku" data-ov="${esc(x.p)}" role="button" tabindex="0" aria-expanded="${isOpen}" style="cursor:pointer"><td colspan="${M.length+3}"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="chev ${isOpen?'on':''}" aria-hidden="true" style="display:inline-grid;place-items:center">▸</span>
+      <b style="font-size:14px">${esc(x.p)}</b> <span class="muted" style="font-size:12px">${esc(PN[x.p]||'')}</span>
+      <span class="badge">${fmt(x.tot.q)} máy · ${Object.keys(byKey(x.rows,r=>r.c)).length} khách</span>${x.rows.some(r=>r.bst==='REVIEW')?' <span class="badge warn">có dòng REVIEW</span>':''}
+      <span class="num" style="margin-left:auto;display:flex;gap:16px;align-items:center;font-size:12px;color:var(--text-2)"><span>FCA <b style="color:var(--text)">${usd(x.tot.gross,0)}</b></span><span>Rebate <b style="color:var(--m-reb)">${usd(x.tot.reb,0)}</b></span><span>Net <b style="color:var(--m-net)">${usd(x.tot.net,0)}</b></span><span>Giá bán <b style="color:var(--m-price)">${usd(x.tot.asp,0)}</b></span>${profPill(x.tot.cu)}${spark([{v:x.mo.map(a=>a?a.net:null),c:'var(--m-net)'},{v:x.mo.map(a=>a?a.asp:null),c:'var(--m-price)'}],{w:70,h:22})}</span></div></td></tr>`;
     const metricRows=(mo,tot,tag,indent)=>OVM.filter(m=>S6.met.has(m[0])).forEach(([k,lab,col])=>{
       const vals=mo.map(a=>a?(k==='q'?a.q:a[k]):null), avg=k==='q'?tot.q/6:tot[k];
       const first=vals.findIndex(v=>v!=null), last=vals.length-1-[...vals].reverse().findIndex(v=>v!=null);
@@ -748,6 +753,7 @@ function renderOverview(){
         <td class="num avg ${k==='cu'?cls(avg):''}">${k==='q'?fmt(avg,1)+'<small class="muted">/tháng</small>':f(k,avg)}</td>
         <td>${k==='q'?'':spark([{v:vals,c:col||(k==='cu'?'var(--text-2)':'var(--accent)')}],{w:70,h:22})}${first>=0&&last>first&&k!=='q'?`<span class="dl ${(['reb','asp','cu'].includes(k)?vals[last]>vals[first]:vals[last]<vals[first])?'pos':vals[last]===vals[first]?'muted':'neg'}" style="display:inline;margin-left:4px">${vals[last]>vals[first]?'▲':vals[last]<vals[first]?'▼':'■'}${Math.abs(vals[last]-vals[first])>0.5?' '+usd(Math.abs(vals[last]-vals[first]),0):''}</span>`:''}</td></tr>`;
     });
+    if(!isOpen) return;
     metricRows(x.mo,x.tot,'',false);
     if(S6.byCust&&!S6.c){ Object.entries(byKey(x.rows,r=>r.c)).map(([c,r])=>({c,r,tot:agg(r)})).sort((a,b)=>b.tot.q-a.tot.q).forEach(cu=>{
         const mo=M.map((_,i)=>{const r=cu.r.filter(z=>z.mi===i);return r.length?agg(r):null;});
@@ -756,7 +762,7 @@ function renderOverview(){
   });
   const T0=agg(L.flatMap(x=>x.rows));
   $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">TỔNG QUAN · ${ML[0]}–${ML[5]}/2026${S6.g?' · '+S6.g:''}${S6.c?' · KHÁCH '+esc(cl(S6.c)).toUpperCase():''}</div><h1>6 tháng của từng chỉ số, theo mã và khách hàng</h1>
-    <p class="sub">Mỗi mã một khối: dòng đậm là tổng của mã, bên dưới là từng khách hàng mua mã đó, cùng các chỉ số theo tháng. Số = bình quân theo SL các đơn trong tháng (BB/PMD theo PO bundle, NKD theo bảng giá tháng bán). Gạch chân cam = giá đổi so với tháng trước. Trỏ chuột vào ô để xem đủ.</p></div></div>
+    <p class="sub">Bấm vào từng mã (▸) để thả xuống chi tiết. Mỗi mã một khối: dòng đậm là tổng của mã, bên dưới là từng khách hàng mua mã đó, cùng các chỉ số theo tháng. Số = bình quân theo SL các đơn trong tháng (BB/PMD theo PO bundle, NKD theo bảng giá tháng bán). Gạch chân cam = giá đổi so với tháng trước. Trỏ chuột vào ô để xem đủ.</p></div></div>
    <div class="grid kpis">
     <div class="card kpi hl"><div class="l">Mã · SL 6 tháng</div><div class="v num">${L.length} · ${fmt(T0.q)}</div><div class="s">doanh thu ${kusd(T0.rev)}</div></div>
     <div class="card kpi"><div class="l">Gross FCA BQ</div><div class="v num">${usd(T0.gross)}</div><div class="s">/máy</div></div>
@@ -764,17 +770,22 @@ function renderOverview(){
     <div class="card kpi"><div class="l">Giá bán BQ</div><div class="v num" style="color:var(--m-price)">${usd(T0.asp)}</div><div class="s">Net FCA ${usd(T0.net)}</div></div>
     <div class="card kpi"><div class="l">Lãi BQ / máy</div><div class="v num ${cls(T0.cu)}">${sgn(T0.cu)}</div><div class="s">biên ${pct(T0.margin,2)} · ${sgn(T0.contrib,0)}</div></div>
    </div>
-   <div class="ov"><table><thead><tr><th>Mã / chỉ số</th>${ML.map(m=>`<th>${m}/26</th>`).join('')}<th>BQ 6 tháng</th><th style="text-align:left">Xu hướng · đầu→cuối</th></tr></thead><tbody>${html||`<tr><td colspan="${M.length+3}" class="empty">Không có mã khớp</td></tr>`}</tbody></table></div>`;
+   <div class="ov"><table><colgroup><col style="width:200px">${ML.map(()=>'<col>').join('')}<col style="width:120px"><col style="width:150px"></colgroup><thead><tr><th>Mã / chỉ số</th>${ML.map(m=>`<th>${m}/26</th>`).join('')}<th>BQ 6 tháng</th><th style="text-align:left">Xu hướng · đầu→cuối</th></tr></thead><tbody>${html||`<tr><td colspan="${M.length+3}" class="empty">Không có mã khớp</td></tr>`}</tbody></table></div>`;
 }
+function ov6Events(){ $('#page').onclick=e=>{const r=e.target.closest('[data-ov]'); if(r){const k=r.dataset.ov; S6.open.has(k)?S6.open.delete(k):S6.open.add(k); TIPS=[]; renderOverview();}};
+  $('#page').onkeydown=e=>{const r=e.target.closest('[data-ov]'); if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault(); const k=r.dataset.ov; S6.open.has(k)?S6.open.delete(k):S6.open.add(k); TIPS=[]; renderOverview(); document.querySelector(`[data-ov="${k}"]`)?.focus();}}; }
 function side6(){ return `<div class="ctl"><h4>Tổng quan</h4>
   <div class="fl">Phạm vi</div><div class="seg" id="o6s">${[['top10','Top 10 body'],['all','SKU ≥ 20 máy']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S6.scope===v}">${l}</button>`).join('')}</div>
   <div class="fl">Nhóm khách</div><div class="seg" id="o6g">${[['','Tất cả'],['Xuất','Xuất'],['NKD','NKD']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S6.g===v}">${l}</button>`).join('')}</div>
   <div class="fl">Khách hàng</div><select id="o6c"><option value="">Tất cả khách</option>${Object.keys(CUST).filter(c=>SALES.some(s=>s.c===c)).sort((a,b)=>cl(a).localeCompare(cl(b))).map(c=>`<option value="${esc(c)}" ${S6.c===c?'selected':''}>${esc(cl(c))}</option>`).join('')}</select>
   <div class="fl">Tách theo từng khách</div><div class="seg" id="o6b">${[['1','Có'],['0','Không']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${(S6.byCust?'1':'0')===v}">${l}</button>`).join('')}</div>
   <div class="fl">Chỉ số hiển thị</div><div class="chips" id="o6m" style="display:flex;flex-wrap:wrap;gap:4px">${OVM.map(([k,l])=>`<button type="button" class="lgbtn" data-v="${k}" aria-pressed="${S6.met.has(k)}">${l}</button>`).join('')}</div>
-  <div class="fl">Tìm mã / tên</div><input type="search" id="o6q" value="${esc(S6.q)}" placeholder="VD: Z8, VOK130"></div>`; }
+  <div class="fl">Tìm mã / tên</div><input type="search" id="o6q" value="${esc(S6.q)}" placeholder="VD: Z8, VOK130">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="btn" type="button" id="o6open" style="justify-content:center">Mở tất cả</button><button class="btn" type="button" id="o6close" style="justify-content:center">Thu gọn</button></div></div>`; }
 function side6Events(){
   [['#o6s','scope'],['#o6g','g']].forEach(([id,k])=>$(id).onclick=e=>{const b=e.target.closest('button'); if(b){S6[k]=b.dataset.v; route();}});
+  $('#o6open').onclick=()=>{(S6.scope==='top10'?Object.keys(SKU_BODY):PROD).forEach(k=>S6.open.add(k)); TIPS=[]; renderOverview();};
+  $('#o6close').onclick=()=>{S6.open.clear(); TIPS=[]; renderOverview();};
   $('#o6c').onchange=e=>{S6.c=e.target.value; route();};
   $('#o6b').onclick=e=>{const b=e.target.closest('button'); if(b){S6.byCust=b.dataset.v==='1'; route();}};
   $('#o6m').onclick=e=>{const b=e.target.closest('button'); if(!b) return; const k=b.dataset.v; if(S6.met.has(k)){if(S6.met.size>1)S6.met.delete(k);} else S6.met.add(k); route();};
@@ -784,7 +795,7 @@ function side6Events(){
 // =====================================================================
 // router & shell
 // =====================================================================
-const PAGES={overview:[renderOverview,side6,side6Events],board:[renderBoard,side0,side0Events],top10:[renderTop10,side1,side1Events,top10Events],product:[renderProduct,side2,side2Events],compare:[renderCompare,side3,side3Events],
+const PAGES={overview:[renderOverview,side6,side6Events,ov6Events],board:[renderBoard,side0,side0Events],top10:[renderTop10,side1,side1Events,top10Events],product:[renderProduct,side2,side2Events],compare:[renderCompare,side3,side3Events],
   alloc:[()=>{if(S4.p==null)initAlloc(PN[D.scen.p]?D.scen.p:PROD[0]);renderAlloc();},side4,side4Events]};
 function route(){
   let p=location.hash.slice(1); if(!PAGES[p]) p='overview'; const P=PAGES[p]; TIPS=[];
