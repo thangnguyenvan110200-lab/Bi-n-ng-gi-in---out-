@@ -710,7 +710,7 @@ function side0Events(){
 // =====================================================================
 // PAGE · MA TRẬN DEAL 6 THÁNG
 // =====================================================================
-const S5={t:3,metric:'cu',scope:'top10',g:'',only:'',q:'',card:null};
+const S5={mode:'actual',t:3,metric:'cu',scope:'top10',g:'',only:'',q:'',card:null};
 const METRICS5=[['cu','Lãi/máy'],['asp','Giá bán'],['reb','Rebate'],['net','Net FCA'],['gross','Gross FCA']];
 function skuCoverage(p){ // months sold without allocation / PO record
   const al=D.alloc[p]||{}, dm=D.demand[p]||{}, out={noA:[],noP:[]};
@@ -718,11 +718,12 @@ function skuCoverage(p){ // months sold without allocation / PO record
   out.none=!Object.keys(al).length&&!Object.values(dm).some(x=>x.tot); return out; }
 function fcaChange(p){ const pl=D.plist[p]||{}; let last=null; M.forEach((m,i)=>{ if(i&&pl[m]&&pl[M[i-1]]&&pl[m][0]!==pl[M[i-1]][0]) last={i,d:pl[m][0]-pl[M[i-1]][0]}; }); return last; }
 function dealSku(p){
-  const t=S5.t/100, rows=SALES.filter(s=>s.p===p&&(!S5.g||grp(s.c)===S5.g));
+  const rows=SALES.filter(s=>s.p===p&&(!S5.g||grp(s.c)===S5.g)); const all=agg(SALES.filter(s=>s.p===p&&s.bst!=='REVIEW'));
+  const t=S5.mode==='actual'?Math.max(0,all.margin||0):S5.t/100, tl=(t*100).toFixed(1)+'%';
   const pairs=Object.entries(byKey(rows,r=>r.c)).map(([c,r])=>{ const mo=M.map((_,i)=>{const x=r.filter(z=>z.mi===i);return x.length?agg(x):null;}); const tot=agg(r);
     let li=-1; mo.forEach((a,i)=>{if(a)li=i;}); return {c,r,mo,tot,li,L:li>=0?mo[li]:null,acts:[]}; }).sort((a,b)=>b.tot.q-a.tot.q);
   pairs.forEach(x=>{ const L=x.L; if(!L||L.net==null) return; const floor=L.net/(1-t), gap=floor-L.asp, rr=x.tot.q/6, recent=x.li>=4;
-    if(gap>0.5) x.acts.push({sev:L.cu<0?'crit':'warn',type:recent?'price':'stale',val:recent?gap*rr:0,gap,floor,txt:L.cu<0?`Lỗ ${sgn(L.cu)}/máy (${ML[x.li]}) → báo giá ≥ ${usd(floor)} hoặc xin Nikon rebate +${usd(gap)}`:`Dưới biên ${S5.t}% (${ML[x.li]}) → giá sàn ${usd(floor)}, thiếu ${usd(gap)}/máy`});
+    if(gap>0.5) x.acts.push({sev:L.cu<0?'crit':'warn',type:recent?'price':'stale',val:recent?gap*rr:0,gap,floor,txt:L.cu<0?`Lỗ ${sgn(L.cu)}/máy (${ML[x.li]}) → báo giá ≥ ${usd(floor)} hoặc xin Nikon rebate +${usd(gap)}`:`Dưới biên ${S5.mode==='actual'?'thực tế của mã ':''}${tl} (${ML[x.li]}) → giá sàn ${usd(floor)}, thiếu ${usd(gap)}/máy`});
     // rebate: compare only identical bundles (same signature) bought in the same month by other export customers
     if(grp(x.c)==='Xuất'){ const gaps=[];
       M.forEach((_,mi)=>{ const mine=x.r.filter(z=>z.mi===mi&&z.sig); const done=new Set();
@@ -735,7 +736,7 @@ function dealSku(p){
   });
   const cand=pairs.filter(x=>x.tot.q>=5&&x.tot.cu!=null&&x.tot.cu>0).sort((a,b)=>b.tot.cu-a.tot.cu);
   if(cand.length>1) cand[0].acts.unshift({sev:'good',type:'best',val:0,txt:`Lãi/máy cao nhất mã này (${sgn(cand[0].tot.cu)}) → ưu tiên phân bổ`});
-  return {p,pairs,tot:agg(rows),cov:skuCoverage(p),fch:fcaChange(p),body:SKU_BODY[p]};
+  return {p,pairs,tot:agg(rows),cov:skuCoverage(p),fch:fcaChange(p),body:SKU_BODY[p],t,tl};
 }
 function dealList(){
   let skus=S5.scope==='top10'?Object.keys(SKU_BODY).filter(k=>PN[k]):PROD.filter(p=>(PQ[p]||0)>=20);
@@ -747,11 +748,11 @@ function dealList(){
   return L.sort((a,b)=>(a.body?.rank??99)-(b.body?.rank??99)||b.tot.q-a.tot.q);
 }
 function cellColor(cu,ref){ if(cu==null) return ''; const a=Math.min(1,Math.abs(cu)/Math.max(30,ref)); return `background:color-mix(in srgb,var(${cu>=0?'--good':'--crit'}) ${Math.round(12+a*70)}%,var(--surface));color:${a>.6?'#fff':'var(--text)'}`; }
-function cellTip(p,c,a,i){ return `<b class=h>${esc(p)} · ${esc(cl(c))} · ${ML[i]}/2026</b><div class=row><span>SL</span><b>${fmt(a.q)}</b></div><div class=row><span>${sw('var(--m-fca)')}Gross FCA</span><span>${usd(a.gross)}</span></div><div class=row><span>${sw('var(--m-reb)')}Rebate</span><span>${usd(a.reb)} (${pct(a.gross?a.reb/a.gross:null)})</span></div><div class=row><span>${sw('var(--m-net)')}Net FCA</span><span>${usd(a.net)}</span></div><div class=row><span>${sw('var(--m-price)')}Giá bán</span><b>${usd(a.asp)}</b></div><hr><div class=row><span>Lãi/máy</span><b class="${cls(a.cu)}">${sgn(a.cu)}</b></div><div class=row><span>Giá sàn biên ${S5.t}%</span><span>${usd(a.net/(1-S5.t/100))}</span></div>`; }
+function cellTip(p,c,a,i,t,tl){ return `<b class=h>${esc(p)} · ${esc(cl(c))} · ${ML[i]}/2026</b><div class=row><span>SL</span><b>${fmt(a.q)}</b></div><div class=row><span>${sw('var(--m-fca)')}Gross FCA</span><span>${usd(a.gross)}</span></div><div class=row><span>${sw('var(--m-reb)')}Rebate</span><span>${usd(a.reb)} (${pct(a.gross?a.reb/a.gross:null)})</span></div><div class=row><span>${sw('var(--m-net)')}Net FCA</span><span>${usd(a.net)}</span></div><div class=row><span>${sw('var(--m-price)')}Giá bán</span><b>${usd(a.asp)}</b></div><hr><div class=row><span>Lãi/máy</span><b class="${cls(a.cu)}">${sgn(a.cu)}</b></div><div class=row><span>Giá sàn (biên ${tl})</span><span>${usd(a.net/(1-t))}</span></div>`; }
 function flagRows(rows){ const r=rows.filter(z=>z.bst==='REVIEW'||(z.rck&&z.rck!=='OK')); return r.length?[...new Set(r.map(z=>z.bst==='REVIEW'?'PO REVIEW (chưa xác minh)':z.rck))].join(', '):''; }
 function mval(a){ const v=a[S5.metric]; return S5.metric==='cu'?sgn(v,Math.abs(v)<100?1:0):usd(v,0); }
 function renderDeal(){
-  const L=dealList(), t=S5.t/100;
+  const L=dealList(); const tMode=S5.mode==='actual'?'BIÊN THỰC TẾ TỪNG MÃ':'BIÊN MỤC TIÊU '+S5.t.toFixed(1)+'%';
   const acts=L.flatMap(x=>x.pairs.flatMap(y=>y.acts.filter(a=>a.val>0).map(a=>({...a,p:x.p,c:y.c})))).sort((a,b)=>b.val-a.val);
   const lossPairs=L.flatMap(x=>x.pairs).filter(y=>y.L&&y.L.cu<0).length;
   const askRebate=acts.filter(a=>a.type==='reb').reduce((s,a)=>s+a.val,0), askPrice=acts.filter(a=>a.type==='price').reduce((s,a)=>s+a.val,0);
@@ -762,25 +763,25 @@ function renderDeal(){
     const pl=D.plist[x.p]||{}, cov=x.cov;
     const chips=[x.fch?`<span class="chip ${x.fch.d>0?'crit':'good'}">FCA ${x.fch.d>0?'▲':'▼'} ${usd(Math.abs(x.fch.d))} từ ${ML[x.fch.i]}</span>`:'',
       cov.none?'<span class="chip warn">Không có phân bổ & PO</span>':(cov.noA.length||cov.noP.length)?`<span class="chip warn">Thiếu ${cov.noA.length?'phân bổ '+cov.noA.join(','):''}${cov.noA.length&&cov.noP.length?' · ':''}${cov.noP.length?'PO '+cov.noP.join(','):''}</span>`:'<span class="chip good">Phân bổ & PO đủ</span>'].join('');
-    const lastFloor=(()=>{const a=x.tot; return a.net!=null?a.net/(1-t):null;})();
+    const lastFloor=(()=>{const a=x.tot; return a.net!=null?a.net/(1-x.t):null;})();
     body+=`<div class="dm-row dm-sku"><span style="min-width:0"><b style="font-size:14px">${esc(x.p)}</b><small style="display:block;color:var(--text-3);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(PN[x.p]||'')}</small></span>
       ${M.map(m=>{const v=pl[m];return `<span class="dm-fca">${v?`FCA <b>${usd(v[0],0)}</b><br>reb ${usd(v[1],0)}`:'<span class="muted">chưa có<br>bảng giá</span>'}</span>`;}).join('')}
-      <span class="num" style="text-align:right;font-weight:700">${fmt(x.tot.q)}</span><span style="text-align:right">${profPill(x.tot.cu)}</span><span class="num" style="text-align:right;font-size:12px" title="Giá sàn = Net FCA bình quân ÷ (1 − biên mục tiêu)">${usd(lastFloor,0)}</span>
+      <span class="num" style="text-align:right;font-weight:700">${fmt(x.tot.q)}</span><span style="text-align:right">${profPill(x.tot.cu)}</span><span class="num" style="text-align:right;font-size:12px" title="Giá sàn = Net FCA bình quân ÷ (1 − biên ${x.tl})">${usd(lastFloor,0)}<span class="dl muted">biên ${x.tl}</span></span>
       <span class="act" style="flex-direction:row;flex-wrap:wrap;gap:4px">${chips}<button class="btn noprint" type="button" data-card="${esc(x.p)}" style="height:26px;font-size:11px">📄 Phiếu đàm phán</button></span></div>`;
     x.pairs.forEach(y=>{
       body+=`<div class="dm-row"><span style="min-width:0;padding-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><i class="cdot" style="background:${custColor(x.p,y.c)}"></i> <b>${esc(cl(y.c))}</b> <span class="badge">${grp(y.c)}</span></span>
-        ${y.mo.map((a,i)=>{ if(!a) return '<span class="dm-cell e">·</span>'; const fl=flagRows(y.r.filter(z=>z.mi===i)); return `<span class="dm-cell num" style="${cellColor(a.cu,ref)}${fl?';outline:2px dashed var(--warn-text);outline-offset:-2px':''}" data-t="${tid(cellTip(x.p,y.c,a,i)+(fl?`<hr><b style="color:var(--warn-text)">⚠ ${esc(fl)}</b>`:''))}">${fl?'⚠ ':''}${mval(a)}<small>${S5.metric==='cu'?usd(a.asp,0)+' · '+fmt(a.q):fmt(a.q)+' máy'}</small></span>`; }).join('')}
+        ${y.mo.map((a,i)=>{ if(!a) return '<span class="dm-cell e">·</span>'; const fl=flagRows(y.r.filter(z=>z.mi===i)); return `<span class="dm-cell num" style="${cellColor(a.cu,ref)}${fl?';outline:2px dashed var(--warn-text);outline-offset:-2px':''}" data-t="${tid(cellTip(x.p,y.c,a,i,x.t,x.tl)+(fl?`<hr><b style="color:var(--warn-text)">⚠ ${esc(fl)}</b>`:''))}">${fl?'⚠ ':''}${mval(a)}<small>${S5.metric==='cu'?usd(a.asp,0)+' · '+fmt(a.q):fmt(a.q)+' máy'}</small></span>`; }).join('')}
         <span class="num" style="text-align:right">${fmt(y.tot.q)}</span><span style="text-align:right">${profPill(y.tot.cu)}</span>
-        <span class="num" style="text-align:right;font-size:12px">${y.L&&y.L.net!=null?usd(y.L.net/(1-t),0):'–'}</span>
+        <span class="num" style="text-align:right;font-size:12px">${y.L&&y.L.net!=null?usd(y.L.net/(1-x.t),0):'–'}</span>
         <span class="act">${y.acts.map(a=>`<span class="chip ${a.sev}">${esc(a.txt)}${a.val>0?` <b>≈${kusd(a.val)}${a.type==='price'?'/tháng':''}</b>`:a.type==='stale'?' <i>(khách đã ngưng mua)</i>':''}</span>`).join('')||'<span class="chip info">Ổn – giữ giá</span>'}</span></div>`;
     });
   });
-  $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">MA TRẬN DEAL · ${ML[0]}–${ML[5]}/2026 · BIÊN MỤC TIÊU ${S5.t.toFixed(1)}%</div><h1>Mã × khách × 6 tháng – deal gì ngay?</h1>
+  $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">MA TRẬN DEAL · ${ML[0]}–${ML[5]}/2026 · ${tMode}</div><h1>Mã × khách × 6 tháng – deal gì ngay?</h1>
     <p class="sub">Mỗi ô là một tháng của một khách, màu theo lãi/máy (xanh lãi · đỏ lỗ), số theo chỉ số đang chọn. Dòng xám đầu mỗi mã là bảng giá Nikon theo tháng. Cột phải là hành động gợi ý; trỏ chuột vào ô để xem đủ FCA, rebate, Net, giá bán.</p></div></div>
    <div class="grid kpis">
     <div class="card kpi hl"><div class="l">Hành động có giá trị</div><div class="v num">${acts.length}</div><div class="s">${L.length} mã · ${L.reduce((s,x)=>s+x.pairs.length,0)} cặp mã × khách</div></div>
     <div class="card kpi"><div class="l">Cặp đang lỗ (tháng gần nhất)</div><div class="v num neg">${lossPairs}</div><div class="s">giá bán < Net FCA</div></div>
-    <div class="card kpi"><div class="l">Cần tăng giá / xin rebate</div><div class="v num">${kusd(askPrice)}</div><div class="s">mỗi tháng để đạt biên ${S5.t}%</div></div>
+    <div class="card kpi"><div class="l">Cần tăng giá / xin rebate</div><div class="v num">${kusd(askPrice)}</div><div class="s">mỗi tháng để về ${S5.mode==='actual'?'biên thực tế của từng mã':'biên '+S5.t+'%'}</div></div>
     <div class="card kpi"><div class="l">Rebate xin thêm Nikon</div><div class="v num" style="color:var(--m-reb)">${kusd(askRebate)}</div><div class="s">kéo ngang mức khách tốt nhất</div></div>
     <div class="card kpi"><div class="l">Thiếu dữ liệu phân bổ / PO</div><div class="v num">${L.filter(x=>x.cov.none||x.cov.noA.length||x.cov.noP.length).length}<span class="muted" style="font-size:16px"> / ${L.length} mã</span></div><div class="s">xem nhãn vàng ở từng mã</div></div>
    </div>
@@ -788,7 +789,7 @@ function renderDeal(){
      <div style="display:flex;gap:6px"><button class="btn" type="button" id="copyAct">Sao chép</button><button class="btn" type="button" id="csvAct">Xuất CSV</button></div></div>
      <div class="todo" style="margin-top:8px">${acts.slice(0,10).map((a,i)=>`<div class="it"><span class="rk ${i<3?'top':''}">${i+1}</span><b>${esc(a.p)}</b><span><i class="cdot" style="background:${custColor(a.p,a.c)}"></i> ${esc(cl(a.c))}</span><span class="chip ${a.sev}" style="justify-self:start">${esc(a.txt)}</span><b class="num" style="text-align:right">≈ ${usd(a.val,0)}${a.type==='price'?'/tháng':''}</b></div>`).join('')||'<div class="empty">Không có hành động nào trong phạm vi lọc</div>'}</div></div>
    <div class="dm"><div class="dm-row dm-head"><span>Mã / khách hàng</span>${ML.map(m=>`<span>${m}/26</span>`).join('')}<span style="text-align:right">SL 6T</span><span style="text-align:right">Lãi BQ</span><span style="text-align:right">Giá sàn</span><span>Hành động gợi ý</span></div>${body||'<div class="empty">Không có dữ liệu khớp bộ lọc</div>'}</div>
-   <p class="hint" style="margin-top:10px">Ô viền đứt ⚠ = có dòng PO REVIEW hoặc rebate chưa khớp, số tháng đó chưa đáng tin. Giá sàn = Net FCA ÷ (1 − biên mục tiêu), theo tháng mua gần nhất của khách (dòng mã: bình quân 6 tháng). So sánh rebate chỉ giữa khách Xuất (BB/PMD) vì NKD dùng rebate mặc định bảng giá. "Thiếu phân bổ/PO" = tháng có bán nhưng không có dòng trong file Allocation Plan / Monthly PO cùng mã.</p>
+   <p class="hint" style="margin-top:10px">Ô viền đứt ⚠ = có dòng PO REVIEW hoặc rebate chưa khớp, số tháng đó chưa đáng tin. Giá sàn = Net FCA ÷ (1 − biên), biên = ${S5.mode==='actual'?'biên lãi thực tế 6 tháng của chính mã đó, không tính dòng PO REVIEW (mã lỗ → hoà vốn 0%)':'biên tự đặt '+S5.t+'%'}; theo tháng mua gần nhất của khách (dòng mã: bình quân 6 tháng). So sánh rebate chỉ giữa khách Xuất (BB/PMD) vì NKD dùng rebate mặc định bảng giá. "Thiếu phân bổ/PO" = tháng có bán nhưng không có dòng trong file Allocation Plan / Monthly PO cùng mã.</p>
    ${S5.card?dealCard(S5.card):''}`;
   const toCsv=()=>['Ma,Khach,Hanh dong,Gia tri USD'].concat(acts.map(a=>[a.p,cl(a.c),a.txt,Math.round(a.val)].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))).join('\n');
   $('#csvAct').onclick=()=>{const b=new Blob(['﻿'+toCsv()],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download='viec_can_lam_deal.csv';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove();},300);};
@@ -798,32 +799,34 @@ function renderDeal(){
     if(e.target.closest('[data-print]')){document.body.classList.add('printing'); window.print(); setTimeout(()=>document.body.classList.remove('printing'),500);} };
 }
 function dealCard(p){
-  const x=dealSku(p), pl=D.plist[p]||{}, t=S5.t/100;
+  const x=dealSku(p), pl=D.plist[p]||{}, t=x.t;
   const tbl=(title,f,cl2)=>`<h4>${title}</h4><div style="overflow:auto"><table class="t num"><thead><tr><th>Khách</th>${ML.map(m=>`<th>${m}</th>`).join('')}<th>6 tháng</th></tr></thead><tbody>${x.pairs.map(y=>`<tr><td>${esc(cl(y.c))}</td>${y.mo.map((a,i)=>{const fl=a?flagRows(y.r.filter(z=>z.mi===i)):'';return `<td class="${a&&cl2?cl2(a):''}" ${fl?`title="${esc(fl)}"`:''}>${fl?'⚠ ':''}${a?f(a):'–'}</td>`;}).join('')}<td class="${cl2?cl2(y.tot):''}"><b>${f(y.tot)}</b></td></tr>`).join('')}</tbody></table></div>`;
   const asks=x.pairs.flatMap(y=>y.acts.filter(a=>a.type==='price'||a.type==='reb'||a.type==='stale').map(a=>({...a,c:y.c})));
   const needAll=x.tot.net!=null?Math.max(0,x.tot.net-x.tot.asp*(1-t)):null;
   return `<div class="modal" role="dialog" aria-modal="true" aria-label="Phiếu đàm phán ${esc(p)}"><div class="sheet">
-    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><div class="eyebrow">PHIẾU ĐÀM PHÁN · ${ML[0]}–${ML[5]}/2026 · biên mục tiêu ${S5.t}%</div><h2>${esc(p)} · ${esc(PN[p]||'')}</h2><div class="muted" style="font-size:12px">${x.body?esc(x.body.model)+' · Top '+x.body.rank:''} · ${fmt(x.tot.q)} máy · doanh thu ${usd(x.tot.rev,0)} · lãi BQ ${sgn(x.tot.cu)}/máy</div></div>
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><div class="eyebrow">PHIẾU ĐÀM PHÁN · ${ML[0]}–${ML[5]}/2026 · biên ${S5.mode==='actual'?'thực tế của mã':'tự đặt'} ${x.tl}</div><h2>${esc(p)} · ${esc(PN[p]||'')}</h2><div class="muted" style="font-size:12px">${x.body?esc(x.body.model)+' · Top '+x.body.rank:''} · ${fmt(x.tot.q)} máy · doanh thu ${usd(x.tot.rev,0)} · lãi BQ ${sgn(x.tot.cu)}/máy</div></div>
       <div class="noprint" style="display:flex;gap:6px"><button class="btn" type="button" data-print>🖨 In / PDF</button><button class="btn" type="button" data-close>Đóng ✕</button></div></div>
-    <div class="dk num" style="grid-template-columns:repeat(4,1fr)"><div>Net FCA BQ<b>${usd(x.tot.net)}</b></div><div>Giá bán BQ<b>${usd(x.tot.asp)}</b></div><div>Rebate BQ<b>${usd(x.tot.reb)}</b></div><div>Cần thêm/máy để đạt ${S5.t}%<b class="${needAll?'neg':'pos'}">${needAll?usd(needAll):'Đã đạt'}</b></div></div>
+    <div class="dk num" style="grid-template-columns:repeat(4,1fr)"><div>Net FCA BQ<b>${usd(x.tot.net)}</b></div><div>Giá bán BQ<b>${usd(x.tot.asp)}</b></div><div>Rebate BQ<b>${usd(x.tot.reb)}</b></div><div>Cần thêm/máy để đạt ${x.tl}<b class="${needAll?'neg':'pos'}">${needAll?usd(needAll):'Đã đạt'}</b></div></div>
     <h4>Bảng giá Nikon theo tháng</h4><table class="t num"><thead><tr><th></th>${ML.map(m=>`<th>${m}</th>`).join('')}</tr></thead><tbody>
       <tr><td>Gross FCA</td>${M.map(m=>`<td>${usd(pl[m]?.[0])}</td>`).join('')}</tr><tr><td>Rebate bảng giá</td>${M.map(m=>`<td>${usd(pl[m]?.[1])}</td>`).join('')}</tr><tr><td>Net FCA bảng giá</td>${M.map(m=>`<td>${usd(pl[m]?.[2])}</td>`).join('')}</tr></tbody></table>
     ${tbl('Rebate thực nhận / máy theo khách',a=>usd(a.reb))}
     ${tbl('Giá bán / máy theo khách',a=>usd(a.asp))}
     ${tbl('Lãi / máy theo khách',a=>sgn(a.cu),a=>cls(a.cu))}
     ${x.pairs.some(y=>flagRows(y.r))?'<p class="hint" style="margin-top:6px">⚠ = tháng có dòng PO REVIEW hoặc rebate chưa khớp; số lãi tháng đó có thể chưa chính xác.</p>':''}<h4>Đề xuất</h4>${asks.length?`<ol style="margin:4px 0 0 18px;padding:0;font-size:13px">${asks.map(a=>`<li><b>${esc(cl(a.c))}:</b> ${esc(a.txt)} <span class="muted">(≈ ${usd(a.val,0)}${a.type==='price'?'/tháng':''})</span></li>`).join('')}</ol>`:'<p class="hint">Không có điểm cần deal ở biên mục tiêu hiện tại.</p>'}
-    ${needAll?`<p style="font-size:13px;margin-top:10px"><b>Đề xuất với Nikon:</b> tăng rebate hoặc giảm FCA thêm <b>${usd(needAll)}/máy</b> (≈ ${usd(needAll*x.tot.q/6,0)}/tháng theo SL bình quân) để mã này đạt biên ${S5.t}%.</p>`:''}
+    ${needAll?`<p style="font-size:13px;margin-top:10px"><b>Đề xuất với Nikon:</b> tăng rebate hoặc giảm FCA thêm <b>${usd(needAll)}/máy</b> (≈ ${usd(needAll*x.tot.q/6,0)}/tháng theo SL bình quân) để mã này đạt biên ${x.tl}.</p>`:''}
     <p class="hint" style="margin-top:10px">Nguồn: Nikon_Allocation_System (.xlsm). Rebate/FCA BB–PMD theo PO bundle (gồm phụ kiện tặng); NKD theo bảng giá tháng bán.</p></div></div>`;
 }
 function side5(){ return `<div class="ctl"><h4>Ma trận deal</h4>
-  <div class="fl">Biên lãi mục tiêu: <b id="t5v">${S5.t.toFixed(1)}%</b></div><input type="range" id="t5" min="0" max="8" step="0.5" value="${S5.t}" style="height:auto;padding:0">
+  <div class="fl">Giá sàn tính theo</div><div class="seg" id="md5">${[['actual','Biên thực tế'],['manual','Tự đặt %']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S5.mode===v}">${l}</button>`).join('')}</div>
+  ${S5.mode==='manual'?`<div class="fl">Biên tự đặt: <b id="t5v">${S5.t.toFixed(1)}%</b></div><input type="range" id="t5" min="0" max="8" step="0.5" value="${S5.t}" style="height:auto;padding:0">`:'<div class="hint" style="margin:0;font-size:11px">Mỗi mã dùng biên lãi thực tế 6 tháng của chính nó; mã đang lỗ lấy mốc hoà vốn.</div>'}
   <div class="fl">Số trong ô</div><select id="m5">${METRICS5.map(([k,l])=>`<option value="${k}" ${S5.metric===k?'selected':''}>${l}</option>`).join('')}</select>
   <div class="fl">Chỉ hiện</div><div class="seg" id="o5">${[['','Tất cả'],['act','Cần deal'],['loss','Đang lỗ']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S5.only===v}">${l}</button>`).join('')}</div>
   <div class="fl">Phạm vi</div><div class="seg" id="sc5">${[['top10','Top 10 body'],['all','SKU ≥ 20 máy']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S5.scope===v}">${l}</button>`).join('')}</div>
   <div class="fl">Nhóm khách</div><div class="seg" id="g5">${[['','Tất cả'],['Xuất','Xuất'],['NKD','NKD']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S5.g===v}">${l}</button>`).join('')}</div>
   <div class="fl">Tìm mã / tên</div><input type="search" id="q5" value="${esc(S5.q)}" placeholder="VD: Z5II, VOK130"></div>`; }
 function side5Events(){
-  $('#t5').oninput=e=>{S5.t=+e.target.value; $('#t5v').textContent=S5.t.toFixed(1)+'%'; clearTimeout(S5.tm); S5.tm=setTimeout(()=>{TIPS=[];renderDeal();},120);};
+  $('#md5').onclick=e=>{const b=e.target.closest('button'); if(b){S5.mode=b.dataset.v; route();}};
+  if($('#t5')) $('#t5').oninput=e=>{S5.t=+e.target.value; $('#t5v').textContent=S5.t.toFixed(1)+'%'; clearTimeout(S5.tm); S5.tm=setTimeout(()=>{TIPS=[];renderDeal();},120);};
   $('#m5').onchange=e=>{S5.metric=e.target.value; TIPS=[]; renderDeal();};
   [['#o5','only'],['#sc5','scope'],['#g5','g']].forEach(([id,k])=>$(id).onclick=e=>{const b=e.target.closest('button'); if(b){S5[k]=b.dataset.v; route();}});
   let tq; $('#q5').oninput=e=>{clearTimeout(tq); tq=setTimeout(()=>{S5.q=e.target.value; TIPS=[]; renderDeal();},200);};
