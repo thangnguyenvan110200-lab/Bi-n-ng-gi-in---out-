@@ -3,684 +3,706 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nikon Top 10 Body – Dashboard combo BB &amp; PMD</title>
+<title>Nikon Top 10 Body – Giá nhập, giá bán &amp; rebate</title>
 <style>
 :root{
   color-scheme:light;
-  --bg:#f2f2f7; --surface:#ffffff; --surface-2:#f7f7fa; --line:#e3e3e8; --grid:#ececf1;
-  --text:#191919; --text-2:#636366; --text-3:#8e8e93;
+  --bg:#f2f2f7; --surface:#ffffff; --surface-2:#f6f6f9; --line:#e3e3e8; --grid:#ececf1;
+  --text:#191919; --text-2:#5f5f66; --text-3:#8e8e93;
   --accent:#257de0; --accent-soft:#e6f0fc;
   --bb:#257de0; --pmd:#f47230;
-  --good:#0aac23; --good-text:#006c10; --crit:#dc3c3d; --warn-bg:#fff4e0; --warn-text:#8a5200;
-  --radius:16px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);
+  --m-price:#00b894; --m-net:#6a4ce2; --m-gross:#8e8e93; --m-reb:#f2a600; --m-acc:#ee7fac;
+  --good:#0aac23; --good-text:#006c10; --crit:#dc3c3d; --crit-text:#b42324;
+  --good-soft:#e5f6e8; --crit-soft:#fdeaea; --warn-bg:#fff4e0; --warn-text:#8a5200;
+  --radius:18px; --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);
 }
 @media (prefers-color-scheme:dark){
   :root:where(:not([data-theme="light"])){
     color-scheme:dark;
-    --bg:#0f0f11; --surface:#1c1c1e; --surface-2:#232326; --line:#323236; --grid:#2a2a2e;
-    --text:#efefef; --text-2:#a1a1a6; --text-3:#7c7c80;
-    --accent:#338ced; --accent-soft:#16304f;
+    --bg:#0f0f11; --surface:#1c1c1e; --surface-2:#242427; --line:#333337; --grid:#2b2b2f;
+    --text:#efefef; --text-2:#a7a7ac; --text-3:#7c7c80; --accent:#338ced; --accent-soft:#16304f;
     --bb:#338ced; --pmd:#e76624;
-    --good:#0aac23; --good-text:#3fd35a; --crit:#eb6263; --warn-bg:#3a2a0c; --warn-text:#f5c56b;
-    --shadow:0 1px 2px rgba(0,0,0,.4);
+    --m-price:#00a888; --m-net:#9887ef; --m-gross:#8e8e93; --m-reb:#d28e05; --m-acc:#e24d8b;
+    --good:#0aac23; --good-text:#3fd35a; --crit:#eb6263; --crit-text:#ff8a8a;
+    --good-soft:#123a1a; --crit-soft:#3d1818; --warn-bg:#3a2a0c; --warn-text:#f5c56b; --shadow:0 1px 2px rgba(0,0,0,.4);
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#0f0f11; --surface:#1c1c1e; --surface-2:#232326; --line:#323236; --grid:#2a2a2e;
-  --text:#efefef; --text-2:#a1a1a6; --text-3:#7c7c80;
-  --accent:#338ced; --accent-soft:#16304f;
+  --bg:#0f0f11; --surface:#1c1c1e; --surface-2:#242427; --line:#333337; --grid:#2b2b2f;
+  --text:#efefef; --text-2:#a7a7ac; --text-3:#7c7c80; --accent:#338ced; --accent-soft:#16304f;
   --bb:#338ced; --pmd:#e76624;
-  --good:#0aac23; --good-text:#3fd35a; --crit:#eb6263; --warn-bg:#3a2a0c; --warn-text:#f5c56b;
-  --shadow:0 1px 2px rgba(0,0,0,.4);
+  --m-price:#00a888; --m-net:#9887ef; --m-gross:#8e8e93; --m-reb:#d28e05; --m-acc:#e24d8b;
+  --good:#0aac23; --good-text:#3fd35a; --crit:#eb6263; --crit-text:#ff8a8a;
+  --good-soft:#123a1a; --crit-soft:#3d1818; --warn-bg:#3a2a0c; --warn-text:#f5c56b; --shadow:0 1px 2px rgba(0,0,0,.4);
 }
 *{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:150px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 html,body{margin:0;background:var(--bg);color:var(--text);
-  font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  -webkit-font-smoothing:antialiased}
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .num{font-variant-numeric:tabular-nums}
-.wrap{max-width:1320px;margin:0 auto;padding:24px 24px 64px}
-header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
-.eyebrow{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
-h1{font-size:28px;line-height:1.15;margin:4px 0 4px;font-weight:700;letter-spacing:-.01em}
-.sub{color:var(--text-2);margin:0;max-width:760px}
-.icon-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;
-  height:36px;padding:0 14px;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.icon-btn:hover{background:var(--surface-2)}
+.wrap{max-width:1360px;margin:0 auto;padding:24px 24px 64px}
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--text-2)}
+h1{font-size:30px;line-height:1.15;margin:4px 0;font-weight:700;letter-spacing:-.015em}
+.sub{color:var(--text-2);margin:0;max-width:820px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;height:36px;padding:0 14px;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--surface-2)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* Filter bar */
-.filters{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:12px;align-items:center;
-  padding:12px 14px;margin:0 -14px 20px;border-radius:var(--radius);
-  background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(180%) blur(20px);
-  -webkit-backdrop-filter:saturate(180%) blur(20px);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+/* Filter bar (glass layer) */
+.filters{position:sticky;top:8px;z-index:30;margin:0 0 20px;padding:12px 16px 10px;border-radius:var(--radius);
+  background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);
+  border:1px solid color-mix(in srgb,var(--line) 75%,transparent);box-shadow:0 8px 28px rgba(0,0,0,.06)}
+@media (prefers-reduced-transparency:reduce){.filters{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}}
+.frow{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end}
 .field{display:flex;flex-direction:column;gap:4px}
-.field label,.field .lbl{font-size:11px;font-weight:600;color:var(--text-2);letter-spacing:.03em;text-transform:uppercase}
-select,input[type=search]{height:36px;border:1px solid var(--line);background:var(--surface);color:var(--text);
-  border-radius:10px;padding:0 10px;font:inherit;min-width:220px}
-input[type=search]{min-width:200px}
-.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:2px;height:36px}
-.seg button{border:0;background:transparent;color:var(--text-2);font:inherit;font-weight:500;padding:0 12px;border-radius:8px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.field .lbl{font-size:12px;font-weight:600;color:var(--text-2)}
+select{height:36px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:0 10px;font:inherit;min-width:230px}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:2px;height:36px}
+.seg button{border:0;background:transparent;color:var(--text-2);font:inherit;font-weight:500;padding:0 12px;border-radius:10px;cursor:pointer;min-width:44px}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:var(--surface);color:var(--text-2);border-radius:999px;height:30px;padding:0 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--text-2);border-radius:999px;height:32px;padding:0 12px;font:inherit;font-size:13px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--text)}
-.spacer{flex:1}
-.link{background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;padding:0 4px;height:36px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2);height:36px;cursor:pointer}
+.link{background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;height:36px;padding:0 4px}
+nav.sec{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+nav.sec a{font-size:13px;color:var(--text-2);text-decoration:none;padding:4px 10px;border-radius:999px}
+nav.sec a:hover{background:var(--surface-2);color:var(--text)}
+.scope{margin-left:auto;font-size:12px;color:var(--text-2);align-self:center}
 
-/* Cards */
-.grid{display:grid;gap:16px}
-.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}
+/* Layout */
+section.block{margin-bottom:28px}
+.sec-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.sec-h h2{font-size:20px;margin:0;font-weight:700;letter-spacing:-.01em}
+.sec-h p{margin:2px 0 0;color:var(--text-2);font-size:13px;max-width:780px}
+.q{display:inline-block;font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.04em;margin-bottom:2px}
 .card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);padding:18px 20px}
-.card h2{font-size:15px;margin:0 0 2px;font-weight:600}
-.card .hint{font-size:12px;color:var(--text-2);margin:0 0 12px}
-.kpi .k-l{font-size:12px;color:var(--text-2);font-weight:500}
-.kpi .k-v{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
-.kpi .k-s{font-size:12px;color:var(--text-2);margin-top:2px}
-.split{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px;margin-top:10px}
-.split span{display:block;height:100%}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--text-2);flex-wrap:wrap}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.two{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);margin-bottom:16px}
-
-/* Bars */
-.bars{display:flex;flex-direction:column;gap:4px;margin-top:8px}
-.bar-row{display:grid;grid-template-columns:170px 1fr 56px;align-items:center;gap:10px;padding:5px 6px;border-radius:10px;cursor:pointer;border:1px solid transparent}
-.bar-row:hover{background:var(--surface-2)}
-.bar-row.sel{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
-.bar-row.dim{opacity:.38}
-.bar-name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar-name b{font-weight:600}
-.bar-name small{color:var(--text-3);margin-left:4px}
-.bar-track{display:flex;gap:2px;height:14px}
-.bar-track span{height:100%}
-.bar-track span:first-child{border-radius:4px 0 0 4px}
-.bar-track span:last-child{border-radius:0 4px 4px 0}
-.bar-track span:only-child{border-radius:4px}
-.bar-val{text-align:right;font-size:13px;font-weight:600}
-
-/* Trend */
-.trend-grid{display:grid;grid-template-columns:1fr;gap:14px}
-.mini{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
-.mini h3{font-size:12px;font-weight:600;color:var(--text-2);margin:0 0 2px}
-.mini .mv{font-size:20px;font-weight:700}
-.mini .md{font-size:12px;margin-left:6px}
-.up{color:var(--good-text)} .down{color:var(--crit)}
-svg text{fill:var(--text-2);font-size:10px}
-.tip{position:fixed;pointer-events:none;z-index:50;min-width:200px;background:var(--surface);color:var(--text);border:1px solid var(--line);
-  box-shadow:0 8px 24px rgba(0,0,0,.18);border-radius:10px;padding:8px 10px;font-size:12px;display:none;max-width:360px}
-.tip b{display:block;margin-bottom:2px}
-
-/* Body detail */
-.detail-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
-.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--line)}
+.card h3{font-size:15px;margin:0 0 2px;font-weight:600}
+.hint{font-size:12px;color:var(--text-2);margin:0 0 10px}
+.grid{display:grid;gap:16px}
+.muted{color:var(--text-3)}
+.pos{color:var(--good-text)} .neg{color:var(--crit-text)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--text-2);flex-wrap:wrap;align-items:center}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none;vertical-align:-1px;margin-right:5px}
+.sw.ln{height:3px;width:14px;border-radius:2px;vertical-align:3px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--line);white-space:nowrap}
 .badge.warn{background:var(--warn-bg);color:var(--warn-text);border-color:transparent}
-.badge.bb{color:var(--text)} .badge.bb::before,.badge.pmd::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--bb)}
-.badge.pmd{color:var(--text)} .badge.pmd::before{background:var(--pmd)}
-.facts{display:flex;gap:24px;flex-wrap:wrap;margin-top:10px}
-.facts div{font-size:12px;color:var(--text-2)} .facts b{display:block;font-size:18px;color:var(--text)}
+.badge.bb,.badge.pmd{color:var(--text)}
+.badge.bb::before,.badge.pmd::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--bb)}
+.badge.pmd::before{background:var(--pmd)}
+svg text{fill:var(--text-2);font-size:10px}
+
+/* Hero */
+.hero{grid-template-columns:1.5fr repeat(4,minmax(0,1fr))}
+.kpi .k-l{font-size:13px;color:var(--text-2);font-weight:500}
+.kpi .k-v{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:4px;line-height:1.1}
+.kpi .k-s{font-size:12px;color:var(--text-2);margin-top:4px}
+.kpi.main{background:linear-gradient(160deg,var(--surface) 55%,color-mix(in srgb,var(--good) 8%,var(--surface)))}
+.kpi.main.loss{background:linear-gradient(160deg,var(--surface) 55%,color-mix(in srgb,var(--crit) 9%,var(--surface)))}
+.kpi.main .k-v{font-size:44px}
+.kpi .spark{margin-top:8px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.pill.good{background:var(--good-soft);color:var(--good-text)} .pill.bad{background:var(--crit-soft);color:var(--crit-text)}
+.two{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.insights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ins{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface-2);display:flex;gap:10px}
+.ins .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:14px;color:#fff}
+.ins h4{margin:0 0 2px;font-size:13px}
+.ins p{margin:0;font-size:13px;color:var(--text-2)}
+.ins p b{color:var(--text)}
+
+/* bars & rows */
+.rows{display:flex;flex-direction:column}
+.r{display:grid;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:8px}
+.r:last-child{border-bottom:0}
+.r.click{cursor:pointer} .r.click:hover{background:var(--surface-2)}
+.r.sel{background:var(--accent-soft)}
+.r .nm b{font-weight:600} .r .nm small{color:var(--text-3);margin-left:4px;font-size:11px}
+.rh{font-size:11px;font-weight:600;color:var(--text-2);padding:0 6px 6px;border-bottom:1px solid var(--line)}
+.bar{height:12px;border-radius:0 4px 4px 0}
+.rec{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;display:inline-block;white-space:nowrap}
+.rec.bb{background:color-mix(in srgb,var(--bb) 14%,transparent);color:var(--text)}
+.rec.pmd{background:color-mix(in srgb,var(--pmd) 16%,transparent);color:var(--text)}
+.rec.na{background:var(--surface-2);color:var(--text-2)}
+.rec.loss{background:var(--crit-soft);color:var(--crit-text)}
+input[type=range]{width:220px;accent-color:var(--accent)}
+.bignum{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+
+/* small multiples */
+.sm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.smc{border:1px solid var(--line);border-radius:14px;padding:10px 12px 6px;background:var(--surface);cursor:pointer}
+.smc:hover{border-color:var(--accent)}
+.smc .t{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.smc .t span:last-child{font-weight:600}
+
+/* heatmap */
+.hm{width:100%;border-collapse:separate;border-spacing:3px;font-size:12px}
+.hm th{font-weight:600;color:var(--text-2);font-size:11px;text-align:center;padding:4px}
+.hm th.l{text-align:left}
+.hm td{text-align:center;border-radius:8px;padding:8px 4px;font-weight:600;min-width:64px}
+.hm td.l{text-align:left;font-weight:500;background:none;padding-left:2px;min-width:180px}
+.hm td.e{background:var(--surface-2);color:var(--text-3);font-weight:400}
+.hm td.x{background:none;font-weight:500;color:var(--text-2)}
 
 /* Table */
-.tbl-wrap{overflow:auto;border-radius:12px;border:1px solid var(--line)}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{position:sticky;top:0;background:var(--surface-2);text-align:left;font-weight:600;font-size:11px;color:var(--text-2);text-transform:uppercase;letter-spacing:.03em;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
-th.r,td.r{text-align:right}
-th[aria-sort=ascending]::after{content:" ▲";font-size:9px}
-th[aria-sort=descending]::after{content:" ▼";font-size:9px}
-td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
-tr.combo:hover td{background:var(--surface-2)}
-tr.combo td:first-child{width:28px}
-.exp{border:0;background:none;color:var(--text-2);cursor:pointer;width:24px;height:24px;border-radius:6px;font-size:12px}
+.tbl-wrap{overflow:auto;border-radius:12px;border:1px solid var(--line);max-height:720px}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{position:sticky;top:0;z-index:1;background:var(--surface-2);text-align:left;font-weight:600;font-size:12px;color:var(--text-2);padding:10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+table.t th.rt,table.t td.rt{text-align:right}
+table.t th[aria-sort=ascending]::after{content:" ▲";font-size:9px}
+table.t th[aria-sort=descending]::after{content:" ▼";font-size:9px}
+table.t td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.cmb:hover td{background:var(--surface-2)}
+.exp{border:0;background:none;color:var(--text-2);cursor:pointer;width:26px;height:26px;border-radius:7px}
 .exp:hover{background:var(--line)}
-.cfg b{font-weight:600}
-.cfg .sku{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--text-2)}
-tr.part td{background:var(--surface-2);font-size:12px;padding:7px 10px}
-tr.part.ref td{color:var(--text-3)}
-tr.part td.pname{padding-left:22px}
-.role{font-size:11px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);white-space:nowrap}
-.muted{color:var(--text-3)}
-.pos{color:var(--good-text);font-weight:600}.neg{color:var(--crit);font-weight:600}
-.empty{padding:32px;text-align:center;color:var(--text-2)}
-.tbl-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
-.foot{margin-top:24px;font-size:12px;color:var(--text-3)}
-.mpills{display:flex;gap:2px}
-.mpills span{width:14px;height:6px;border-radius:2px;background:var(--grid)}
-.mpills span.on{background:var(--accent)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--text-2)}
+tr.sub td{background:var(--surface-2);font-size:12px;padding:7px 10px}
+tr.sub.ref td{color:var(--text-3)}
+tr.subh td{background:var(--surface-2);font-size:11px;font-weight:600;color:var(--text-2);padding:6px 10px}
 
-
-/* Combo visual section */
-#comboViz{margin-bottom:16px}
-.cv-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.cv-top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
-.cv-panel{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.cv-panel h3{font-size:13px;margin:0 0 2px;font-weight:600}
-.cv-legend{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px}
-.cv-legend button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--text);
-  border-radius:999px;padding:3px 10px 3px 6px;font:inherit;font-size:12px;cursor:pointer;max-width:100%}
-.cv-legend button[aria-pressed=false]{opacity:.4}
-.cv-legend button span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
-.sw{width:12px;height:12px;border-radius:4px;flex:none;display:inline-block}
-.sw.line{height:3px;border-radius:2px;width:14px}
+/* combo visual */
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
 .mcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 14px 8px;position:relative;overflow:hidden}
 .mcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cc)}
-.mcard .mh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.mcard .mt{font-size:13px;font-weight:600;line-height:1.3}
-.mcard .ms{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--text-2);margin-top:2px}
-.mcard .mq{text-align:right;white-space:nowrap}
-.mcard .mq b{font-size:20px;display:block;line-height:1.1}
-.mcard .mq small{color:var(--text-2);font-size:11px}
-.pchips{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 2px}
-.pchips span{font-size:11px;padding:1px 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--text-2)}
-.mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 0}
-.mstats div{font-size:10px;color:var(--text-2);text-transform:none}
-.mstats b{display:block;font-size:13px;color:var(--text)}
-.mleg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--text-2)}
-.mleg span{display:inline-flex;align-items:center;gap:6px}
-.tip .row{display:flex;align-items:center;gap:6px;justify-content:space-between;white-space:nowrap}
-.tip .row span:first-child{display:inline-flex;align-items:center;gap:6px}
-.tip hr{border:0;border-top:1px solid var(--line);margin:5px 0}
-.hl-guide{opacity:0}
-g.hov:hover .hl-guide{opacity:1}
-@media (max-width:1000px){.cv-top{grid-template-columns:1fr}}
+.mh{display:flex;justify-content:space-between;gap:10px}
+.mt{font-size:13px;font-weight:600;line-height:1.3}
+.mq{text-align:right;white-space:nowrap} .mq b{font-size:20px;display:block;line-height:1.1} .mq small{color:var(--text-2);font-size:11px}
+.mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.mstats div{font-size:11px;color:var(--text-2)} .mstats b{display:block;font-size:13px;color:var(--text)}
+.cv-top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.cv-legend{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:8px}
+.cv-legend button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:3px 10px 3px 6px;font:inherit;font-size:12px;cursor:pointer}
+.cv-legend button[aria-pressed=false]{opacity:.4}
+.cv-legend .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
 
-@media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.trend-grid{grid-template-columns:1fr}}
-@media (max-width:560px){.filters{position:static}.mini{grid-template-columns:1fr}.wrap{padding:16px}select,input[type=search]{min-width:0;width:100%}.field{flex:1 1 100%}.bar-row{grid-template-columns:120px 1fr 44px}}
-@media print{.filters{position:static}.icon-btn{display:none}}
+.tip{position:fixed;pointer-events:none;z-index:60;background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.2);border-radius:12px;padding:9px 11px;font-size:12px;display:none;min-width:210px;max-width:380px}
+.tip b.h{display:block;margin-bottom:3px}
+.tip .row{display:flex;gap:12px;justify-content:space-between;white-space:nowrap}
+.tip hr{border:0;border-top:1px solid var(--line);margin:5px 0}
+g.hov .guide{opacity:0} g.hov:hover .guide{opacity:1}
+.empty{padding:28px;text-align:center;color:var(--text-2)}
+.foot{margin-top:28px;font-size:12px;color:var(--text-3)}
+
+@media (max-width:1200px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .main{grid-column:1/-1}.sm{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1000px){.two,.cv-top{grid-template-columns:1fr}.insights{grid-template-columns:1fr}}
+@media (max-width:640px){.wrap{padding:14px}.filters{position:static}.sm{grid-template-columns:repeat(2,minmax(0,1fr))}select{min-width:0;width:100%}.field{flex:1 1 100%}.kpi.main .k-v{font-size:36px}}
+@media print{.filters{position:static}.btn{display:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <div>
-      <div class="eyebrow">Nikon · BB &amp; PMD · 06–11/2026</div>
-      <h1>Top 10 Body – lịch sử combo theo tháng</h1>
-      <p class="sub" id="subline"></p>
-    </div>
-    <button class="icon-btn" id="themeBtn" type="button" aria-label="Đổi giao diện sáng/tối">☀︎ / ☾ Sáng – Tối</button>
-  </header>
+<header class="top">
+  <div>
+    <div class="eyebrow">NIKON · NHÀ PHÂN PHỐI ĐỘC QUYỀN · BB &amp; PMD · T6–T11/2026</div>
+    <h1>Giá nhập, giá bán &amp; rebate – Top 10 Body</h1>
+    <p class="sub">Giá nhập = FCA Nikon gửi hàng tháng. Giá bán = giá cuối bán cho khách. Lãi gộp/máy = Giá bán − (FCA gốc − Rebate). Mọi số bình quân đều tính theo số máy.</p>
+  </div>
+  <button class="btn" id="themeBtn" type="button" aria-label="Đổi giao diện sáng/tối">☀︎ / ☾</button>
+</header>
 
-  <section class="filters" aria-label="Bộ lọc">
-    <div class="field"><label for="fBody">Mã Body</label>
-      <select id="fBody"><option value="">Tất cả 10 body</option></select></div>
-    <div class="field"><span class="lbl" id="custLbl">Khách hàng</span>
-      <div class="seg" role="group" aria-labelledby="custLbl" id="fCust">
-        <button type="button" data-v="" aria-pressed="true">Tất cả</button>
-        <button type="button" data-v="BB" aria-pressed="false">BB</button>
-        <button type="button" data-v="PMD" aria-pressed="false">PMD</button>
-      </div></div>
-    <div class="field"><span class="lbl">Loại cấu hình</span>
-      <div class="chips" id="fType"></div></div>
-    <div class="field"><label for="fSearch">Tìm SKU / cấu hình</label>
-      <input type="search" id="fSearch" placeholder="VD: FTZ, 24–120, VOK130…"></div>
-    <div class="spacer"></div>
+<div class="filters" role="region" aria-label="Bộ lọc">
+  <div class="frow">
+    <div class="field"><label class="lbl" for="fBody">Mã Body</label><select id="fBody"><option value="">Tất cả 10 body</option></select></div>
+    <div class="field"><span class="lbl" id="lCust">Khách hàng</span>
+      <div class="seg" role="group" aria-labelledby="lCust" id="fCust">
+        <button type="button" data-v="" aria-pressed="true">Tất cả</button><button type="button" data-v="BB" aria-pressed="false">BB</button><button type="button" data-v="PMD" aria-pressed="false">PMD</button></div></div>
+    <div class="field"><span class="lbl">Tháng</span><div class="chips" id="fMonth"></div></div>
+    <div class="field"><span class="lbl">Loại cấu hình</span><div class="chips" id="fType"></div></div>
+    <label class="chk"><input type="checkbox" id="fReview"> Bỏ 2 dòng PO đang REVIEW</label>
     <button class="link" id="reset" type="button">Xoá lọc</button>
-  </section>
+  </div>
+  <nav class="sec" aria-label="Mục">
+    <a href="#overview">Tổng quan</a><a href="#price">Giá nhập vs giá bán</a><a href="#customer">Giao cho khách nào</a>
+    <a href="#negotiate">Đàm phán FCA</a><a href="#rebate">Biến động rebate</a><a href="#accessory">Phụ kiện tặng kèm</a>
+    <a href="#combos">Chi tiết cấu hình</a><a href="#quality">Chất lượng dữ liệu</a>
+    <span class="scope" id="scope"></span>
+  </nav>
+</div>
 
-  <section class="grid kpis" id="kpis"></section>
+<section class="block" id="overview">
+  <div class="sec-h"><div><span class="q">BOD · TỔNG QUAN</span><h2>Mình đang lãi bao nhiêu trên mỗi máy?</h2></div></div>
+  <div class="grid hero" id="hero"></div>
+  <div class="grid two" style="margin-top:16px">
+    <div class="card"><h3>Cầu giá 1 máy: từ FCA đến lãi</h3><p class="hint">Bình quân theo số máy trong phạm vi lọc. Trỏ chuột từng thanh để xem số tuyệt đối.</p><div id="bridge"></div></div>
+    <div class="card"><h3>Điểm cần quyết định</h3><p class="hint">Tự tính lại theo bộ lọc hiện tại.</p><div class="insights" id="insights"></div></div>
+  </div>
+</section>
 
-  <section class="grid two">
-    <div class="card">
-      <h2>Số máy bán theo body</h2>
-      <p class="hint">Chạm vào một dòng để lọc theo mã body. Cột chia theo khách hàng.</p>
-      <div class="legend"><span><i style="background:var(--bb)"></i>BB</span><span><i style="background:var(--pmd)"></i>PMD</span></div>
-      <div class="bars" id="bars"></div>
-    </div>
-    <div class="card" id="detail"></div>
-  </section>
+<section class="block" id="price">
+  <div class="sec-h"><div><span class="q">GIÁ NHẬP vs GIÁ BÁN</span><h2 id="priceTitle">Giá nhập ròng và giá bán theo tháng</h2>
+    <p id="priceHint"></p></div>
+    <div class="legend"><span><i class="sw ln" style="background:var(--m-gross)"></i>FCA gốc</span><span><i class="sw ln" style="background:var(--m-net)"></i>Net FCA (giá nhập ròng)</span><span><i class="sw ln" style="background:var(--m-price)"></i>Giá bán</span><span><i class="sw" style="background:color-mix(in srgb,var(--good) 30%,transparent)"></i>Lãi</span><span><i class="sw" style="background:color-mix(in srgb,var(--crit) 30%,transparent)"></i>Lỗ</span></div></div>
+  <div id="priceBody"></div>
+</section>
 
-  <section class="card" id="comboViz" aria-label="Trực quan từng combo"></section>
+<section class="block" id="customer">
+  <div class="sec-h"><div><span class="q">PHÂN BỔ HÀNG</span><h2>Nên ưu tiên giao hàng cho khách nào?</h2>
+    <p>Lãi/máy của BB và PMD trên cùng body. Chấm xa hơn về bên phải là khách lãi hơn. Đề xuất chỉ đưa ra khi cả hai khách cùng mua body đó.</p></div>
+    <div class="legend"><span><i class="sw" style="background:var(--bb);border-radius:50%"></i>BB</span><span><i class="sw" style="background:var(--pmd);border-radius:50%"></i>PMD</span></div></div>
+  <div class="card" id="custBody"></div>
+</section>
 
-  <section class="card">
-    <div class="tbl-tools">
-      <div><h2 id="tblTitle">Combo / bundle / bán riêng</h2>
-        <p class="hint" style="margin:0" id="tblHint"></p></div>
-      <div class="legend">
-        <button class="icon-btn" type="button" id="expandAll">Mở tất cả cấu phần</button>
-      </div>
-    </div>
-    <div class="tbl-wrap">
-      <table id="tbl">
-        <thead><tr>
-          <th scope="col" aria-label="Mở rộng"></th>
-          <th scope="col" data-k="name">Cấu hình</th>
-          <th scope="col" data-k="body">Body</th>
-          <th scope="col" data-k="type">Loại</th>
-          <th scope="col" data-k="customer">KH</th>
-          <th scope="col" class="r" data-k="qty">SL bán</th>
-          <th scope="col" class="r" data-k="share">% body</th>
-          <th scope="col" data-k="months">Tháng có PO</th>
-          <th scope="col" class="r" data-k="fca">FCA gốc</th>
-          <th scope="col" class="r" data-k="rebate">Rebate</th>
-          <th scope="col" class="r" data-k="net">Net FCA</th>
-          <th scope="col" class="r" data-k="price">Giá bán</th>
-          <th scope="col" class="r" data-k="gap">Giá bán − Net</th>
-        </tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <p class="foot" id="note"></p>
-  </section>
+<section class="block" id="negotiate">
+  <div class="sec-h"><div><span class="q">ĐÀM PHÁN VỚI NIKON</span><h2>Cần Nikon giảm FCA / tăng rebate bao nhiêu?</h2>
+    <p>Kéo biên lãi mục tiêu: dashboard tính giá nhập ròng tối đa cho phép = Giá bán × (1 − biên mục tiêu), và khoản chênh cần đàm phán trên đúng sản lượng đã bán.</p></div>
+    <div class="field"><label class="lbl" for="target">Biên lãi mục tiêu: <b id="targetVal"></b></label><input type="range" id="target" min="0" max="8" step="0.5" value="3"></div></div>
+  <div class="card" id="negBody"></div>
+</section>
+
+<section class="block" id="rebate">
+  <div class="sec-h"><div><span class="q">REBATE</span><h2 id="rebTitle">Rebate biến động thế nào theo tháng?</h2>
+    <p id="rebHint"></p></div>
+    <div class="seg" role="group" aria-label="Đơn vị rebate" id="rebUnit"><button type="button" data-v="pct" aria-pressed="true">% FCA gốc</button><button type="button" data-v="usd" aria-pressed="false">$/máy</button></div></div>
+  <div class="card" id="rebBody"></div>
+</section>
+
+<section class="block" id="accessory">
+  <div class="sec-h"><div><span class="q">CHI PHÍ ẨN</span><h2>Phụ kiện tặng kèm đang ăn vào lãi</h2>
+    <p>FTZ II, pin EN-EL15C… bán kèm với giá 0 nhưng vẫn có FCA. So sánh chi phí phụ kiện/máy với lãi/máy để biết nên xin Nikon tài trợ phụ kiện hay bỏ quà tặng.</p></div>
+    <div class="legend"><span><i class="sw" style="background:var(--m-acc)"></i>Phụ kiện/máy</span><span><i class="sw" style="background:var(--good)"></i>Lãi/máy</span><span><i class="sw" style="background:var(--crit)"></i>Lỗ/máy</span></div></div>
+  <div class="card" id="accBody"></div>
+</section>
+
+<section class="block" id="combos">
+  <div class="sec-h"><div><span class="q">DRILL-DOWN</span><h2 id="cmbTitle">Chi tiết từng cấu hình</h2><p id="cmbHint"></p></div></div>
+  <div id="comboViz"></div>
+  <div class="card" style="margin-top:16px">
+    <div class="tbl-wrap"><table class="t" id="tbl"><thead><tr>
+      <th aria-label="Mở rộng"></th><th data-k="name">Cấu hình</th><th data-k="rank">Body</th><th data-k="customer">KH</th>
+      <th class="rt" data-k="q">SL</th><th class="rt" data-k="rev">Doanh thu</th><th class="rt" data-k="gU">FCA gốc/máy</th>
+      <th class="rt" data-k="aU">Phụ kiện/máy</th><th class="rt" data-k="rU">Rebate/máy</th><th class="rt" data-k="rPct">Rebate %</th>
+      <th class="rt" data-k="nU">Net FCA/máy</th><th class="rt" data-k="pU">Giá bán/máy</th><th class="rt" data-k="mU">Lãi/máy</th>
+      <th class="rt" data-k="mPct">Biên</th><th class="rt" data-k="m">Lãi gộp</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="block" id="quality">
+  <div class="sec-h"><div><span class="q">KIỂM SOÁT</span><h2>Chất lượng dữ liệu</h2><p>Các dòng PO có trạng thái REVIEW hoặc rebate ghi nhận khác rebate gốc. Nên đối chiếu trước khi dùng số để đàm phán.</p></div></div>
+  <div class="card" id="qBody"></div>
+</section>
+
+<p class="foot">Nguồn: Nikon_Top10_Body_Combo_BB_PMD.xlsx · sheet “PO Combo” (số liệu từng dòng PO theo tháng) và “Top 10 Body” (cấu trúc combo, cấu phần). * = mã body quy ước, cần xác nhận. Đơn vị USD.</p>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
 const DATA = __DATA__;
 const M = DATA.months, ML = M.map(m=>'T'+(+m.slice(5)));
-const fmt = (v,d=0)=> v==null||isNaN(v) ? '–' : v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
-const usd = v => v==null ? '–' : '$'+fmt(v, Math.abs(v)<100 && v%1 ? 1 : 0);
-const lastIdx = a => { for(let i=a.length-1;i>=0;i--) if(a[i]!=null) return i; return -1; };
-const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const TYPES = ['Bán riêng','Kit + phụ kiện','Body + phụ kiện / lens'];
-const typeName = t => t==='Body + combo' ? 'Body + phụ kiện / lens' : t;
-
-// Flatten combos
-const combos = [];
-DATA.bodies.forEach(b => b.combos.forEach((c,i) => {
-  const li = lastIdx(c.price);
-  const fca = li>=0 ? c.fca[li] : null, reb = li>=0 ? c.rebate[li] : null, price = li>=0 ? c.price[li] : null;
-  const net = fca!=null && reb!=null ? fca-reb : null;
-  combos.push({ id:b.code+'-'+i, body:b.code, model:b.model, rank:b.rank, sku:c.sku, name:c.name, type:typeName(c.type),
-    customer:c.customer, qty:c.qty, share:c.qty/b.qty, review:c.review, parts:c.parts,
-    seriesPrice:c.price, seriesFca:c.fca, seriesReb:c.rebate,
-    monthsOn:c.price.map((v,k)=>v!=null || c.fca[k]!=null), months:c.price.filter(v=>v!=null).length,
-    lastMonth: li>=0 ? ML[li] : null, fca, rebate:reb, net, price, gap: price!=null && net!=null ? price-net : null });
-}));
-
-// State
-const S = { body:'', cust:'', types:new Set(), q:'', sort:{k:'qty',dir:-1}, open:new Set() };
-try{ const u=new URLSearchParams(location.hash.slice(1)); S.body=u.get('body')||''; S.cust=u.get('kh')||''; }catch(e){}
-
 const $ = s => document.querySelector(s);
-const fBody = $('#fBody');
-DATA.bodies.forEach(b => fBody.insertAdjacentHTML('beforeend',
-  `<option value="${b.code}">${String(b.rank).padStart(2,'0')} · ${b.code}${b.conv?'*':''} · ${esc(b.model)}</option>`));
-$('#fType').innerHTML = TYPES.map(t=>`<button type="button" class="chip" aria-pressed="false" data-v="${t}">${t}</button>`).join('');
-$('#subline').textContent = 'Dữ liệu chốt, đơn vị USD · ' + fmt(DATA.bodies.reduce((s,b)=>s+b.qty,0)) + ' máy · ' + combos.length + ' cấu hình theo khách hàng.';
-$('#note').innerHTML = esc(DATA.meta.note) + ' Giá trị ở bảng là của <b>tháng gần nhất có PO</b> cho từng cấu hình. “Giá bán − Net” = Giá bán − (FCA gốc − Rebate).';
-
-function filtered(ignoreBody){
-  const q = S.q.trim().toLowerCase();
-  return combos.filter(c =>
-    (ignoreBody || !S.body || c.body===S.body) &&
-    (!S.cust || c.customer===S.cust) &&
-    (!S.types.size || S.types.has(c.type)) &&
-    (!q || (c.sku+' '+c.name+' '+c.body+' '+c.model+' '+c.parts.map(p=>p.sku+' '+p.name).join(' ')).toLowerCase().includes(q)));
-}
-
-function syncControls(){
-  fBody.value = S.body;
-  document.querySelectorAll('#fCust button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===S.cust));
-  document.querySelectorAll('#fType .chip').forEach(b=>b.setAttribute('aria-pressed', S.types.has(b.dataset.v)));
-  $('#fSearch').value = S.q;
-  try{ history.replaceState(null,'', '#'+new URLSearchParams({...(S.body&&{body:S.body}),...(S.cust&&{kh:S.cust})}).toString()); }catch(e){}
-}
-
-function renderKpis(rows){
-  const qty = rows.reduce((s,c)=>s+c.qty,0);
-  const bb = rows.filter(c=>c.customer==='BB').reduce((s,c)=>s+c.qty,0), pmd = qty-bb;
-  const bodies = new Set(rows.map(c=>c.body)).size;
-  const withGap = rows.filter(c=>c.gap!=null);
-  const wGap = withGap.reduce((s,c)=>s+c.gap*c.qty,0)/Math.max(1,withGap.reduce((s,c)=>s+c.qty,0));
-  const review = rows.filter(c=>c.review).length;
-  $('#kpis').innerHTML = `
-   <div class="card kpi"><div class="k-l">Số máy bán</div><div class="k-v num">${fmt(qty)}</div>
-     <div class="k-s">${bodies} body · 06–11/2026</div></div>
-   <div class="card kpi"><div class="k-l">Cấu hình (combo / bán riêng)</div><div class="k-v num">${rows.length}</div>
-     <div class="k-s">${review? `<span class="badge warn">⚠ ${review} cần kiểm tra</span>` : 'Không có dòng cần kiểm tra'}</div></div>
-   <div class="card kpi"><div class="k-l">Tỷ trọng BB / PMD</div>
-     <div class="k-v num" style="font-size:22px;margin-top:8px">${qty? Math.round(bb/qty*100):0}% <span class="muted" style="font-weight:500">/</span> ${qty? Math.round(pmd/qty*100):0}%</div>
-     <div class="split" aria-hidden="true">${bb?`<span style="flex:${bb};background:var(--bb)"></span>`:''}${pmd?`<span style="flex:${pmd};background:var(--pmd)"></span>`:''}</div>
-     <div class="k-s num">BB ${fmt(bb)} · PMD ${fmt(pmd)} máy</div></div>
-   <div class="card kpi"><div class="k-l">Giá bán − Net FCA (bình quân theo SL)</div>
-     <div class="k-v num ${wGap>=0?'':'neg'}">${withGap.length? (wGap>=0?'+':'−')+'$'+fmt(Math.abs(wGap)) : '–'}</div>
-     <div class="k-s">mỗi máy, tháng gần nhất của từng cấu hình</div></div>`;
-}
-
-function renderBars(){
-  const rows = filtered(true);
-  const per = DATA.bodies.map(b=>{
-    const r = rows.filter(c=>c.body===b.code);
-    return {b, bb:r.filter(c=>c.customer==='BB').reduce((s,c)=>s+c.qty,0), pmd:r.filter(c=>c.customer==='PMD').reduce((s,c)=>s+c.qty,0), n:r.length};
-  });
-  const max = Math.max(1,...per.map(p=>p.bb+p.pmd));
-  $('#bars').innerHTML = per.map(p=>{
-    const t=p.bb+p.pmd, sel=S.body===p.b.code, dim=S.body&&!sel;
-    return `<div class="bar-row ${sel?'sel':''} ${dim?'dim':''}" role="button" tabindex="0" data-body="${p.b.code}"
-       aria-pressed="${sel}" aria-label="${p.b.model} ${p.b.code}: ${t} máy, BB ${p.bb}, PMD ${p.pmd}">
-      <div class="bar-name"><b>${esc(p.b.model)}</b><small>${p.b.code}${p.b.conv?'*':''}</small></div>
-      <div class="bar-track" style="width:${t/max*100}%">${p.bb?`<span style="flex:${p.bb};background:var(--bb)" data-tip="BB|${p.bb}|${p.b.model}"></span>`:''}${p.pmd?`<span style="flex:${p.pmd};background:var(--pmd)" data-tip="PMD|${p.pmd}|${p.b.model}"></span>`:''}</div>
-      <div class="bar-val num">${t?fmt(t):'–'}</div></div>`;
-  }).join('');
-}
-
-function lineChart(series, opts={}){
-  const W=420,H=84,pl=12,pr=12,pt=10,pb=18;
-  const vals = series.flatMap(s=>s.v).filter(v=>v!=null);
-  if(!vals.length) return '<div class="muted" style="height:84px;display:grid;place-items:center">Không có dữ liệu</div>';
-  let lo=Math.min(...vals), hi=Math.max(...vals); const pad=(hi-lo||hi*.1||1)*.25; lo-=pad; hi+=pad;
-  const x=i=>pl+i*(W-pl-pr)/(M.length-1), y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
-  let g='';
-  for(let i=0;i<M.length;i++) g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${pt}" y2="${H-pb}" stroke="var(--grid)" stroke-width="1"/><text x="${x(i)}" y="${H-4}" text-anchor="middle">${ML[i]}</text>`;
-  series.forEach(s=>{
-    let d='',pen=false;
-    s.v.forEach((v,i)=>{ if(v==null){pen=false;return;} d+=(pen?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1); pen=true; });
-    g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    s.v.forEach((v,i)=>{ if(v!=null) g+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${s.c}" stroke="var(--surface)" stroke-width="2"/>`; });
-  });
-  // hover columns
-  for(let i=0;i<M.length;i++){
-    const tip = ML[i]+'/2026|'+series.map(s=>s.n+': '+(s.v[i]==null?'–':usd(s.v[i]))).join('|');
-    g+=`<rect x="${x(i)-(W/M.length)/2}" y="0" width="${W/M.length}" height="${H}" fill="transparent" data-tip2="${esc(tip)}"/>`;
-  }
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(opts.label||'')}">${g}</svg>`;
-}
-
-function mini(title, arr, color, invert){
-  const li=lastIdx(arr); let fi=-1; for(let i=0;i<arr.length;i++) if(arr[i]!=null){fi=i;break;}
-  const last = li>=0?arr[li]:null, first=fi>=0?arr[fi]:null;
-  const ch = last!=null&&first!=null&&li!==fi ? last-first : null;
-  const good = ch==null?null:(invert? ch<0 : ch>0);
-  return `<div class="mini"><div><h3>${title}</h3><div class="mv num">${usd(last)} <span class="muted" style="font-size:12px;font-weight:500">${li>=0?ML[li]:''}</span></div>
-    ${ch!=null&&Math.abs(ch)>=.5?`<div class="md num ${good?'up':'down'}" style="margin:0">${ch>0?'▲':'▼'} ${usd(Math.abs(ch))} so với ${ML[fi]}</div>`:''}</div>
-    ${lineChart([{n:title,v:arr,c:color}],{label:title+' theo tháng'})}</div>`;
-}
-
-function renderDetail(rows){
-  const el=$('#detail');
-  if(!S.body){
-    // overview: top configs
-    const top=[...rows].sort((a,b)=>b.qty-a.qty).slice(0,6);
-    const types = TYPES.map(t=>({t,q:rows.filter(c=>c.type===t).reduce((s,c)=>s+c.qty,0),n:rows.filter(c=>c.type===t).length}));
-    const tot = types.reduce((s,t)=>s+t.q,0)||1;
-    el.innerHTML = `<h2>Cơ cấu cấu hình</h2><p class="hint">Chọn một body để xem diễn biến giá và các combo của mã đó.</p>
-      ${types.map(t=>`<div style="margin:10px 0 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${t.t} <span class="muted">· ${t.n} cấu hình</span></span><b class="num">${fmt(t.q)} máy · ${Math.round(t.q/tot*100)}%</b></div>
-        <div style="height:8px;background:var(--grid);border-radius:4px;margin-top:6px"><div style="height:100%;width:${t.q/tot*100}%;background:var(--accent);border-radius:4px"></div></div></div>`).join('')}
-      <h2 style="margin-top:22px">Cấu hình bán nhiều nhất</h2>
-      <div style="margin-top:6px">${top.map(c=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px">
-        <span><span class="badge ${c.customer.toLowerCase()}">${c.customer}</span> ${esc(c.name)}</span><b class="num">${fmt(c.qty)}</b></div>`).join('')||'<div class="empty">Không có cấu hình khớp bộ lọc</div>'}</div>`;
-    return;
-  }
-  const b = DATA.bodies.find(x=>x.code===S.body);
-  const r = rows; const q=r.reduce((s,c)=>s+c.qty,0);
-  const skus = [...new Set(b.combos.map(c=>c.sku))];
-  const net = b.fca.map((v,i)=>v!=null&&b.rebate[i]!=null? v-b.rebate[i]:null);
-  el.innerHTML = `<div class="detail-head"><div>
-      <div class="eyebrow">Hạng ${String(b.rank).padStart(2,'0')} · ${b.customers}</div>
-      <h2 style="font-size:22px;margin-top:2px">${esc(b.model)} <span class="muted" style="font-weight:500;font-size:15px">${b.code}${b.conv?'*':''}</span></h2>
-      ${b.conv?'<span class="badge warn" style="margin-top:6px">* Mã body quy ước – cần xác nhận</span>':''}
-    </div><button class="icon-btn" type="button" id="clearBody">✕ Bỏ chọn</button></div>
-    <div class="facts">
-      <div><b class="num">${fmt(q)}</b>máy${S.cust?' ('+S.cust+')':''}</div>
-      <div><b class="num">${r.length}</b>cấu hình</div>
-      <div><b class="num">${skus.length}</b>SKU bán: ${skus.join(', ')}</div>
-    </div>
-    <p class="hint" style="margin:14px 0 8px">Bình quân body theo số máy, gộp BB + PMD (cấp 1 trong file).</p>
-    <div class="trend-grid">
-      ${mini('Giá bán', b.price, 'var(--accent)')}
-      ${mini('FCA gốc', b.fca, 'var(--text-2)', true)}
-      ${mini('Net FCA (FCA − rebate)', net, 'var(--pmd)', true)}
-    </div>`;
-  $('#clearBody').onclick=()=>{S.body='';render();};
-}
-
-function partRows(c){
-  return c.parts.map(p=>{
-    const li=lastIdx(p.fca), ref=p.role==='Tham chiếu';
-    return `<tr class="part ${ref?'ref':''}" data-parent="${c.id}"><td></td>
-      <td class="pname" colspan="3"><span class="sku" style="font-family:ui-monospace,Menlo,monospace">${esc(p.sku)}</span> · ${esc(p.name)}</td>
-      <td><span class="role">${esc(p.role)}</span></td><td></td><td></td>
-      <td><div class="mpills">${p.fca.map(v=>`<span class="${v!=null?'on':''}"></span>`).join('')}</div></td>
-      <td class="r num">${li>=0?usd(p.fca[li]):'–'}</td>
-      <td class="r num">${lastIdx(p.rebate)>=0?usd(p.rebate[lastIdx(p.rebate)]):'–'}</td><td></td>
-      <td class="r num">${lastIdx(p.price)>=0?usd(p.price[lastIdx(p.price)]):'–'}</td><td></td></tr>`;
-  }).join('');
-}
-
-function renderTable(rows){
-  const {k,dir}=S.sort;
-  const sorted=[...rows].sort((a,b)=>{
-    let x=a[k],y=b[k]; if(k==='body'){x=a.rank;y=b.rank;}
-    if(x==null) return 1; if(y==null) return -1;
-    return (typeof x==='string'? x.localeCompare(y,'vi') : x-y)*dir || a.rank-b.rank || b.qty-a.qty;
-  });
-  document.querySelectorAll('#tbl th[data-k]').forEach(th=>th.setAttribute('aria-sort', th.dataset.k===k?(dir>0?'ascending':'descending'):'none'));
-  const b = S.body && DATA.bodies.find(x=>x.code===S.body);
-  $('#tblTitle').textContent = b ? `Combo / bundle / bán riêng của ${b.model} (${b.code})` : 'Combo / bundle / bán riêng – tất cả body';
-  $('#tblHint').textContent = `${rows.length} cấu hình · ${fmt(rows.reduce((s,c)=>s+c.qty,0))} máy. Bấm ▸ để xem cấu phần trên PO; dòng xám là giá tham chiếu trong kit (không cộng lại).`;
-  const tb=$('#tbl tbody');
-  if(!rows.length){ tb.innerHTML='<tr><td colspan="13" class="empty">Không có cấu hình nào khớp bộ lọc. <button class="link" onclick="resetAll()">Xoá lọc</button></td></tr>'; return; }
-  tb.innerHTML = sorted.map(c=>{
-    const open=S.open.has(c.id);
-    return `<tr class="combo" data-id="${c.id}">
-      <td><button class="exp" type="button" aria-expanded="${open}" aria-label="Xem cấu phần">${open?'▾':'▸'}</button></td>
-      <td class="cfg"><b>${esc(c.name)}</b> ${c.review?'<span class="badge warn">⚠ Cần KT</span>':''}<div class="sku">${c.sku}</div></td>
-      <td>${esc(c.model)}<div class="sku muted" style="font-family:ui-monospace,Menlo,monospace;font-size:11px">${c.body}</div></td>
-      <td><span class="badge">${c.type}</span></td>
-      <td><span class="badge ${c.customer.toLowerCase()}">${c.customer}</span></td>
-      <td class="r num"><b>${fmt(c.qty)}</b></td>
-      <td class="r num">${Math.round(c.share*100)}%</td>
-      <td><div class="mpills" title="${c.monthsOn.map((o,i)=>o?ML[i]:null).filter(Boolean).join(', ')}">${c.monthsOn.map(o=>`<span class="${o?'on':''}"></span>`).join('')}</div>
-        <div class="muted" style="font-size:11px">gần nhất ${c.lastMonth||'–'}</div></td>
-      <td class="r num">${usd(c.fca)}</td>
-      <td class="r num">${usd(c.rebate)}</td>
-      <td class="r num">${usd(c.net)}</td>
-      <td class="r num"><b>${usd(c.price)}</b></td>
-      <td class="r num ${c.gap==null?'':c.gap>=0?'pos':'neg'}">${c.gap==null?'–':(c.gap>=0?'+':'−')+'$'+fmt(Math.abs(c.gap))}</td>
-    </tr>${open?partRows(c):''}`;
-  }).join('');
-  $('#expandAll').textContent = rows.every(c=>S.open.has(c.id)) ? 'Thu gọn cấu phần' : 'Mở tất cả cấu phần';
-}
-
-
-// ===== Combo visualisation =====
-const PAL = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
-const PAL_D = ['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263'];
-const MEAS = {fca:{n:'FCA gốc',c:0}, rebate:{n:'Rebate',c:1}, price:{n:'Giá bán',c:2}, net:{n:'Net FCA',c:6}};
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = (v,d=0)=> v==null||!isFinite(v) ? '–' : v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd = (v,d)=> v==null||!isFinite(v) ? '–' : (v<0?'−':'')+'$'+fmt(Math.abs(v), d??(Math.abs(v)<100?1:0));
+const sgn = (v,d)=> v==null||!isFinite(v) ? '–' : (v>0?'+':v<0?'−':'')+'$'+fmt(Math.abs(v), d??(Math.abs(v)<100?1:0));
+const kusd = v => v==null||!isFinite(v)?'–':(v<0?'−':'')+'$'+(Math.abs(v)>=1e6? (Math.abs(v)/1e6).toFixed(2)+'M' : Math.abs(v)>=1e3? (Math.abs(v)/1e3).toFixed(Math.abs(v)>=1e5?0:1)+'k' : fmt(Math.abs(v)));
+const pct = (v,d=1)=> v==null||!isFinite(v)?'–':(v*100).toFixed(d)+'%';
+const cls = v => v==null?'':v>=0?'pos':'neg';
 const isDark = ()=> document.documentElement.dataset.theme ? document.documentElement.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+const PAL=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'], PAL_D=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263'];
 const pal = i => (isDark()?PAL_D:PAL)[i];
-const MEASURE_OPTS = [['price','Giá bán'],['fca','FCA gốc'],['rebate','Rebate'],['net','Net FCA'],['gap','Giá bán − Net']];
-S.measure='price'; S.hidden=new Set();
-let TIPS=[];
-const tipId = h => (TIPS.push(h), TIPS.length-1);
-const swatch = (c,line)=>`<i class="sw ${line?'line':''}" style="background:${c}"></i>`;
+const SEQ=['#cce3fd','#b6d5f8','#9dc8f7','#84b9f3','#6aabf1','#519ced','#338ced','#257de0','#2370cd','#1b64be','#1757ac','#0f4a96'];
+let TIPS=[]; const tipId=h=>(TIPS.push(h),TIPS.length-1);
+const swatch=(c,ln)=>`<i class="sw ${ln?'ln':''}" style="background:${c}"></i>`;
 
-function seriesOf(c,k){
-  const net=c.seriesFca.map((v,i)=>v!=null&&c.seriesReb[i]!=null? v-c.seriesReb[i]:null);
-  if(k==='price') return c.seriesPrice; if(k==='fca') return c.seriesFca; if(k==='rebate') return c.seriesReb;
-  if(k==='net') return net;
-  return c.seriesPrice.map((v,i)=>v!=null&&net[i]!=null? v-net[i]:null);
-}
-function comboColors(bodyCode){
-  // fixed per body: ordered by qty (all customers), so colours never change with filters
-  const all = combos.filter(c=>c.body===bodyCode).sort((a,b)=>b.qty-a.qty);
-  const m={}; all.forEach((c,i)=> m[c.id] = i<8 ? pal(i) : 'var(--text-3)'); return m;
-}
-const shortName = c => c.name.replace(/\s*\(bán riêng\)/,' (riêng)');
+// ---------- model ----------
+const BODY={}; DATA.bodies.forEach(b=>BODY[b.code]=b);
+const COMBO={}; DATA.bodies.forEach(b=>b.combos.forEach(c=>COMBO[c.id]={...c,body:b.code,model:b.model,rank:b.rank}));
+const TYPES=['Bán riêng','Kit + phụ kiện','Body + phụ kiện / lens'];
+const shortName=c=>c.name.replace(/\s*\(bán riêng\)/,' (riêng)');
+const S={body:'',cust:'',months:new Set([0,1,2,3,4,5]),types:new Set(),noReview:false,target:3,rebUnit:'pct',measure:'pU',hidden:new Set(),sort:{k:'q',dir:-1},open:new Set()};
+try{const u=new URLSearchParams(location.hash.slice(1)); if(BODY[u.get('body')]) S.body=u.get('body'); if(['BB','PMD'].includes(u.get('kh'))) S.cust=u.get('kh');}catch(e){}
 
-function compareChart(list, col, k){
-  const W=760,H=280,pl=56,pr=16,pt=14,pb=28;
-  const vis=list.filter(c=>!S.hidden.has(c.id));
-  const vals=vis.flatMap(c=>seriesOf(c,k)).filter(v=>v!=null);
-  if(!vals.length) return '<div class="empty">Không có dữ liệu cho chỉ số này</div>';
-  let lo=Math.min(...vals), hi=Math.max(...vals);
-  if(k==='gap'){lo=Math.min(lo,0);hi=Math.max(hi,0);}
-  const pad=(hi-lo||Math.abs(hi)*.2||10)*.15; lo-=pad; hi+=pad;
-  const x=i=>pl+(i+.5)*(W-pl-pr)/M.length, y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+function base(o={}){ // filtered facts; o.ignore = set of dims to ignore
+  const ig=o.ignore||[];
+  return DATA.facts.filter(f=>
+    (ig.includes('body')||!S.body||f.b===S.body) && (ig.includes('cust')||!S.cust||f.c===S.cust) &&
+    S.months.has(f.m) && (!S.types.size||S.types.has(COMBO[f.k].type)) && (!S.noReview||f.st!=='REVIEW'));
+}
+function agg(rows){
+  let q=0,rev=0,g=0,rb=0,a=0,main=0;
+  rows.forEach(f=>{q+=f.q;rev+=f.p*f.q;g+=f.g*f.q;rb+=f.rb*f.q;a+=f.fa*f.q;main+=(f.fm+f.fl)*f.q;});
+  const net=g-rb, m=rev-net;
+  return {q,rev,g,rb,a,main,net,m, pU:q?rev/q:null,gU:q?g/q:null,rU:q?rb/q:null,aU:q?a/q:null,mainU:q?main/q:null,nU:q?net/q:null,mU:q?m/q:null,
+    mPct:rev?m/rev:null,rPct:g?rb/g:null};
+}
+const by=(rows,key)=>{const o={};rows.forEach(f=>{const k=typeof key==='function'?key(f):f[key];(o[k]=o[k]||[]).push(f);});return o;};
+const monthly=rows=>{const g=by(rows,'m');return M.map((_,i)=>g[i]?agg(g[i]):null);};
+
+// ---------- controls ----------
+const fBody=$('#fBody');
+DATA.bodies.forEach(b=>fBody.insertAdjacentHTML('beforeend',`<option value="${b.code}">${String(b.rank).padStart(2,'0')} · ${b.code}${b.conv?'*':''} · ${esc(b.model)}</option>`));
+$('#fMonth').innerHTML=ML.map((m,i)=>`<button type="button" class="chip" data-v="${i}" aria-pressed="true">${m}</button>`).join('');
+$('#fType').innerHTML=TYPES.map(t=>`<button type="button" class="chip" data-v="${t}" aria-pressed="false">${t}</button>`).join('');
+function sync(){
+  fBody.value=S.body;
+  document.querySelectorAll('#fCust button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.cust));
+  document.querySelectorAll('#fMonth .chip').forEach(b=>b.setAttribute('aria-pressed',S.months.has(+b.dataset.v)));
+  document.querySelectorAll('#fType .chip').forEach(b=>b.setAttribute('aria-pressed',S.types.has(b.dataset.v)));
+  document.querySelectorAll('#rebUnit button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.rebUnit));
+  $('#fReview').checked=S.noReview; $('#target').value=S.target; $('#targetVal').textContent=S.target.toFixed(1)+'%';
+  const ms=[...S.months].sort((a,b)=>a-b);
+  $('#scope').textContent=[S.body?BODY[S.body].model+' ('+S.body+')':'10 body',S.cust||'BB + PMD',ms.length===6?'T6–T11':ms.map(i=>ML[i]).join(', ')].join(' · ');
+  try{history.replaceState(null,'','#'+new URLSearchParams({...(S.body&&{body:S.body}),...(S.cust&&{kh:S.cust})}).toString());}catch(e){}
+}
+
+// ---------- shared chart bits ----------
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(Math.max(r,1e-9))));const n=r/p;return (n<1.5?1:n<3?2:n<7?5:10)*p;}
+function spark(vals,{h=36,w=200,bars=false,color='var(--accent)'}={}){
+  const v=vals.map(x=>x==null?null:x), nn=v.filter(x=>x!=null); if(!nn.length) return '';
+  let lo=Math.min(0,...nn),hi=Math.max(0,...nn); if(hi===lo)hi=lo+1;
+  const y=x=>2+(hi-x)/(hi-lo)*(h-4), cw=w/v.length; let g='';
+  if(bars){ v.forEach((x,i)=>{ if(x==null) return; const t=Math.min(y(x),y(0)),hh=Math.max(1.5,Math.abs(y(x)-y(0)));
+      g+=`<rect x="${i*cw+cw*.2}" y="${t}" width="${cw*.6}" height="${hh}" rx="2" fill="${x>=0?'var(--good)':'var(--crit)'}"/>`; });
+    g+=`<line x1="0" x2="${w}" y1="${y(0)}" y2="${y(0)}" stroke="var(--text-3)" stroke-width=".6"/>`; }
+  else { let d='',pen=false; v.forEach((x,i)=>{ if(x==null){pen=false;return;} d+=(pen?'L':'M')+(i*cw+cw/2)+','+y(x); pen=true;});
+    g+=`<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    v.forEach((x,i)=>{ if(x!=null) g+=`<circle cx="${i*cw+cw/2}" cy="${y(x)}" r="2.5" fill="${color}"/>`; }); }
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none" aria-hidden="true">${g}</svg>`;
+}
+function unitTip(title,a,extra=''){
+  return `<b class="h">${title}</b>${extra}<div class="row"><span>Số máy</span><b>${fmt(a.q)}</b></div><hr>
+   <div class="row"><span>${swatch('var(--m-price)')}Giá bán/máy</span><b>${usd(a.pU)}</b></div>
+   <div class="row"><span>${swatch('var(--m-gross)')}FCA gốc/máy</span><span>${usd(a.gU)}</span></div>
+   <div class="row"><span>${swatch('var(--m-acc)')}trong đó phụ kiện</span><span>${usd(a.aU)}</span></div>
+   <div class="row"><span>${swatch('var(--m-reb)')}Rebate/máy</span><span>${usd(a.rU)} · ${pct(a.rPct)}</span></div>
+   <div class="row"><span>${swatch('var(--m-net)')}Net FCA/máy</span><span>${usd(a.nU)}</span></div><hr>
+   <div class="row"><span>Lãi/máy</span><b class="${cls(a.mU)}">${sgn(a.mU)}</b></div>
+   <div class="row"><span>Lãi gộp · biên</span><b class="${cls(a.m)}">${sgn(a.m,0)} · ${pct(a.mPct,2)}</b></div>`;
+}
+
+// ---------- 1. Overview ----------
+function renderOverview(rows){
+  const a=agg(rows), mo=monthly(rows), loss=a.m<0;
+  const accX=a.m>0? a.a/a.m : null;
+  $('#hero').innerHTML=`
+   <div class="card kpi main ${loss?'loss':''}"><div class="k-l">Lãi gộp sau rebate</div>
+     <div class="k-v num ${cls(a.m)}">${sgn(a.m,0)}</div>
+     <div class="k-s"><span class="pill ${loss?'bad':'good'}">${loss?'▼ Lỗ':'▲ Lãi'} · biên ${pct(a.mPct,2)}</span>&nbsp; ${sgn(a.mU)} / máy</div>
+     <div data-t="${tipId('<b class=h>Lãi gộp theo tháng</b>'+mo.map((x,i)=>`<div class=row><span>${ML[i]}</span><b class="${x?cls(x.m):''}">${x?sgn(x.m,0)+' · '+pct(x.mPct,2):'–'}</b></div>`).join(''))}">${spark(mo.map(x=>x&&x.m),{bars:true,h:44})}</div></div>
+   <div class="card kpi"><div class="k-l">Doanh thu</div><div class="k-v num">${kusd(a.rev)}</div><div class="k-s">Giá bán BQ ${usd(a.pU)}/máy</div>
+     <div data-t="${tipId('<b class=h>Doanh thu theo tháng</b>'+mo.map((x,i)=>`<div class=row><span>${ML[i]}</span><b>${x?usd(x.rev,0):'–'}</b></div>`).join(''))}">${spark(mo.map(x=>x&&x.rev),{color:'var(--m-price)'})}</div></div>
+   <div class="card kpi"><div class="k-l">Giá nhập ròng (Net FCA)</div><div class="k-v num">${kusd(a.net)}</div><div class="k-s">FCA gốc ${kusd(a.g)} − rebate</div>
+     <div data-t="${tipId('<b class=h>Net FCA / máy theo tháng</b>'+mo.map((x,i)=>`<div class=row><span>${ML[i]}</span><b>${x?usd(x.nU):'–'}</b></div>`).join(''))}">${spark(mo.map(x=>x&&x.nU),{color:'var(--m-net)'})}</div></div>
+   <div class="card kpi"><div class="k-l">Rebate Nikon hỗ trợ</div><div class="k-v num">${kusd(a.rb)}</div><div class="k-s">${pct(a.rPct)} FCA gốc · ${usd(a.rU)}/máy</div>
+     <div data-t="${tipId('<b class=h>Rebate % FCA theo tháng</b>'+mo.map((x,i)=>`<div class=row><span>${ML[i]}</span><b>${x?pct(x.rPct)+' · '+usd(x.rU)+'/máy':'–'}</b></div>`).join(''))}">${spark(mo.map(x=>x&&x.rPct),{color:'var(--m-reb)'})}</div></div>
+   <div class="card kpi"><div class="k-l">Số máy bán</div><div class="k-v num">${fmt(a.q)}</div>
+     <div class="k-s">Phụ kiện tặng ${kusd(a.a)}${accX?` = <b class="neg">${accX.toFixed(1)}×</b> lãi gộp`:''}</div>
+     <div data-t="${tipId('<b class=h>Số máy theo tháng</b>'+mo.map((x,i)=>`<div class=row><span>${ML[i]}</span><b>${x?fmt(x.q):'–'}</b></div>`).join(''))}">${spark(mo.map(x=>x&&x.q),{color:'var(--accent)'})}</div></div>`;
+  renderBridge(a); renderInsights(rows,a);
+}
+function renderBridge(a){
+  if(!a.q){$('#bridge').innerHTML='<div class="empty">Không có dữ liệu</div>';return;}
+  const steps=[
+    {n:'FCA thân máy / kit (+ lens)',from:0,to:a.mainU,c:'var(--m-gross)'},
+    {n:'+ Phụ kiện tặng kèm',from:a.mainU,to:a.gU,c:'var(--m-acc)'},
+    {n:'= FCA gốc (giá Nikon)',from:0,to:a.gU,c:'var(--m-gross)',tot:1},
+    {n:'− Rebate Nikon',from:a.nU,to:a.gU,c:'var(--m-reb)',neg:1},
+    {n:'= Net FCA (giá nhập ròng)',from:0,to:a.nU,c:'var(--m-net)',tot:1},
+    {n:'Giá bán cho khách',from:0,to:a.pU,c:'var(--m-price)',tot:1},
+    {n:(a.mU>=0?'= Lãi':'= Lỗ')+' / máy',from:Math.min(a.nU,a.pU),to:Math.max(a.nU,a.pU),c:a.mU>=0?'var(--good)':'var(--crit)',res:1}];
+  const max=Math.max(a.gU,a.pU)*1.02, W=560, lw=190, vw=86, bw=W-lw-vw, x=v=>lw+v/max*bw, rh=34;
   let g='';
-  // grid + y ticks
-  const step = niceStep((hi-lo)/4);
-  for(let v=Math.ceil(lo/step)*step; v<=hi; v+=step){
-    g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" ${Math.abs(v)<1e-9?'stroke="var(--text-3)"':''}/>
-        <text x="${pl-8}" y="${y(v)+3}" text-anchor="end" style="font-size:11px">${usd(v)}</text>`;
+  steps.forEach((s,i)=>{
+    const y=i*rh+6, w=Math.max(3,x(s.to)-x(s.from)), val=s.res? a.mU : s.neg? -a.rU : s.to-s.from;
+    const t=tipId(`<b class=h>${esc(s.n)}</b><div class=row><span>/máy</span><b>${s.res?sgn(val):usd(val)}</b></div><div class=row><span>× ${fmt(a.q)} máy</span><b>${s.res?sgn(val*a.q,0):usd(val*a.q,0)}</b></div>${s.res?`<div class=row><span>Biên</span><b>${pct(a.mPct,2)}</b></div>`:''}`);
+    g+=`<g data-t="${t}"><rect x="0" y="${y-4}" width="${W}" height="${rh}" fill="transparent"/>
+      <text x="0" y="${y+15}" style="font-size:12px;fill:var(--text);${s.tot||s.res?'font-weight:600':''}">${esc(s.n)}</text>
+      <rect x="${x(s.from)}" y="${y+2}" width="${w}" height="20" rx="4" fill="${s.c}" ${s.tot?'':'opacity=".9"'}/>
+      <text x="${W}" y="${y+16}" text-anchor="end" class="num" style="font-size:13px;font-weight:700;fill:${s.res?(a.mU>=0?'var(--good-text)':'var(--crit-text)'):'var(--text)'}">${s.res?sgn(val):s.neg?'−'+usd(a.rU):usd(val)}</text></g>`;
+    if(i<steps.length-1 && !steps[i+1].tot && !steps[i+1].res) g+=`<line x1="${x(s.to)}" x2="${x(s.to)}" y1="${y+22}" y2="${y+rh+2}" stroke="var(--text-3)" stroke-dasharray="2 2"/>`;
+  });
+  $('#bridge').innerHTML=`<svg viewBox="0 0 ${W} ${steps.length*rh+8}" width="100%" role="img" aria-label="Cầu giá một máy">${g}</svg>
+    <p class="hint" style="margin:6px 0 0">Lãi/máy chỉ bằng <b>${pct(a.mPct,2)}</b> giá bán. Phụ kiện tặng ${usd(a.aU)}/máy, rebate ${usd(a.rU)}/máy.</p>`;
+}
+function renderInsights(rows,a){
+  const out=[];
+  // allocation (across bodies, ignoring body filter but keeping others)
+  const all=base({ignore:['body','cust']}), bb=by(all,'b');
+  const diffs=Object.entries(bb).map(([k,r])=>{const c=by(r,'c'); if(!c.BB||!c.PMD) return null; const A=agg(c.BB),B=agg(c.PMD); return {k,d:A.mU-B.mU,A,B};}).filter(Boolean)
+    .filter(x=>!S.body||x.k===S.body).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
+  if(diffs.length){ const t=diffs.slice(0,2).map(x=>`<b>${esc(BODY[x.k].model)}</b>: ${x.d>0?'BB':'PMD'} lãi hơn <b>${usd(Math.abs(x.d))}/máy</b>`).join('; ');
+    out.push({ic:'⇄',c:'var(--bb)',h:'Phân bổ hàng',p:t+'. Ưu tiên giao lô tiếp cho khách lãi hơn khi nguồn hàng hạn chế.'}); }
+  // losses
+  const bodyAgg=Object.entries(by(rows,'b')).map(([k,r])=>({k,a:agg(r)}));
+  const loss=bodyAgg.filter(x=>x.a.m<0).sort((x,y)=>x.a.m-y.a.m);
+  if(loss.length) out.push({ic:'!',c:'var(--crit)',h:`${loss.length} body đang lỗ`,p:loss.slice(0,3).map(x=>`<b>${esc(BODY[x.k].model)}</b> ${sgn(x.a.m,0)} (${sgn(x.a.mU)}/máy)`).join(', ')+'. Đây là mã cần đàm phán FCA/rebate trước.'});
+  else out.push({ic:'✓',c:'var(--good)',h:'Không có body lỗ',p:`Trong phạm vi lọc, mọi body đều có lãi gộp dương. Biên thấp nhất: <b>${(()=>{const s=bodyAgg.sort((x,y)=>x.a.mPct-y.a.mPct)[0];return s?esc(BODY[s.k].model)+' '+pct(s.a.mPct,2):'–'})()}</b>.`});
+  // accessories
+  if(a.a>0) out.push({ic:'＋',c:'var(--m-acc)',h:'Phụ kiện tặng kèm',p:`Tốn <b>${kusd(a.a)}</b> (${usd(a.aU)}/máy) ${a.m>0?`– gấp <b>${(a.a/a.m).toFixed(1)} lần</b> lãi gộp`:'trong khi đang lỗ'}. Đề xuất Nikon tài trợ FTZ II / pin hoặc giảm quà tặng.`});
+  // rebate swing
+  const sw=Object.entries(by(rows,'b')).map(([k,r])=>{const mo=monthly(r).filter(Boolean).map(x=>x.rU);return {k,lo:Math.min(...mo),hi:Math.max(...mo),n:mo.length};}).filter(x=>x.n>1).sort((x,y)=>(y.hi-y.lo)-(x.hi-x.lo));
+  if(sw.length) out.push({ic:'↕',c:'var(--m-reb)',h:'Rebate biến động mạnh nhất',p:`<b>${esc(BODY[sw[0].k].model)}</b>: từ ${usd(sw[0].lo)} đến ${usd(sw[0].hi)}/máy (biên độ ${usd(sw[0].hi-sw[0].lo)}). Dùng mức cao nhất làm mốc khi đàm phán.`});
+  $('#insights').innerHTML=out.map(o=>`<div class="ins"><div class="ic" style="background:${o.c}">${o.ic}</div><div><h4>${o.h}</h4><p>${o.p}</p></div></div>`).join('')||'<div class="empty">Không có dữ liệu</div>';
+}
+
+// ---------- 2. Price vs FCA ----------
+function priceChart(mo,{W=900,H=300,pl=60,pr=20,pt=16,pb=30,big=true}={}){
+  const vals=mo.flatMap(x=>x?[x.gU,x.nU,x.pU]:[]).filter(v=>v!=null);
+  if(!vals.length) return '<div class="empty">Không có dữ liệu</div>';
+  let lo=Math.min(...vals),hi=Math.max(...vals); const pad=(hi-lo||hi*.05)*.2; lo-=pad; hi+=pad;
+  const cw=(W-pl-pr)/M.length, x=i=>pl+cw*i+cw/2, y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb); let g='';
+  const st=niceStep((hi-lo)/(big?5:3));
+  for(let v=Math.ceil(lo/st)*st; v<=hi; v+=st) g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${pl-6}" y="${y(v)+3}" text-anchor="end" style="font-size:${big?11:10}px">${big?usd(v,0):kusd(v)}</text>`;
+  M.forEach((_,i)=>g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" style="font-size:${big?11:10}px">${ML[i]}</text>`);
+  // margin bands
+  for(let i=0;i<M.length-1;i++){ const A=mo[i],B=mo[i+1]; if(!A||!B) continue;
+    const s=(A.mU+B.mU)/2; g+=`<path d="M${x(i)},${y(A.pU)} L${x(i+1)},${y(B.pU)} L${x(i+1)},${y(B.nU)} L${x(i)},${y(A.nU)} Z" fill="${s>=0?'var(--good)':'var(--crit)'}" opacity=".18"/>`; }
+  mo.forEach((A,i)=>{ if(A && !(mo[i-1]&&true) && !(mo[i+1]&&true)) g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${y(A.pU)}" y2="${y(A.nU)}" stroke="${A.mU>=0?'var(--good)':'var(--crit)'}" stroke-width="6" opacity=".35"/>`; });
+  [['gU','var(--m-gross)',1],['nU','var(--m-net)',0],['pU','var(--m-price)',0]].forEach(([k,c,dash])=>{
+    let d='',pen=false; mo.forEach((A,i)=>{ if(!A){pen=false;return;} d+=(pen?'L':'M')+x(i)+','+y(A[k]); pen=true; });
+    g+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${big?2.5:2}" ${dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`;
+    mo.forEach((A,i)=>{ if(A) g+=`<circle cx="${x(i)}" cy="${y(A[k])}" r="${big?4.5:3}" fill="${c}" stroke="var(--surface)" stroke-width="2"/>`; });
+  });
+  if(big) mo.forEach((A,i)=>{ if(A) g+=`<text x="${x(i)}" y="${Math.min(y(A.pU),y(A.nU))-10}" text-anchor="middle" style="font-size:11px;font-weight:700;fill:${A.mU>=0?'var(--good-text)':'var(--crit-text)'}">${sgn(A.mU)}</text>`; });
+  mo.forEach((A,i)=>{ const t=tipId(A?unitTip(ML[i]+'/2026',A):`<b class=h>${ML[i]}/2026</b><span class=muted>Không có PO</span>`);
+    g+=`<g class="hov"><rect x="${pl+cw*i}" y="0" width="${cw}" height="${H}" fill="transparent" data-t="${t}"/><line class="guide" x1="${x(i)}" x2="${x(i)}" y1="${pt}" y2="${H-pb}" stroke="var(--text-3)" stroke-dasharray="3 3" pointer-events="none"/></g>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="FCA gốc, Net FCA và giá bán theo tháng">${g}</svg>`;
+}
+function renderPrice(rows){
+  if(S.body){
+    const b=BODY[S.body], mo=monthly(rows), byC=by(rows,'c');
+    $('#priceTitle').textContent=`${b.model} (${b.code}): giá nhập ròng vs giá bán`;
+    $('#priceHint').textContent='Bình quân theo số máy mỗi tháng. Vùng xanh = lãi, đỏ = lỗ; số trên mỗi tháng là lãi/máy.';
+    const rowsT=[['Số máy','q',v=>fmt(v)],['Giá bán/máy','pU',usd],['FCA gốc/máy','gU',usd],['  phụ kiện/máy','aU',usd],['Rebate/máy','rU',usd],['Rebate % FCA','rPct',v=>pct(v)],['Net FCA/máy','nU',usd],['Lãi/máy','mU',sgn],['Biên','mPct',v=>pct(v,2)]];
+    $('#priceBody').innerHTML=`<div class="card">${priceChart(mo)}
+      <div class="tbl-wrap" style="margin-top:12px;max-height:none"><table class="t"><thead><tr><th>Chỉ số</th>${ML.map(m=>`<th class="rt">${m}</th>`).join('')}<th class="rt">Cả kỳ</th></tr></thead><tbody>
+      ${rowsT.map(([n,k,f])=>{const tot=agg(rows);return `<tr><td>${n}</td>${mo.map(x=>`<td class="rt num ${k==='mU'&&x?cls(x[k]):''}">${x?f(x[k]):'<span class=muted>–</span>'}</td>`).join('')}<td class="rt num ${k==='mU'?cls(tot[k]):''}"><b>${f(tot[k])}</b></td></tr>`;}).join('')}
+      </tbody></table></div>
+      ${!S.cust&&byC.BB&&byC.PMD?`<div class="grid two" style="margin-top:16px">${['BB','PMD'].map(c=>`<div><h3><span class="badge ${c.toLowerCase()}">${c}</span> riêng</h3>${priceChart(monthly(byC[c]),{W:520,H:200,pl:46,big:true})}</div>`).join('')}</div>`:''}
+    </div>`;
+  } else {
+    $('#priceTitle').textContent='Giá nhập ròng và giá bán theo tháng – 10 body';
+    $('#priceHint').textContent='Mỗi ô một body, thang giá riêng. Bấm vào ô để xem chi tiết body đó.';
+    const g=by(rows,'b');
+    $('#priceBody').innerHTML=`<div class="sm">${DATA.bodies.map(b=>{ const r=g[b.code]; if(!r) return `<div class="smc" data-pick="${b.code}"><div class="t"><span>${esc(b.model)}</span></div><div class="empty">–</div></div>`;
+      const a=agg(r); return `<div class="smc" data-pick="${b.code}" role="button" tabindex="0"><div class="t"><span>${esc(b.model)} <span class="mono">${b.code}</span></span><span class="num ${cls(a.mU)}">${sgn(a.mU)}</span></div>
+        <div class="hint" style="margin:0">${fmt(a.q)} máy · biên ${pct(a.mPct,2)}</div>${priceChart(monthly(r),{W:260,H:130,pl:36,pr:6,pt:8,pb:18,big:false})}</div>`;}).join('')}</div>`;
   }
-  M.forEach((m,i)=> g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" style="font-size:11px">${ML[i]}/26</text>`);
-  // lines: solid between consecutive months, dashed across gaps
-  vis.forEach(c=>{
-    const s=seriesOf(c,k), pts=s.map((v,i)=>v==null?null:[x(i),y(v)]).filter(Boolean);
-    let prev=null;
-    s.forEach((v,i)=>{ if(v==null) return; if(prev){ const gap=i-prev.i>1;
-      g+=`<line x1="${x(prev.i)}" y1="${y(prev.v)}" x2="${x(i)}" y2="${y(v)}" stroke="${col[c.id]}" stroke-width="2" ${gap?'stroke-dasharray="4 4" opacity=".7"':''} stroke-linecap="round"/>`;}
-      prev={i,v}; });
-    s.forEach((v,i)=>{ if(v==null) return;
-      const t=tipId(`<b>${swatch(col[c.id])} ${esc(c.name)}</b><div class="muted">${c.sku} · ${c.customer} · ${fmt(c.qty)} máy</div><hr>
-        <div class="row"><span>Tháng</span><b>${ML[i]}/2026</b></div>
-        <div class="row"><span>FCA gốc</span><span>${usd(c.seriesFca[i])}</span></div>
-        <div class="row"><span>Rebate</span><span>${usd(c.seriesReb[i])}</span></div>
-        <div class="row"><span>Net FCA</span><span>${usd(seriesOf(c,'net')[i])}</span></div>
-        <div class="row"><span>Giá bán</span><b>${usd(c.seriesPrice[i])}</b></div>
-        <div class="row"><span>Giá bán − Net</span><span>${seriesOf(c,'gap')[i]==null?'–':(seriesOf(c,'gap')[i]>=0?'+':'−')+usd(Math.abs(seriesOf(c,'gap')[i]))}</span></div>`);
-      g+=`<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="${col[c.id]}" stroke="var(--surface-2)" stroke-width="2" data-t="${t}" style="cursor:pointer"/>`;
-    });
-  });
-  // month crosshair hover (behind points? placed before points would block; put as separate group first)
-  let hov='';
-  M.forEach((m,i)=>{
-    const rows=vis.map(c=>({c,v:seriesOf(c,k)[i]})).filter(r=>r.v!=null).sort((a,b)=>b.v-a.v);
-    const t=tipId(`<b>${ML[i]}/2026 · ${MEASURE_OPTS.find(o=>o[0]===k)[1]}</b>`+(rows.length? rows.map(r=>`<div class="row"><span>${swatch(col[r.c.id])}${esc(shortName(r.c))} <span class="muted">${r.c.customer}</span></span><b>${usd(r.v)}</b></div>`).join('') : '<div class="muted">Không có PO trong tháng</div>'));
-    const cw=(W-pl-pr)/M.length;
-    hov+=`<g class="hov"><rect x="${pl+i*cw}" y="${pt}" width="${cw}" height="${H-pt-pb}" fill="transparent" data-t="${t}"/>
-      <line class="hl-guide" x1="${x(i)}" x2="${x(i)}" y1="${pt}" y2="${H-pb}" stroke="var(--text-3)" stroke-dasharray="3 3" pointer-events="none"/></g>`;
-  });
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="So sánh ${k} theo tháng giữa các combo">${hov}${g}</svg>`;
-}
-function niceStep(r){ const p=Math.pow(10,Math.floor(Math.log10(Math.max(r,1e-9)))); const n=r/p; return (n<1.5?1:n<3?2:n<7?5:10)*p; }
-
-function qtyBars(list,col){
-  const max=Math.max(1,...list.map(c=>c.qty)), tot=list.reduce((s,c)=>s+c.qty,0)||1;
-  return `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">`+[...list].sort((a,b)=>b.qty-a.qty).map(c=>{
-    const t=tipId(`<b>${swatch(col[c.id])} ${esc(c.name)}</b><div class="muted">${c.sku} · ${c.type}</div><hr>
-      <div class="row"><span>Khách hàng</span><b>${c.customer}</b></div>
-      <div class="row"><span>SL bán</span><b>${fmt(c.qty)} máy</b></div>
-      <div class="row"><span>Tỷ trọng trong body</span><span>${Math.round(c.share*100)}%</span></div>
-      <div class="row"><span>Tháng có PO</span><span>${c.monthsOn.map((o,i)=>o?ML[i]:null).filter(Boolean).join(', ')}</span></div>`);
-    return `<div data-t="${t}" style="display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;cursor:default">
-      <div><div style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="badge ${c.customer.toLowerCase()}" style="padding:0 6px">${c.customer}</span> ${esc(shortName(c))}</div>
-      <div style="height:10px;margin-top:3px;width:${c.qty/max*100}%;background:${col[c.id]};border-radius:0 4px 4px 0"></div></div>
-      <b class="num" style="text-align:right;font-size:13px">${fmt(c.qty)}</b></div>`;
-  }).join('')+`</div><p class="hint" style="margin:10px 0 0">Tổng ${fmt(tot)} máy · ${list.length} cấu hình</p>`;
 }
 
+// ---------- 3. Customer allocation ----------
+function renderCustomer(){
+  const rows=base({ignore:['body','cust']}), g=by(rows,'b');
+  const list=DATA.bodies.filter(b=>g[b.code]).map(b=>{const c=by(g[b.code],'c');return {b,BB:c.BB?agg(c.BB):null,PMD:c.PMD?agg(c.PMD):null};});
+  if(!list.length){$('#custBody').innerHTML='<div class="empty">Không có dữ liệu</div>';return;}
+  const vals=list.flatMap(x=>[x.BB&&x.BB.mU,x.PMD&&x.PMD.mU]).filter(v=>v!=null);
+  const lo=Math.min(0,...vals)*1.15, hi=Math.max(0,...vals)*1.15;
+  const head=`<div class="r rh" style="grid-template-columns:150px minmax(0,1fr) 150px 190px"><span>Body</span><span>Lãi/máy theo khách (0 = hoà vốn)</span><span class="num">BB · PMD</span><span>Đề xuất</span></div>`;
+  const body=list.map(({b,BB,PMD})=>{
+    let rec,rc;
+    if(BB&&PMD){const d=BB.mU-PMD.mU; const best=d>=0?'BB':'PMD'; const bestA=d>=0?BB:PMD;
+      if(bestA.mU<0){rec='Cả hai đều lỗ – đàm phán FCA';rc='loss';} else if(Math.abs(d)<1){rec='Ngang nhau';rc='na';} else {rec=`Ưu tiên ${best} · +${usd(Math.abs(d))}/máy`;rc=best.toLowerCase();}}
+    else {const only=BB?'BB':'PMD', A=BB||PMD; rec=A.mU<0?`Chỉ ${only} mua · đang lỗ`:`Chỉ ${only} mua`; rc=A.mU<0?'loss':'na';}
+    const P=v=>((v-lo)/(hi-lo)*100).toFixed(2)+'%';
+    let s=`<span style="position:absolute;left:${P(0)};top:0;bottom:0;border-left:1px dashed var(--text-3)"></span>`;
+    if(BB&&PMD){const a1=Math.min(BB.mU,PMD.mU),a2=Math.max(BB.mU,PMD.mU); s+=`<span style="position:absolute;left:${P(a1)};width:calc(${P(a2)} - ${P(a1)});top:13px;height:2px;background:var(--text-3)"></span>`;}
+    [['BB',BB,'var(--bb)'],['PMD',PMD,'var(--pmd)']].forEach(([c,A,col])=>{ if(A) s+=`<span data-t="${tipId(unitTip(esc(b.model)+' · '+c,A))}" style="position:absolute;left:${P(A.mU)};top:6px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:${col};border:2px solid var(--surface);box-shadow:0 0 0 1px ${col}"></span>`; });
+    return `<div class="r click ${S.body===b.code?'sel':''}" data-pick="${b.code}" style="grid-template-columns:150px minmax(0,1fr) 150px 190px">
+      <span class="nm"><b>${esc(b.model)}</b><small>${b.code}</small></span>
+      <span style="position:relative;height:28px;margin:0 10px">${s}</span>
+      <span class="num" style="font-size:12px"><span class="${BB?cls(BB.mU):'muted'}">${BB?sgn(BB.mU):'–'}</span> · <span class="${PMD?cls(PMD.mU):'muted'}">${PMD?sgn(PMD.mU):'–'}</span><br><span class="muted">${BB?fmt(BB.q):0} · ${PMD?fmt(PMD.q):0} máy</span></span>
+      <span><span class="rec ${rc}">${rec}</span></span></div>`;
+  }).join('');
+  const tot=by(rows,'c'), TB=tot.BB&&agg(tot.BB), TP=tot.PMD&&agg(tot.PMD);
+  $('#custBody').innerHTML=`<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px">
+    ${[['BB',TB],['PMD',TP]].map(([c,A])=>`<div class="ins" style="background:var(--surface-2)" data-t="${A?tipId(unitTip('Tổng '+c,A)):''}"><div class="ic" style="background:var(--${c.toLowerCase()})">${c[0]}</div><div><h4>${c} · ${A?fmt(A.q):0} máy · ${A?kusd(A.rev):'–'}</h4>
+      <p>Lãi gộp <b class="${A?cls(A.m):''}">${A?sgn(A.m,0):'–'}</b> · ${A?sgn(A.mU):'–'}/máy · biên ${A?pct(A.mPct,2):'–'}</p></div></div>`).join('')}</div>
+    ${head}<div class="rows">${body}</div><p class="hint" style="margin:10px 0 0">So sánh theo body là so trung bình các cấu hình đã bán, không tính chi phí giao hàng/công nợ (không có trong file). Trỏ chuột vào chấm để xem chi tiết giá.</p>`;
+}
+
+// ---------- 4. Negotiation ----------
+function renderNegotiate(rows){
+  const t=S.target/100, scope=S.body? by(rows,'k') : by(rows,'b');
+  const items=Object.entries(scope).map(([k,r])=>{const a=agg(r); const maxNet=a.pU*(1-t); const need=Math.max(0,a.nU-maxNet);
+    return {k,a,maxNet,need,needT:need*a.q,needPct:a.gU?need/a.gU:0, accCover:a.aU>=need};}).sort((x,y)=>y.needT-x.needT);
+  const tot=items.reduce((s,x)=>s+x.needT,0), all=agg(rows), max=Math.max(1,...items.map(x=>x.needT));
+  const name=x=>S.body? `${esc(shortName(COMBO[x.k]))} <span class="badge ${COMBO[x.k].customer.toLowerCase()}">${COMBO[x.k].customer}</span>` : `<b>${esc(BODY[x.k].model)}</b><small>${x.k}</small>`;
+  $('#negBody').innerHTML=`<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px">
+      <div><div class="hint" style="margin:0">Cần Nikon hỗ trợ thêm (giảm FCA hoặc tăng rebate)</div><div class="bignum num">${usd(tot,0)}</div><div class="hint">≈ ${usd(all.q?tot/all.q:0)}/máy trên ${fmt(all.q)} máy · ${pct(all.g?tot/all.g:0)} FCA gốc</div></div>
+      <div><div class="hint" style="margin:0">Biên hiện tại → mục tiêu</div><div class="bignum num"><span class="${cls(all.m)}">${pct(all.mPct,2)}</span> <span class="muted" style="font-size:22px">→ ${S.target.toFixed(1)}%</span></div><div class="hint">Lãi gộp hiện tại ${sgn(all.m,0)}</div></div>
+      <div><div class="hint" style="margin:0">Phương án thay thế: Nikon tài trợ phụ kiện</div><div class="bignum num">${usd(all.a,0)}</div><div class="hint">${all.a>=tot?'Đủ để đạt mục tiêu nếu Nikon chịu toàn bộ phụ kiện':'Chưa đủ – cần thêm '+usd(tot-all.a,0)+' qua FCA/rebate'}</div></div></div>
+    <div class="r rh" style="grid-template-columns:minmax(160px,1.3fr) 80px 80px 80px 90px 90px minmax(120px,1fr) 90px"><span>${S.body?'Cấu hình':'Body'}</span><span class="num" style="text-align:right">Giá bán</span><span style="text-align:right">Net FCA</span><span style="text-align:right">Biên</span><span style="text-align:right">Net tối đa</span><span style="text-align:right">Giảm/máy</span><span>Giá trị cần đàm phán</span><span style="text-align:right">Phụ kiện/máy</span></div>
+    <div class="rows">${items.map(x=>`<div class="r ${S.body?'':'click'} ${S.body===x.k?'sel':''}" ${S.body?'':`data-pick="${x.k}"`} style="grid-template-columns:minmax(160px,1.3fr) 80px 80px 80px 90px 90px minmax(120px,1fr) 90px"
+      data-t="${tipId(unitTip(S.body?esc(COMBO[x.k].name):esc(BODY[x.k].model),x.a,`<div class=row><span>Net tối đa để đạt ${S.target}%</span><b>${usd(x.maxNet)}</b></div><div class=row><span>Cần giảm/máy</span><b>${usd(x.need)} (${pct(x.needPct)} FCA)</b></div>`))}">
+      <span class="nm">${name(x)}</span><span class="num" style="text-align:right">${usd(x.a.pU)}</span><span class="num" style="text-align:right">${usd(x.a.nU)}</span>
+      <span class="num ${cls(x.a.mPct)}" style="text-align:right">${pct(x.a.mPct,2)}</span><span class="num" style="text-align:right">${usd(x.maxNet)}</span>
+      <span class="num" style="text-align:right;font-weight:600">${x.need?usd(x.need):'<span class=pos>Đạt</span>'}</span>
+      <span style="display:flex;align-items:center;gap:8px"><span class="bar" style="width:${x.needT/max*100}%;background:var(--crit);min-width:${x.needT?2:0}px"></span><b class="num" style="font-size:12px">${x.needT?usd(x.needT,0):''}</b></span>
+      <span class="num" style="text-align:right">${usd(x.a.aU)} ${x.need?(x.accCover?'<span class=pos title="Tài trợ phụ kiện là đủ">✓</span>':''):''}</span></div>`).join('')}</div>
+    <p class="hint" style="margin:10px 0 0">✓ = nếu Nikon tài trợ toàn bộ phụ kiện thì cấu hình/body đó đã đạt biên mục tiêu. Bấm một body để xem theo từng cấu hình.</p>`;
+}
+
+// ---------- 5. Rebate heatmap ----------
+function renderRebate(rows){
+  const usdMode=S.rebUnit==='usd';
+  const groups=S.body? Object.entries(by(rows,'k')).map(([k,r])=>({k,r,lab:`${esc(shortName(COMBO[k]))} <span class="badge ${COMBO[k].customer.toLowerCase()}">${COMBO[k].customer}</span>`,q:agg(r).q})).sort((a,b)=>b.q-a.q)
+    : DATA.bodies.filter(b=>rows.some(f=>f.b===b.code)).map(b=>({k:b.code,r:rows.filter(f=>f.b===b.code),lab:`<b>${esc(b.model)}</b> <span class="mono">${b.code}</span>`}));
+  $('#rebTitle').textContent=S.body?`Rebate theo tháng – từng cấu hình của ${BODY[S.body].model}`:'Rebate theo tháng – từng body';
+  $('#rebHint').textContent=(usdMode?'Màu theo rebate $/máy':'Màu theo rebate % FCA gốc')+' (đậm = cao). Cột phải: thấp nhất – cao nhất và thay đổi từ tháng đầu đến tháng cuối có PO.';
+  if(!groups.length){$('#rebBody').innerHTML='<div class="empty">Không có dữ liệu</div>';return;}
+  const cells=groups.map(gp=>({...gp,mo:monthly(gp.r)}));
+  const v=x=>x?(usdMode?x.rU:x.rPct):null;
+  const all=cells.flatMap(c=>c.mo.map(v)).filter(x=>x!=null), lo=Math.min(...all), hi=Math.max(...all);
+  const color=val=>{const i=Math.round((val-lo)/((hi-lo)||1)*(SEQ.length-1));return SEQ[i];};
+  const ink=val=>((val-lo)/((hi-lo)||1))>0.5?'#fff':'#0e3d7e';
+  $('#rebBody').innerHTML=`<div style="overflow:auto"><table class="hm"><thead><tr><th class="l">${S.body?'Cấu hình':'Body'}</th>${ML.map(m=>`<th>${m}</th>`).join('')}<th>Thấp – cao</th><th>Đầu → cuối</th></tr></thead><tbody>
+    ${cells.map(c=>{const pts=c.mo.map((x,i)=>x?{i,x}:null).filter(Boolean), vs=pts.map(p=>v(p.x));
+      const first=pts[0],last=pts[pts.length-1], ch=pts.length>1? v(last.x)-v(first.x):null;
+      return `<tr><td class="l">${c.lab}</td>${c.mo.map((x,i)=>{ if(!x) return '<td class="e">–</td>'; const val=v(x);
+        return `<td class="num" style="background:${color(val)};color:${ink(val)}" data-t="${tipId(`<b class=h>${ML[i]}/2026</b><div class=row><span>Rebate/máy</span><b>${usd(x.rU)}</b></div><div class=row><span>% FCA gốc</span><b>${pct(x.rPct)}</b></div><div class=row><span>FCA gốc/máy</span><span>${usd(x.gU)}</span></div><div class=row><span>Số máy</span><span>${fmt(x.q)}</span></div><div class=row><span>Lãi/máy</span><b class="${cls(x.mU)}">${sgn(x.mU)}</b></div>`)}">${usdMode?usd(x.rU,0):pct(x.rPct)}</td>`;}).join('')}
+        <td class="x num">${vs.length?(usdMode?usd(Math.min(...vs),0)+' – '+usd(Math.max(...vs),0):pct(Math.min(...vs))+' – '+pct(Math.max(...vs))):'–'}</td>
+        <td class="x num">${ch==null?'<span class=muted>1 tháng</span>':`<span class="${ch>0?'pos':ch<0?'neg':''}">${ch>0?'▲':ch<0?'▼':'■'} ${usdMode?usd(Math.abs(ch),0):(Math.abs(ch)*100).toFixed(1)+' điểm'}</span> <span class=muted>${ML[first.i]}→${ML[last.i]}</span>`}</td></tr>`;}).join('')}
+    </tbody></table></div>
+    <div class="legend" style="margin-top:10px"><span>Thấp</span><span style="display:inline-flex;gap:2px">${SEQ.map(c=>`<i style="width:18px;height:10px;border-radius:2px;background:${c};display:inline-block"></i>`).join('')}</span><span>Cao</span><span class="muted">(${usdMode?usd(lo,0)+' – '+usd(hi,0):pct(lo)+' – '+pct(hi)})</span></div>`;
+}
+
+// ---------- 6. Accessories ----------
+function renderAccessory(rows){
+  const scope=S.body? by(rows,'k') : by(rows,'b');
+  const items=Object.entries(scope).map(([k,r])=>({k,a:agg(r)})).sort((x,y)=>y.a.a-x.a.a);
+  const max=Math.max(1,...items.flatMap(x=>[x.a.aU,Math.abs(x.a.mU)]));
+  const all=agg(rows);
+  $('#accBody').innerHTML=`<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px">
+     <div><div class="hint" style="margin:0">Tổng chi phí phụ kiện tặng</div><div class="bignum num">${usd(all.a,0)}</div></div>
+     <div><div class="hint" style="margin:0">Lãi gộp cùng kỳ</div><div class="bignum num ${cls(all.m)}">${sgn(all.m,0)}</div></div>
+     <div><div class="hint" style="margin:0">Lãi nếu không tặng phụ kiện</div><div class="bignum num ${cls(all.m+all.a)}">${sgn(all.m+all.a,0)}</div><div class="hint">biên ${pct(all.rev?(all.m+all.a)/all.rev:null,2)} (giả định rebate & giá bán không đổi)</div></div></div>
+   <div class="r rh" style="grid-template-columns:minmax(160px,1.2fr) minmax(0,2fr) 110px"><span>${S.body?'Cấu hình':'Body'}</span><span>Phụ kiện/máy vs Lãi/máy</span><span style="text-align:right">Phụ kiện kỳ</span></div>
+   <div class="rows">${items.map(x=>`<div class="r ${S.body?'':'click'}" ${S.body?'':`data-pick="${x.k}"`} style="grid-template-columns:minmax(160px,1.2fr) minmax(0,2fr) 110px" data-t="${tipId(unitTip(S.body?esc(COMBO[x.k].name):esc(BODY[x.k].model),x.a))}">
+      <span class="nm">${S.body?`${esc(shortName(COMBO[x.k]))} <span class="badge ${COMBO[x.k].customer.toLowerCase()}">${COMBO[x.k].customer}</span>`:`<b>${esc(BODY[x.k].model)}</b><small>${x.k}</small>`}</span>
+      <span style="display:flex;flex-direction:column;gap:3px">
+        <span style="display:flex;align-items:center;gap:6px"><span class="bar" style="width:${x.a.aU/max*80}%;background:var(--m-acc);min-width:${x.a.aU?2:0}px"></span><span class="num" style="font-size:12px">${usd(x.a.aU)}</span></span>
+        <span style="display:flex;align-items:center;gap:6px"><span class="bar" style="width:${Math.abs(x.a.mU)/max*80}%;background:${x.a.mU>=0?'var(--good)':'var(--crit)'};min-width:2px"></span><span class="num ${cls(x.a.mU)}" style="font-size:12px">${sgn(x.a.mU)}</span></span></span>
+      <span class="num" style="text-align:right">${usd(x.a.a,0)}</span></div>`).join('')}</div>`;
+}
+
+// ---------- 7. Combo drill ----------
+const MEASURES=[['pU','Giá bán/máy'],['gU','FCA gốc/máy'],['rU','Rebate/máy'],['nU','Net FCA/máy'],['mU','Lãi/máy']];
+function comboColors(body){const all=Object.values(COMBO).filter(c=>c.body===body).sort((a,b)=>b.qty-a.qty);const m={};all.forEach((c,i)=>m[c.id]=i<8?pal(i):'var(--text-3)');return m;}
+function compareChart(list,col,k){
+  const W=760,H=280,pl=60,pr=16,pt=16,pb=28, vis=list.filter(c=>!S.hidden.has(c.k));
+  const vals=vis.flatMap(c=>c.mo.map(x=>x&&x[k])).filter(v=>v!=null);
+  if(!vals.length) return '<div class="empty">Không có dữ liệu</div>';
+  let lo=Math.min(...vals),hi=Math.max(...vals); if(k==='mU'){lo=Math.min(lo,0);hi=Math.max(hi,0);} const pad=(hi-lo||Math.abs(hi)*.2||10)*.15; lo-=pad;hi+=pad;
+  const cw=(W-pl-pr)/M.length,x=i=>pl+cw*i+cw/2,y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb); let g='',hov='';
+  const st=niceStep((hi-lo)/4); for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st) g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${Math.abs(v)<1e-9&&k==='mU'?'var(--text-3)':'var(--grid)'}"/><text x="${pl-6}" y="${y(v)+3}" text-anchor="end" style="font-size:11px">${usd(v,0)}</text>`;
+  M.forEach((_,i)=>g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" style="font-size:11px">${ML[i]}/26</text>`);
+  vis.forEach(c=>{let prev=null; c.mo.forEach((A,i)=>{ if(!A) return; if(prev) g+=`<line x1="${x(prev.i)}" y1="${y(prev.v)}" x2="${x(i)}" y2="${y(A[k])}" stroke="${col[c.k]}" stroke-width="2.2" ${i-prev.i>1?'stroke-dasharray="4 4" opacity=".7"':''}/>`; prev={i,v:A[k]}; });});
+  M.forEach((_,i)=>{ const rs=vis.map(c=>({c,A:c.mo[i]})).filter(r=>r.A).sort((a,b)=>b.A[k]-a.A[k]);
+    const t=tipId(`<b class=h>${ML[i]}/2026 · ${MEASURES.find(m=>m[0]===k)[1]}</b>`+(rs.length?rs.map(r=>`<div class=row><span>${swatch(col[r.c.k])}${esc(shortName(COMBO[r.c.k]))} <span class=muted>${COMBO[r.c.k].customer} · ${fmt(r.A.q)} máy</span></span><b>${k==='mU'?sgn(r.A[k]):usd(r.A[k])}</b></div>`).join(''):'<span class=muted>Không có PO</span>'));
+    hov+=`<g class="hov"><rect x="${pl+cw*i}" y="${pt}" width="${cw}" height="${H-pt-pb}" fill="transparent" data-t="${t}"/><line class="guide" x1="${x(i)}" x2="${x(i)}" y1="${pt}" y2="${H-pb}" stroke="var(--text-3)" stroke-dasharray="3 3" pointer-events="none"/></g>`; });
+  vis.forEach(c=>c.mo.forEach((A,i)=>{ if(A) g+=`<circle cx="${x(i)}" cy="${y(A[k])}" r="5" fill="${col[c.k]}" stroke="var(--surface)" stroke-width="2" data-t="${tipId(unitTip(swatch(col[c.k])+esc(COMBO[c.k].name)+' · '+ML[i],A,`<div class=muted>${COMBO[c.k].sku} · ${COMBO[c.k].customer}</div>`))}"/>`; }));
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="So sánh cấu hình theo tháng">${hov}${g}</svg>`;
+}
 function smallMultiple(c,col){
-  const W=360,H=170,pl=40,pr=6,pt=10,pb=22;
-  const s={fca:c.seriesFca,rebate:c.seriesReb,price:c.seriesPrice,net:seriesOf(c,'net')};
-  const vals=[...s.fca,...s.price,...s.rebate].filter(v=>v!=null);
-  const hi=(Math.max(...vals,1))*1.1;
-  const y=v=>pt+(hi-v)/hi*(H-pt-pb), cw=(W-pl-pr)/M.length, bw=Math.min(12,(cw-14)/3);
-  let g='';
-  const step=niceStep(hi/3);
-  for(let v=0; v<=hi; v+=step) g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${pl-5}" y="${y(v)+3}" text-anchor="end">${v>=1000?'$'+(v/1000).toFixed(v%1000?1:0)+'k':'$'+v}</text>`;
-  M.forEach((m,i)=>{
-    const cx=pl+i*cw+cw/2, on=c.monthsOn[i];
-    g+=`<text x="${cx}" y="${H-6}" text-anchor="middle" style="${on?'font-weight:600;fill:var(--text)':''}">${ML[i]}</text>`;
-    if(!on){ g+=`<text x="${cx}" y="${y(0)-6}" text-anchor="middle" style="fill:var(--text-3)">—</text>`; }
-    ['fca','rebate','price'].forEach((k,j)=>{
-      const v=s[k][i]; if(v==null) return;
-      const bx=cx-(bw*3+4)/2+j*(bw+2), top=y(v), h=Math.max(1,y(0)-top), r=Math.min(3,h);
-      g+=`<path d="M${bx},${y(0)} V${top+r} Q${bx},${top} ${bx+r},${top} H${bx+bw-r} Q${bx+bw},${top} ${bx+bw},${top+r} V${y(0)} Z" fill="${pal(MEAS[k].c)}"/>`;
-    });
+  const C=COMBO[c.k], a=c.a, W=360,H=170,pl=40,pr=6,pt=12,pb=22;
+  const hi=Math.max(1,...c.mo.flatMap(A=>A?[A.gU,A.pU]:[]))*1.1, y=v=>pt+(hi-v)/hi*(H-pt-pb), cw=(W-pl-pr)/M.length, bw=Math.min(12,(cw-14)/3);
+  let g=''; const st=niceStep(hi/3);
+  for(let v=0;v<=hi;v+=st) g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${pl-5}" y="${y(v)+3}" text-anchor="end">${kusd(v)}</text>`;
+  c.mo.forEach((A,i)=>{ const cx=pl+i*cw+cw/2;
+    g+=`<text x="${cx}" y="${H-6}" text-anchor="middle" style="${A?'font-weight:600;fill:var(--text)':''}">${ML[i]}</text>`;
+    if(!A){g+=`<text x="${cx}" y="${y(0)-6}" text-anchor="middle" style="fill:var(--text-3)">—</text>`;return;}
+    [['gU','var(--m-gross)'],['rU','var(--m-reb)'],['pU','var(--m-price)']].forEach(([k,colr],j)=>{const v=A[k],bx=cx-(bw*3+4)/2+j*(bw+2),top=y(v),h=Math.max(1,y(0)-top),r=Math.min(3,h);
+      g+=`<path d="M${bx},${y(0)} V${top+r} Q${bx},${top} ${bx+r},${top} H${bx+bw-r} Q${bx+bw},${top} ${bx+bw},${top+r} V${y(0)} Z" fill="${colr}"/>`;});
+    g+=`<text x="${cx}" y="${pt-2}" text-anchor="middle" style="font-size:9px;font-weight:700;fill:${A.mU>=0?'var(--good-text)':'var(--crit-text)'}">${sgn(A.mU,0)}</text>`;
   });
-  // net FCA line
-  let prev=null;
-  s.net.forEach((v,i)=>{ if(v==null) return; const cx=pl+i*cw+cw/2;
-    if(prev) g+=`<line x1="${prev[0]}" y1="${prev[1]}" x2="${cx}" y2="${y(v)}" stroke="${pal(6)}" stroke-width="2" ${i-prev[2]>1?'stroke-dasharray="4 3"':''}/>`;
-    prev=[cx,y(v),i]; });
-  s.net.forEach((v,i)=>{ if(v!=null) g+=`<circle cx="${pl+i*cw+cw/2}" cy="${y(v)}" r="4" fill="${pal(6)}" stroke="var(--surface)" stroke-width="2"/>`; });
-  M.forEach((m,i)=>{
-    const gap = s.price[i]!=null&&s.net[i]!=null ? s.price[i]-s.net[i] : null;
-    const t=tipId(`<b>${swatch(col[c.id])} ${esc(c.name)} · ${ML[i]}/2026</b>`+
-      (c.monthsOn[i] ? `<div class="muted">${c.sku} · ${c.customer}</div><hr>
-      <div class="row"><span>${swatch(pal(0))}FCA gốc</span><span>${usd(s.fca[i])}</span></div>
-      <div class="row"><span>${swatch(pal(1))}Rebate</span><span>${usd(s.rebate[i])}</span></div>
-      <div class="row"><span>${swatch(pal(6),1)}Net FCA</span><span>${usd(s.net[i])}</span></div>
-      <div class="row"><span>${swatch(pal(2))}Giá bán</span><b>${usd(s.price[i])}</b></div>
-      <div class="row"><span>Giá bán − Net</span><b class="${gap==null?'':gap>=0?'pos':'neg'}">${gap==null?'–':(gap>=0?'+':'−')+usd(Math.abs(gap))}</b></div>
-      ${s.rebate[i]&&s.fca[i]?`<div class="row"><span>Rebate / FCA</span><span>${(s.rebate[i]/s.fca[i]*100).toFixed(1)}%</span></div>`:''}`
-      : '<div class="muted">Không có PO trong tháng này</div>'));
-    g+=`<g class="hov"><rect x="${pl+i*cw}" y="0" width="${cw}" height="${H}" fill="transparent" data-t="${t}"/><rect class="hl-guide" x="${pl+i*cw+1}" y="${pt}" width="${cw-2}" height="${H-pt-pb}" fill="var(--text-3)" opacity="0" style="fill-opacity:.08" pointer-events="none"/></g>`;
-  });
-  const parts=c.parts.filter(p=>p.role!=='Tham chiếu').map(p=>`<span>${esc(p.name)}</span>`).join('');
-  return `<article class="mcard" style="--cc:${col[c.id]}">
-    <div class="mh"><div style="min-width:0"><div class="mt">${esc(c.name)} ${c.review?'<span class="badge warn">⚠ Cần KT</span>':''}</div>
-      <div class="ms">${c.sku} · <span class="badge ${c.customer.toLowerCase()}" style="padding:0 6px;font-family:inherit">${c.customer}</span> · ${c.type}</div></div>
-      <div class="mq num"><b>${fmt(c.qty)}</b><small>máy · ${Math.round(c.share*100)}% body</small></div></div>
-    <div class="pchips">${parts}</div>
-    <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="FCA, rebate, giá bán theo tháng của ${esc(c.name)}">${g}</svg>
-    <div class="mstats num">
-      <div>FCA gốc<b>${usd(c.fca)}</b></div><div>Rebate<b>${usd(c.rebate)}</b></div>
-      <div>Giá bán<b>${usd(c.price)}</b></div><div>Giá − Net<b class="${c.gap==null?'':c.gap>=0?'pos':'neg'}">${c.gap==null?'–':(c.gap>=0?'+':'−')+usd(Math.abs(c.gap))}</b></div>
-    </div><p class="hint" style="margin:4px 0 0;font-size:11px">Số cuối thẻ = tháng gần nhất có PO (${c.lastMonth||'–'})</p>
-  </article>`;
+  let prev=null; c.mo.forEach((A,i)=>{ if(!A) return; const cx=pl+i*cw+cw/2; if(prev) g+=`<line x1="${prev[0]}" y1="${prev[1]}" x2="${cx}" y2="${y(A.nU)}" stroke="var(--m-net)" stroke-width="2" ${i-prev[2]>1?'stroke-dasharray="4 3"':''}/>`; prev=[cx,y(A.nU),i]; });
+  c.mo.forEach((A,i)=>{ if(A) g+=`<circle cx="${pl+i*cw+cw/2}" cy="${y(A.nU)}" r="4" fill="var(--m-net)" stroke="var(--surface)" stroke-width="2"/>`; });
+  c.mo.forEach((A,i)=>{ g+=`<g class="hov"><rect x="${pl+i*cw}" y="0" width="${cw}" height="${H}" fill="transparent" data-t="${tipId(A?unitTip(swatch(col[c.k])+esc(C.name)+' · '+ML[i]+'/2026',A,`<div class=muted>${C.sku} · ${C.customer}</div>`):`<b class=h>${esc(C.name)} · ${ML[i]}</b><span class=muted>Không có PO trong tháng</span>`)}"/><rect class="guide" x="${pl+i*cw+1}" y="${pt}" width="${cw-2}" height="${H-pt-pb}" fill="var(--text-3)" fill-opacity=".08" pointer-events="none"/></g>`; });
+  const parts=C.parts.filter(p=>p.role!=='Tham chiếu').map(p=>`<span class="badge" style="font-weight:500">${esc(p.name)}</span>`).join(' ');
+  return `<article class="mcard" style="--cc:${col[c.k]}"><div class="mh"><div style="min-width:0"><div class="mt">${esc(C.name)} ${C.review?'<span class="badge warn">⚠ Cần KT</span>':''}</div>
+    <div class="mono" style="margin-top:2px">${C.sku} · <span class="badge ${C.customer.toLowerCase()}">${C.customer}</span> · ${C.type}</div></div>
+    <div class="mq num"><b>${fmt(a.q)}</b><small>máy · ${kusd(a.rev)}</small></div></div>
+    <div style="margin:6px 0 2px;display:flex;flex-wrap:wrap;gap:4px">${parts}</div>
+    <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Giá theo tháng của ${esc(C.name)}">${g}</svg>
+    <div class="mstats num"><div>Net FCA<b>${usd(a.nU)}</b></div><div>Giá bán<b>${usd(a.pU)}</b></div><div>Lãi/máy<b class="${cls(a.mU)}">${sgn(a.mU)}</b></div><div>Lãi gộp<b class="${cls(a.m)}">${sgn(a.m,0)}</b></div></div>
+    <p class="hint" style="margin:4px 0 0;font-size:11px">Số dưới thẻ = bình quân cả kỳ đang lọc.</p></article>`;
 }
-
-function renderComboViz(rows){
-  const el=$('#comboViz'); TIPS=[];
-  if(!S.body){
-    el.innerHTML=`<h2>Trực quan từng combo / bundle</h2><p class="hint" style="margin:0">Chọn một <b>Mã Body</b> ở bộ lọc hoặc bấm vào thanh body ở trên để xem biểu đồ chi tiết cho từng combo, bundle và dòng bán riêng.</p>
-      <div class="chips" style="margin-top:12px">${DATA.bodies.map(b=>`<button type="button" class="chip" data-pick="${b.code}">${esc(b.model)} · ${b.code}</button>`).join('')}</div>`;
-    return;
-  }
-  const b=DATA.bodies.find(x=>x.code===S.body), col=comboColors(S.body);
-  const list=[...rows].sort((a,b)=>b.qty-a.qty);
-  if(!list.length){ el.innerHTML=`<h2>Trực quan combo của ${esc(b.model)}</h2><div class="empty">Không có cấu hình khớp bộ lọc.</div>`; return; }
-  el.innerHTML=`<div class="cv-head"><div><div class="eyebrow">${esc(b.model)} · ${b.code}${S.cust?' · '+S.cust:''}</div>
-      <h2 style="font-size:18px">Trực quan từng combo / bundle (${list.length})</h2>
-      <p class="hint" style="margin:0">Mỗi combo một màu cố định. Trỏ chuột vào điểm, cột hoặc tháng để xem chi tiết.</p></div>
-      <div class="seg" role="group" aria-label="Chỉ số so sánh" id="measSeg">${MEASURE_OPTS.map(([k,n])=>`<button type="button" data-m="${k}" aria-pressed="${S.measure===k}">${n}</button>`).join('')}</div></div>
-    <div class="cv-top">
-      <div class="cv-panel"><h3>${MEASURE_OPTS.find(o=>o[0]===S.measure)[1]} theo tháng – so sánh các combo</h3>
-        <p class="hint" style="margin:0">Nét đứt = nối qua tháng không có PO. Bấm vào tên combo để ẩn/hiện.</p>
+function renderCombos(rows){
+  const g=by(rows,'k'), list=Object.entries(g).map(([k,r])=>({k,r,a:agg(r),mo:monthly(r)}));
+  $('#cmbTitle').textContent=S.body?`Từng combo / bundle của ${BODY[S.body].model} (${S.body})`:'Chi tiết từng cấu hình – tất cả body';
+  $('#cmbHint').textContent=S.body?'Mỗi combo một màu cố định. Trỏ chuột vào điểm, cột hoặc tháng để xem chi tiết giá nhập, rebate, giá bán và lãi.':'Chọn một Mã Body để xem biểu đồ từng combo. Bấm ▸ trong bảng để xem dòng PO và cấu phần.';
+  if(S.body && list.length){
+    const col=comboColors(S.body); list.sort((a,b)=>b.a.q-a.a.q);
+    $('#comboViz').innerHTML=`<div class="cv-top"><div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
+        <div><h3>So sánh các combo theo tháng</h3><p class="hint" style="margin:0">Nét đứt = nối qua tháng không có PO. Bấm tên combo để ẩn/hiện.</p></div>
+        <div class="seg" role="group" aria-label="Chỉ số" id="measSeg">${MEASURES.map(([k,n])=>`<button type="button" data-m="${k}" aria-pressed="${S.measure===k}">${n.replace('/máy','')}</button>`).join('')}</div></div>
         ${compareChart(list,col,S.measure)}
-        <div class="cv-legend" id="cvLegend">${list.map(c=>`<button type="button" data-id="${c.id}" aria-pressed="${!S.hidden.has(c.id)}" title="${esc(c.name)}">${swatch(col[c.id])}<span class="t">${esc(shortName(c))}</span><span class="muted">${c.customer}</span></button>`).join('')}</div>
-      </div>
-      <div class="cv-panel"><h3>Số máy bán theo combo</h3><p class="hint" style="margin:0">Màu theo combo, nhãn BB/PMD là khách hàng.</p>${qtyBars(list,col)}</div>
-    </div>
-    <div class="cv-head" style="margin-bottom:10px"><h3 style="margin:0;font-size:14px">Chi tiết theo tháng của từng combo</h3>
-      <div class="mleg"><span>${swatch(pal(0))}FCA gốc</span><span>${swatch(pal(1))}Rebate</span><span>${swatch(pal(2))}Giá bán</span><span>${swatch(pal(6),1)}Net FCA (FCA − rebate)</span><span class="muted">— = tháng không có PO</span></div></div>
-    <div class="mgrid">${list.map(c=>smallMultiple(c,col)).join('')}</div>`;
+        <div class="cv-legend" id="cvLegend">${list.map(c=>`<button type="button" data-id="${c.k}" aria-pressed="${!S.hidden.has(c.k)}" title="${esc(COMBO[c.k].name)}">${swatch(col[c.k])}<span class="t">${esc(shortName(COMBO[c.k]))}</span><span class="muted">${COMBO[c.k].customer}</span></button>`).join('')}</div></div>
+      <div class="card"><h3>Lãi gộp theo combo</h3><p class="hint" style="margin:0">Độ dài = số máy · nhãn = lãi/máy. Trỏ để xem chi tiết.</p>
+        <div class="rows" style="margin-top:8px">${(()=>{const mx=Math.max(...list.map(c=>c.a.q));return list.map(c=>`<div class="r" style="grid-template-columns:minmax(0,1fr) 70px;padding:5px 4px" data-t="${tipId(unitTip(swatch(col[c.k])+esc(COMBO[c.k].name),c.a))}">
+          <div><div style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="badge ${COMBO[c.k].customer.toLowerCase()}">${COMBO[c.k].customer}</span> ${esc(shortName(COMBO[c.k]))}</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:3px"><span class="bar" style="width:${c.a.q/mx*85}%;background:${col[c.k]}"></span><span class="num muted" style="font-size:11px">${fmt(c.a.q)}</span></div></div>
+          <b class="num ${cls(c.a.mU)}" style="text-align:right;font-size:13px">${sgn(c.a.mU)}</b></div>`).join('');})()}</div></div></div>
+      <div class="legend" style="margin:0 0 10px"><b style="color:var(--text)">Thẻ từng combo:</b><span>${swatch('var(--m-gross)')}FCA gốc</span><span>${swatch('var(--m-reb)')}Rebate</span><span>${swatch('var(--m-price)')}Giá bán</span><span>${swatch('var(--m-net)',1)}Net FCA</span><span>số trên cột = lãi/máy</span><span class="muted">— = không có PO</span></div>
+      <div class="mgrid">${list.map(c=>smallMultiple(c,col)).join('')}</div>`;
+  } else $('#comboViz').innerHTML= S.body?'<div class="card empty">Không có cấu hình khớp bộ lọc</div>':`<div class="card"><div class="chips">${DATA.bodies.map(b=>`<button type="button" class="chip" data-pick="${b.code}">${esc(b.model)} · ${b.code}</button>`).join('')}</div></div>`;
+  renderTable(list);
 }
-$('#comboViz').addEventListener('click',e=>{
-  const m=e.target.closest('[data-m]'); if(m){S.measure=m.dataset.m; renderComboViz(filtered(false)); return;}
-  const l=e.target.closest('#cvLegend button'); if(l){const id=l.dataset.id; S.hidden.has(id)?S.hidden.delete(id):S.hidden.add(id); renderComboViz(filtered(false)); return;}
-  const p=e.target.closest('[data-pick]'); if(p){S.body=p.dataset.pick; render(); $('#comboViz').scrollIntoView({behavior:'smooth',block:'start'});}
-});
+function renderTable(list){
+  const rows=list.map(c=>({...c,...c.a,name:COMBO[c.k].name,rank:COMBO[c.k].rank,customer:COMBO[c.k].customer}));
+  const {k,dir}=S.sort; rows.sort((a,b)=>{let x=a[k],y=b[k]; if(x==null) return 1; if(y==null) return -1; return (typeof x==='string'?x.localeCompare(y,'vi'):x-y)*dir||b.q-a.q;});
+  document.querySelectorAll('#tbl th[data-k]').forEach(th=>th.setAttribute('aria-sort',th.dataset.k===k?(dir>0?'ascending':'descending'):'none'));
+  const tb=$('#tbl tbody');
+  if(!rows.length){tb.innerHTML='<tr><td colspan="15" class="empty">Không có cấu hình khớp bộ lọc</td></tr>';return;}
+  tb.innerHTML=rows.map(c=>{const C=COMBO[c.k], open=S.open.has(c.k);
+    let sub='';
+    if(open){ sub=`<tr class="subh"><td></td><td colspan="14">Dòng PO (${c.r.length})</td></tr>`+c.r.sort((a,b)=>a.m-b.m).map(f=>{const n=f.g-f.rb,m=f.p-n;return `<tr class="sub"><td></td><td colspan="3">${ML[f.m]}/2026 · <span class="mono">${esc(f.po)}</span> ${f.st==='REVIEW'?`<span class="badge warn">${esc(f.chk)}</span>`:''}${f.rchk!=='OK'?` <span class="badge warn">${esc(f.rchk)}</span>`:''}</td>
+      <td class="rt num">${fmt(f.q)}</td><td class="rt num">${usd(f.p*f.q,0)}</td><td class="rt num">${usd(f.g)}</td><td class="rt num">${usd(f.fa)}</td><td class="rt num">${usd(f.rb)}</td><td class="rt num">${pct(f.rb/f.g)}</td><td class="rt num">${usd(n)}</td><td class="rt num">${usd(f.p)}</td><td class="rt num ${cls(m)}">${sgn(m)}</td><td class="rt num">${pct(m/f.p,2)}</td><td class="rt num ${cls(m)}">${sgn(m*f.q,0)}</td></tr>`;}).join('')
+      +`<tr class="subh"><td></td><td colspan="14">Cấu phần (FCA gần nhất)</td></tr>`+C.parts.map(p=>{const li=p.fca.reduce((a,v,i)=>v!=null?i:a,-1);return `<tr class="sub ${p.role==='Tham chiếu'?'ref':''}"><td></td><td colspan="3"><span class="mono">${esc(p.sku)}</span> · ${esc(p.name)}</td><td colspan="2"><span class="badge">${esc(p.role)}</span></td><td class="rt num">${li>=0?usd(p.fca[li]):'–'}</td><td colspan="8"></td></tr>`;}).join(''); }
+    return `<tr class="cmb" data-id="${c.k}"><td><button class="exp" type="button" aria-expanded="${open}" aria-label="Xem dòng PO và cấu phần">${open?'▾':'▸'}</button></td>
+      <td><b>${esc(C.name)}</b> ${C.review?'<span class="badge warn">⚠ Cần KT</span>':''}<div class="mono">${C.sku} · ${C.type}</div></td>
+      <td>${esc(C.model)}<div class="mono">${C.body}</div></td><td><span class="badge ${C.customer.toLowerCase()}">${C.customer}</span></td>
+      <td class="rt num"><b>${fmt(c.q)}</b></td><td class="rt num">${kusd(c.rev)}</td><td class="rt num">${usd(c.gU)}</td><td class="rt num">${usd(c.aU)}</td>
+      <td class="rt num">${usd(c.rU)}</td><td class="rt num">${pct(c.rPct)}</td><td class="rt num">${usd(c.nU)}</td><td class="rt num"><b>${usd(c.pU)}</b></td>
+      <td class="rt num ${cls(c.mU)}"><b>${sgn(c.mU)}</b></td><td class="rt num ${cls(c.mPct)}">${pct(c.mPct,2)}</td><td class="rt num ${cls(c.m)}">${sgn(c.m,0)}</td></tr>${sub}`;}).join('');
+}
 
+// ---------- 8. Quality ----------
+function renderQuality(){
+  const rows=DATA.facts.filter(f=>(f.st!=='OK'||f.rchk!=='OK')&&(!S.body||f.b===S.body)&&(!S.cust||f.c===S.cust)).sort((a,b)=>a.b.localeCompare(b.b)||a.m-b.m);
+  const cnt=t=>DATA.facts.filter(f=>f.st===t||f.rchk===t).length;
+  $('#qBody').innerHTML=`<div class="chips" style="margin-bottom:12px"><span class="badge warn">REVIEW: ${cnt('REVIEW')} dòng</span><span class="badge warn">Partial / Different Rebate: ${cnt('Partial / Different Rebate')}</span><span class="badge warn">Missing nominal rebate: ${cnt('Missing nominal rebate')}</span></div>
+   ${rows.length?`<div class="tbl-wrap" style="max-height:360px"><table class="t"><thead><tr><th>Body</th><th>Tháng</th><th>KH</th><th>Cấu hình</th><th class="rt">SL</th><th class="rt">Rebate/máy</th><th>Trạng thái</th><th>Nguồn PO</th></tr></thead><tbody>
+   ${rows.map(f=>`<tr><td>${esc(BODY[f.b].model)}</td><td>${ML[f.m]}</td><td><span class="badge ${f.c.toLowerCase()}">${f.c}</span></td><td>${esc(shortName(COMBO[f.k]))}</td><td class="rt num">${fmt(f.q)}</td><td class="rt num">${usd(f.rb)}</td>
+     <td>${f.st!=='OK'?`<span class="badge warn">${esc(f.chk||f.st)}</span> `:''}${f.rchk!=='OK'?`<span class="badge">${esc(f.rchk)}</span>`:''}</td><td class="mono">${esc(f.po)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Không có dòng cần kiểm tra trong phạm vi lọc</div>'}`;
+}
+
+// ---------- render ----------
 function render(){
-  syncControls();
-  const rows=filtered(false);
-  renderKpis(rows); renderBars(); renderDetail(rows); renderComboViz(rows); renderTable(rows);
+  TIPS=[]; sync();
+  const rows=base();
+  renderOverview(rows); renderPrice(rows); renderCustomer(); renderNegotiate(rows); renderRebate(rows); renderAccessory(rows); renderCombos(rows); renderQuality();
 }
-function resetAll(){ S.body='';S.cust='';S.types.clear();S.q='';render(); }
-window.resetAll=resetAll;
-
-// Events
-fBody.onchange=e=>{S.body=e.target.value;render();};
-$('#fCust').onclick=e=>{const b=e.target.closest('button'); if(b){S.cust=b.dataset.v;render();}};
-$('#fType').onclick=e=>{const b=e.target.closest('.chip'); if(!b) return; const v=b.dataset.v; S.types.has(v)?S.types.delete(v):S.types.add(v); render();};
-let st; $('#fSearch').oninput=e=>{clearTimeout(st);st=setTimeout(()=>{S.q=e.target.value;render();},120);};
-$('#reset').onclick=resetAll;
-$('#bars').onclick=e=>{const r=e.target.closest('.bar-row'); if(r){S.body = S.body===r.dataset.body?'':r.dataset.body; render(); $('#detail').scrollIntoView({block:'nearest',behavior:'smooth'});}};
-$('#bars').onkeydown=e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.closest('.bar-row')){e.preventDefault();e.target.click();}};
-$('#tbl thead').onclick=e=>{const th=e.target.closest('th[data-k]'); if(!th) return; const k=th.dataset.k;
-  S.sort = S.sort.k===k ? {k,dir:-S.sort.dir} : {k,dir:['name','body','type','customer'].includes(k)?1:-1}; render();};
-$('#tbl tbody').onclick=e=>{const tr=e.target.closest('tr.combo'); if(!tr) return; const id=tr.dataset.id; S.open.has(id)?S.open.delete(id):S.open.add(id); renderTable(filtered(false));};
-$('#expandAll').onclick=()=>{const rows=filtered(false); const all=rows.every(c=>S.open.has(c.id)); rows.forEach(c=>all?S.open.delete(c.id):S.open.add(c.id)); renderTable(rows);};
-$('#themeBtn').onclick=()=>{const r=document.documentElement; const dark = r.dataset.theme ? r.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark?'light':'dark'; try{localStorage.setItem('theme',r.dataset.theme)}catch(e){} render();};
-try{const t=localStorage.getItem('theme'); if(t) document.documentElement.dataset.theme=t;}catch(e){}
-
-// Tooltip
+const pick=code=>{S.body=code;S.hidden.clear();render();};
+fBody.onchange=e=>pick(e.target.value);
+$('#fCust').onclick=e=>{const b=e.target.closest('button');if(b){S.cust=b.dataset.v;render();}};
+$('#fMonth').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=+b.dataset.v;if(S.months.has(v)){if(S.months.size>1)S.months.delete(v);}else S.months.add(v);render();};
+$('#fType').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;S.types.has(v)?S.types.delete(v):S.types.add(v);render();};
+$('#fReview').onchange=e=>{S.noReview=e.target.checked;render();};
+$('#reset').onclick=()=>{Object.assign(S,{body:'',cust:'',months:new Set([0,1,2,3,4,5]),types:new Set(),noReview:false});S.hidden.clear();render();};
+$('#target').oninput=e=>{S.target=+e.target.value;$('#targetVal').textContent=S.target.toFixed(1)+'%';TIPS=[];renderNegotiate(base());};
+$('#rebUnit').onclick=e=>{const b=e.target.closest('button');if(b){S.rebUnit=b.dataset.v;sync();renderRebate(base());}};
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-pick]'); if(p){pick(p.dataset.pick===S.body&&!p.closest('#comboViz')?'':p.dataset.pick); return;}
+  const m=e.target.closest('#measSeg button'); if(m){S.measure=m.dataset.m;renderCombos(base());return;}
+  const l=e.target.closest('#cvLegend button'); if(l){const id=l.dataset.id;S.hidden.has(id)?S.hidden.delete(id):S.hidden.add(id);renderCombos(base());return;}
+  const th=e.target.closest('#tbl th[data-k]'); if(th){const k=th.dataset.k;S.sort=S.sort.k===k?{k,dir:-S.sort.dir}:{k,dir:['name','customer','rank'].includes(k)?1:-1};renderCombos(base());return;}
+  const tr=e.target.closest('#tbl tr.cmb'); if(tr){const id=tr.dataset.id;S.open.has(id)?S.open.delete(id):S.open.add(id);renderCombos(base());}
+});
+document.addEventListener('keydown',e=>{const p=e.target.closest&&e.target.closest('[data-pick][tabindex]'); if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();p.click();}});
+$('#themeBtn').onclick=()=>{const r=document.documentElement;r.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}render();};
+try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}
 const tip=$('#tip');
 document.addEventListener('pointermove',e=>{
-  const a=e.target.closest('[data-t],[data-tip],[data-tip2]');
-  if(!a){tip.style.display='none';return;}
-  let h;
-  if(a.dataset.t!=null) h=TIPS[+a.dataset.t]||'';
-  else if(a.dataset.tip){const [c,q,m]=a.dataset.tip.split('|'); h=`<b>${esc(m)} · ${c}</b>${fmt(+q)} máy`;}
-  else {const p=a.dataset.tip2.split('|'); h=`<b>${esc(p[0])}</b>`+p.slice(1).map(esc).join('<br>');}
-  tip.innerHTML=h; tip.style.display='block';
-  const x=Math.min(e.clientX+14, innerWidth-tip.offsetWidth-8), y=Math.min(e.clientY+14, innerHeight-tip.offsetHeight-8);
-  tip.style.left=x+'px'; tip.style.top=y+'px';
+  const a=e.target.closest&&e.target.closest('[data-t]');
+  if(!a||a.dataset.t===''){tip.style.display='none';return;}
+  tip.innerHTML=TIPS[+a.dataset.t]||''; tip.style.display='block';
+  tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';
+  tip.style.top=(e.clientY+14+tip.offsetHeight>innerHeight? e.clientY-tip.offsetHeight-10 : e.clientY+14)+'px';
 });
+document.addEventListener('scroll',()=>tip.style.display='none',{passive:true});
 render();
 </script>
 </body>

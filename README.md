@@ -1,16 +1,21 @@
-# Nikon Top 10 Body – Dashboard combo BB & PMD
+# Nikon Top 10 Body – Giá nhập, giá bán & rebate
 
-Dashboard trình bày sheet **Top 10 Body** (lịch sử combo theo tháng, 06–11/2026, 4,672 máy, 49 cấu hình).
+Dashboard cho nhà phân phối độc quyền Nikon: FCA Nikon (giá nhập), giá bán cho khách BB/PMD, rebate theo body/cấu hình, T6–T11/2026 (4,672 máy, 49 cấu hình, 76 dòng PO).
 
 ## Xem dashboard
-Mở `index.html` bằng trình duyệt (file tự chứa, không cần server). Nếu bật GitHub Pages (Settings → Pages → Deploy from branch `main`, thư mục `/`), dashboard có link web riêng.
+Mở `index.html` bằng trình duyệt (tự chứa, không cần server). Hoặc bật GitHub Pages: Settings → Pages → nhánh `main`, thư mục `/`.
 
-## Tính năng
-- Bộ lọc **Mã Body**, **Khách hàng** (BB / PMD), **Loại cấu hình** (bán riêng / kit + phụ kiện / body + phụ kiện, lens), tìm theo SKU.
-- Chọn mã body → thẻ chi tiết (giá bán, FCA gốc, Net FCA theo tháng) và bảng các combo/bundle hoặc bán riêng của mã đó.
-- **Trực quan từng combo/bundle** của mã body đang chọn: biểu đồ so sánh các combo theo tháng (Giá bán, FCA gốc, Rebate, Net FCA, Giá bán − Net), biểu đồ số máy theo combo, và thẻ riêng cho từng combo (cột FCA / Rebate / Giá bán + đường Net FCA theo tháng). Trỏ chuột để xem chi tiết.
-- Bấm ▸ ở mỗi cấu hình để xem cấu phần trên PO (kit gốc, tham chiếu trong kit, phụ kiện).
-- Sắp xếp bảng theo cột, giao diện sáng/tối, link giữ trạng thái lọc (`#body=…&kh=…`).
+## Các phần
+1. **Tổng quan BOD** – lãi gộp sau rebate, doanh thu, Net FCA, rebate, số máy; cầu giá 1 máy; điểm cần quyết định.
+2. **Giá nhập vs giá bán** theo tháng (10 body hoặc 1 body chi tiết, tách BB/PMD).
+3. **Giao hàng cho khách nào** – lãi/máy BB vs PMD theo body + đề xuất.
+4. **Đàm phán FCA với Nikon** – biên mục tiêu → số tiền cần giảm FCA / tăng rebate.
+5. **Biến động rebate** – heatmap theo tháng (% FCA hoặc $/máy).
+6. **Phụ kiện tặng kèm** – chi phí ẩn so với lãi.
+7. **Chi tiết cấu hình** – biểu đồ từng combo/bundle, bảng có dòng PO và cấu phần.
+8. **Chất lượng dữ liệu** – dòng REVIEW, rebate lệch.
+
+Bộ lọc: Mã Body, Khách hàng, Tháng, Loại cấu hình, bỏ dòng REVIEW. Định nghĩa chỉ số: [METRICS.md](METRICS.md).
 
 ## Cập nhật dữ liệu
 ```bash
@@ -19,5 +24,5 @@ python3 scripts/extract.py Nikon_Top10_Body_Combo_BB_PMD.xlsx data.json
 python3 scripts/build.py data.json
 ```
 
-## Kế hoạch nâng cấp UX/UI
-Xem [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) – áp dụng nguyên tắc Liquid Glass (Apple) cho dashboard.
+## Kế hoạch UX/UI
+[IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) – áp dụng nguyên tắc Liquid Glass (Apple).
