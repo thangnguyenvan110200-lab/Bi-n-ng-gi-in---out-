@@ -15,7 +15,7 @@ Mở `index.html` bằng trình duyệt (tự chứa, không cần server). Ho�
 7. **Chi tiết cấu hình** – biểu đồ từng combo/bundle, bảng có dòng PO và cấu phần.
 8. **Chất lượng dữ liệu** – dòng REVIEW, rebate lệch.
 
-Bộ lọc: Mã Body, Khách hàng, Tháng, Loại cấu hình, bỏ dòng REVIEW. Định nghĩa chỉ số: [METRICS.md](METRICS.md).
+Bộ lọc nằm ở thanh bên trái, luôn hiển thị (trên điện thoại mở bằng nút “☰ Bộ lọc”): kỳ dữ liệu + so sánh kỳ trước, Mã Body, phân khúc, loại cấu hình, quà tặng kèm, tìm SKU, khách hàng, biên mục tiêu, lọc dòng lãi/lỗ, chất lượng dữ liệu, xuất CSV. Định nghĩa chỉ số: [METRICS.md](METRICS.md).
 
 ## Cập nhật dữ liệu
 ```bash
