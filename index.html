@@ -107,8 +107,8 @@ input[type=search]{min-width:200px}
 .mini .md{font-size:12px;margin-left:6px}
 .up{color:var(--good-text)} .down{color:var(--crit)}
 svg text{fill:var(--text-2);font-size:10px}
-.tip{position:fixed;pointer-events:none;z-index:50;background:var(--surface);color:var(--text);border:1px solid var(--line);
-  box-shadow:0 8px 24px rgba(0,0,0,.18);border-radius:10px;padding:8px 10px;font-size:12px;display:none;max-width:280px}
+.tip{position:fixed;pointer-events:none;z-index:50;min-width:200px;background:var(--surface);color:var(--text);border:1px solid var(--line);
+  box-shadow:0 8px 24px rgba(0,0,0,.18);border-radius:10px;padding:8px 10px;font-size:12px;display:none;max-width:360px}
 .tip b{display:block;margin-bottom:2px}
 
 /* Body detail */
@@ -146,6 +146,43 @@ tr.part td.pname{padding-left:22px}
 .mpills{display:flex;gap:2px}
 .mpills span{width:14px;height:6px;border-radius:2px;background:var(--grid)}
 .mpills span.on{background:var(--accent)}
+
+
+/* Combo visual section */
+#comboViz{margin-bottom:16px}
+.cv-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.cv-top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.cv-panel{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.cv-panel h3{font-size:13px;margin:0 0 2px;font-weight:600}
+.cv-legend{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px}
+.cv-legend button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--text);
+  border-radius:999px;padding:3px 10px 3px 6px;font:inherit;font-size:12px;cursor:pointer;max-width:100%}
+.cv-legend button[aria-pressed=false]{opacity:.4}
+.cv-legend button span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.sw{width:12px;height:12px;border-radius:4px;flex:none;display:inline-block}
+.sw.line{height:3px;border-radius:2px;width:14px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.mcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 14px 8px;position:relative;overflow:hidden}
+.mcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cc)}
+.mcard .mh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.mcard .mt{font-size:13px;font-weight:600;line-height:1.3}
+.mcard .ms{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--text-2);margin-top:2px}
+.mcard .mq{text-align:right;white-space:nowrap}
+.mcard .mq b{font-size:20px;display:block;line-height:1.1}
+.mcard .mq small{color:var(--text-2);font-size:11px}
+.pchips{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 2px}
+.pchips span{font-size:11px;padding:1px 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--text-2)}
+.mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 0}
+.mstats div{font-size:10px;color:var(--text-2);text-transform:none}
+.mstats b{display:block;font-size:13px;color:var(--text)}
+.mleg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--text-2)}
+.mleg span{display:inline-flex;align-items:center;gap:6px}
+.tip .row{display:flex;align-items:center;gap:6px;justify-content:space-between;white-space:nowrap}
+.tip .row span:first-child{display:inline-flex;align-items:center;gap:6px}
+.tip hr{border:0;border-top:1px solid var(--line);margin:5px 0}
+.hl-guide{opacity:0}
+g.hov:hover .hl-guide{opacity:1}
+@media (max-width:1000px){.cv-top{grid-template-columns:1fr}}
 
 @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.trend-grid{grid-template-columns:1fr}}
 @media (max-width:560px){.filters{position:static}.mini{grid-template-columns:1fr}.wrap{padding:16px}select,input[type=search]{min-width:0;width:100%}.field{flex:1 1 100%}.bar-row{grid-template-columns:120px 1fr 44px}}
@@ -191,6 +228,8 @@ tr.part td.pname{padding-left:22px}
     </div>
     <div class="card" id="detail"></div>
   </section>
+
+  <section class="card" id="comboViz" aria-label="Trực quan từng combo"></section>
 
   <section class="card">
     <div class="tbl-tools">
@@ -433,10 +472,183 @@ function renderTable(rows){
   $('#expandAll').textContent = rows.every(c=>S.open.has(c.id)) ? 'Thu gọn cấu phần' : 'Mở tất cả cấu phần';
 }
 
+
+// ===== Combo visualisation =====
+const PAL = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
+const PAL_D = ['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263'];
+const MEAS = {fca:{n:'FCA gốc',c:0}, rebate:{n:'Rebate',c:1}, price:{n:'Giá bán',c:2}, net:{n:'Net FCA',c:6}};
+const isDark = ()=> document.documentElement.dataset.theme ? document.documentElement.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+const pal = i => (isDark()?PAL_D:PAL)[i];
+const MEASURE_OPTS = [['price','Giá bán'],['fca','FCA gốc'],['rebate','Rebate'],['net','Net FCA'],['gap','Giá bán − Net']];
+S.measure='price'; S.hidden=new Set();
+let TIPS=[];
+const tipId = h => (TIPS.push(h), TIPS.length-1);
+const swatch = (c,line)=>`<i class="sw ${line?'line':''}" style="background:${c}"></i>`;
+
+function seriesOf(c,k){
+  const net=c.seriesFca.map((v,i)=>v!=null&&c.seriesReb[i]!=null? v-c.seriesReb[i]:null);
+  if(k==='price') return c.seriesPrice; if(k==='fca') return c.seriesFca; if(k==='rebate') return c.seriesReb;
+  if(k==='net') return net;
+  return c.seriesPrice.map((v,i)=>v!=null&&net[i]!=null? v-net[i]:null);
+}
+function comboColors(bodyCode){
+  // fixed per body: ordered by qty (all customers), so colours never change with filters
+  const all = combos.filter(c=>c.body===bodyCode).sort((a,b)=>b.qty-a.qty);
+  const m={}; all.forEach((c,i)=> m[c.id] = i<8 ? pal(i) : 'var(--text-3)'); return m;
+}
+const shortName = c => c.name.replace(/\s*\(bán riêng\)/,' (riêng)');
+
+function compareChart(list, col, k){
+  const W=760,H=280,pl=56,pr=16,pt=14,pb=28;
+  const vis=list.filter(c=>!S.hidden.has(c.id));
+  const vals=vis.flatMap(c=>seriesOf(c,k)).filter(v=>v!=null);
+  if(!vals.length) return '<div class="empty">Không có dữ liệu cho chỉ số này</div>';
+  let lo=Math.min(...vals), hi=Math.max(...vals);
+  if(k==='gap'){lo=Math.min(lo,0);hi=Math.max(hi,0);}
+  const pad=(hi-lo||Math.abs(hi)*.2||10)*.15; lo-=pad; hi+=pad;
+  const x=i=>pl+(i+.5)*(W-pl-pr)/M.length, y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+  let g='';
+  // grid + y ticks
+  const step = niceStep((hi-lo)/4);
+  for(let v=Math.ceil(lo/step)*step; v<=hi; v+=step){
+    g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" ${Math.abs(v)<1e-9?'stroke="var(--text-3)"':''}/>
+        <text x="${pl-8}" y="${y(v)+3}" text-anchor="end" style="font-size:11px">${usd(v)}</text>`;
+  }
+  M.forEach((m,i)=> g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" style="font-size:11px">${ML[i]}/26</text>`);
+  // lines: solid between consecutive months, dashed across gaps
+  vis.forEach(c=>{
+    const s=seriesOf(c,k), pts=s.map((v,i)=>v==null?null:[x(i),y(v)]).filter(Boolean);
+    let prev=null;
+    s.forEach((v,i)=>{ if(v==null) return; if(prev){ const gap=i-prev.i>1;
+      g+=`<line x1="${x(prev.i)}" y1="${y(prev.v)}" x2="${x(i)}" y2="${y(v)}" stroke="${col[c.id]}" stroke-width="2" ${gap?'stroke-dasharray="4 4" opacity=".7"':''} stroke-linecap="round"/>`;}
+      prev={i,v}; });
+    s.forEach((v,i)=>{ if(v==null) return;
+      const t=tipId(`<b>${swatch(col[c.id])} ${esc(c.name)}</b><div class="muted">${c.sku} · ${c.customer} · ${fmt(c.qty)} máy</div><hr>
+        <div class="row"><span>Tháng</span><b>${ML[i]}/2026</b></div>
+        <div class="row"><span>FCA gốc</span><span>${usd(c.seriesFca[i])}</span></div>
+        <div class="row"><span>Rebate</span><span>${usd(c.seriesReb[i])}</span></div>
+        <div class="row"><span>Net FCA</span><span>${usd(seriesOf(c,'net')[i])}</span></div>
+        <div class="row"><span>Giá bán</span><b>${usd(c.seriesPrice[i])}</b></div>
+        <div class="row"><span>Giá bán − Net</span><span>${seriesOf(c,'gap')[i]==null?'–':(seriesOf(c,'gap')[i]>=0?'+':'−')+usd(Math.abs(seriesOf(c,'gap')[i]))}</span></div>`);
+      g+=`<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="${col[c.id]}" stroke="var(--surface-2)" stroke-width="2" data-t="${t}" style="cursor:pointer"/>`;
+    });
+  });
+  // month crosshair hover (behind points? placed before points would block; put as separate group first)
+  let hov='';
+  M.forEach((m,i)=>{
+    const rows=vis.map(c=>({c,v:seriesOf(c,k)[i]})).filter(r=>r.v!=null).sort((a,b)=>b.v-a.v);
+    const t=tipId(`<b>${ML[i]}/2026 · ${MEASURE_OPTS.find(o=>o[0]===k)[1]}</b>`+(rows.length? rows.map(r=>`<div class="row"><span>${swatch(col[r.c.id])}${esc(shortName(r.c))} <span class="muted">${r.c.customer}</span></span><b>${usd(r.v)}</b></div>`).join('') : '<div class="muted">Không có PO trong tháng</div>'));
+    const cw=(W-pl-pr)/M.length;
+    hov+=`<g class="hov"><rect x="${pl+i*cw}" y="${pt}" width="${cw}" height="${H-pt-pb}" fill="transparent" data-t="${t}"/>
+      <line class="hl-guide" x1="${x(i)}" x2="${x(i)}" y1="${pt}" y2="${H-pb}" stroke="var(--text-3)" stroke-dasharray="3 3" pointer-events="none"/></g>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="So sánh ${k} theo tháng giữa các combo">${hov}${g}</svg>`;
+}
+function niceStep(r){ const p=Math.pow(10,Math.floor(Math.log10(Math.max(r,1e-9)))); const n=r/p; return (n<1.5?1:n<3?2:n<7?5:10)*p; }
+
+function qtyBars(list,col){
+  const max=Math.max(1,...list.map(c=>c.qty)), tot=list.reduce((s,c)=>s+c.qty,0)||1;
+  return `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">`+[...list].sort((a,b)=>b.qty-a.qty).map(c=>{
+    const t=tipId(`<b>${swatch(col[c.id])} ${esc(c.name)}</b><div class="muted">${c.sku} · ${c.type}</div><hr>
+      <div class="row"><span>Khách hàng</span><b>${c.customer}</b></div>
+      <div class="row"><span>SL bán</span><b>${fmt(c.qty)} máy</b></div>
+      <div class="row"><span>Tỷ trọng trong body</span><span>${Math.round(c.share*100)}%</span></div>
+      <div class="row"><span>Tháng có PO</span><span>${c.monthsOn.map((o,i)=>o?ML[i]:null).filter(Boolean).join(', ')}</span></div>`);
+    return `<div data-t="${t}" style="display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;cursor:default">
+      <div><div style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="badge ${c.customer.toLowerCase()}" style="padding:0 6px">${c.customer}</span> ${esc(shortName(c))}</div>
+      <div style="height:10px;margin-top:3px;width:${c.qty/max*100}%;background:${col[c.id]};border-radius:0 4px 4px 0"></div></div>
+      <b class="num" style="text-align:right;font-size:13px">${fmt(c.qty)}</b></div>`;
+  }).join('')+`</div><p class="hint" style="margin:10px 0 0">Tổng ${fmt(tot)} máy · ${list.length} cấu hình</p>`;
+}
+
+function smallMultiple(c,col){
+  const W=360,H=170,pl=40,pr=6,pt=10,pb=22;
+  const s={fca:c.seriesFca,rebate:c.seriesReb,price:c.seriesPrice,net:seriesOf(c,'net')};
+  const vals=[...s.fca,...s.price,...s.rebate].filter(v=>v!=null);
+  const hi=(Math.max(...vals,1))*1.1;
+  const y=v=>pt+(hi-v)/hi*(H-pt-pb), cw=(W-pl-pr)/M.length, bw=Math.min(12,(cw-14)/3);
+  let g='';
+  const step=niceStep(hi/3);
+  for(let v=0; v<=hi; v+=step) g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${pl-5}" y="${y(v)+3}" text-anchor="end">${v>=1000?'$'+(v/1000).toFixed(v%1000?1:0)+'k':'$'+v}</text>`;
+  M.forEach((m,i)=>{
+    const cx=pl+i*cw+cw/2, on=c.monthsOn[i];
+    g+=`<text x="${cx}" y="${H-6}" text-anchor="middle" style="${on?'font-weight:600;fill:var(--text)':''}">${ML[i]}</text>`;
+    if(!on){ g+=`<text x="${cx}" y="${y(0)-6}" text-anchor="middle" style="fill:var(--text-3)">—</text>`; }
+    ['fca','rebate','price'].forEach((k,j)=>{
+      const v=s[k][i]; if(v==null) return;
+      const bx=cx-(bw*3+4)/2+j*(bw+2), top=y(v), h=Math.max(1,y(0)-top), r=Math.min(3,h);
+      g+=`<path d="M${bx},${y(0)} V${top+r} Q${bx},${top} ${bx+r},${top} H${bx+bw-r} Q${bx+bw},${top} ${bx+bw},${top+r} V${y(0)} Z" fill="${pal(MEAS[k].c)}"/>`;
+    });
+  });
+  // net FCA line
+  let prev=null;
+  s.net.forEach((v,i)=>{ if(v==null) return; const cx=pl+i*cw+cw/2;
+    if(prev) g+=`<line x1="${prev[0]}" y1="${prev[1]}" x2="${cx}" y2="${y(v)}" stroke="${pal(6)}" stroke-width="2" ${i-prev[2]>1?'stroke-dasharray="4 3"':''}/>`;
+    prev=[cx,y(v),i]; });
+  s.net.forEach((v,i)=>{ if(v!=null) g+=`<circle cx="${pl+i*cw+cw/2}" cy="${y(v)}" r="4" fill="${pal(6)}" stroke="var(--surface)" stroke-width="2"/>`; });
+  M.forEach((m,i)=>{
+    const gap = s.price[i]!=null&&s.net[i]!=null ? s.price[i]-s.net[i] : null;
+    const t=tipId(`<b>${swatch(col[c.id])} ${esc(c.name)} · ${ML[i]}/2026</b>`+
+      (c.monthsOn[i] ? `<div class="muted">${c.sku} · ${c.customer}</div><hr>
+      <div class="row"><span>${swatch(pal(0))}FCA gốc</span><span>${usd(s.fca[i])}</span></div>
+      <div class="row"><span>${swatch(pal(1))}Rebate</span><span>${usd(s.rebate[i])}</span></div>
+      <div class="row"><span>${swatch(pal(6),1)}Net FCA</span><span>${usd(s.net[i])}</span></div>
+      <div class="row"><span>${swatch(pal(2))}Giá bán</span><b>${usd(s.price[i])}</b></div>
+      <div class="row"><span>Giá bán − Net</span><b class="${gap==null?'':gap>=0?'pos':'neg'}">${gap==null?'–':(gap>=0?'+':'−')+usd(Math.abs(gap))}</b></div>
+      ${s.rebate[i]&&s.fca[i]?`<div class="row"><span>Rebate / FCA</span><span>${(s.rebate[i]/s.fca[i]*100).toFixed(1)}%</span></div>`:''}`
+      : '<div class="muted">Không có PO trong tháng này</div>'));
+    g+=`<g class="hov"><rect x="${pl+i*cw}" y="0" width="${cw}" height="${H}" fill="transparent" data-t="${t}"/><rect class="hl-guide" x="${pl+i*cw+1}" y="${pt}" width="${cw-2}" height="${H-pt-pb}" fill="var(--text-3)" opacity="0" style="fill-opacity:.08" pointer-events="none"/></g>`;
+  });
+  const parts=c.parts.filter(p=>p.role!=='Tham chiếu').map(p=>`<span>${esc(p.name)}</span>`).join('');
+  return `<article class="mcard" style="--cc:${col[c.id]}">
+    <div class="mh"><div style="min-width:0"><div class="mt">${esc(c.name)} ${c.review?'<span class="badge warn">⚠ Cần KT</span>':''}</div>
+      <div class="ms">${c.sku} · <span class="badge ${c.customer.toLowerCase()}" style="padding:0 6px;font-family:inherit">${c.customer}</span> · ${c.type}</div></div>
+      <div class="mq num"><b>${fmt(c.qty)}</b><small>máy · ${Math.round(c.share*100)}% body</small></div></div>
+    <div class="pchips">${parts}</div>
+    <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="FCA, rebate, giá bán theo tháng của ${esc(c.name)}">${g}</svg>
+    <div class="mstats num">
+      <div>FCA gốc<b>${usd(c.fca)}</b></div><div>Rebate<b>${usd(c.rebate)}</b></div>
+      <div>Giá bán<b>${usd(c.price)}</b></div><div>Giá − Net<b class="${c.gap==null?'':c.gap>=0?'pos':'neg'}">${c.gap==null?'–':(c.gap>=0?'+':'−')+usd(Math.abs(c.gap))}</b></div>
+    </div><p class="hint" style="margin:4px 0 0;font-size:11px">Số cuối thẻ = tháng gần nhất có PO (${c.lastMonth||'–'})</p>
+  </article>`;
+}
+
+function renderComboViz(rows){
+  const el=$('#comboViz'); TIPS=[];
+  if(!S.body){
+    el.innerHTML=`<h2>Trực quan từng combo / bundle</h2><p class="hint" style="margin:0">Chọn một <b>Mã Body</b> ở bộ lọc hoặc bấm vào thanh body ở trên để xem biểu đồ chi tiết cho từng combo, bundle và dòng bán riêng.</p>
+      <div class="chips" style="margin-top:12px">${DATA.bodies.map(b=>`<button type="button" class="chip" data-pick="${b.code}">${esc(b.model)} · ${b.code}</button>`).join('')}</div>`;
+    return;
+  }
+  const b=DATA.bodies.find(x=>x.code===S.body), col=comboColors(S.body);
+  const list=[...rows].sort((a,b)=>b.qty-a.qty);
+  if(!list.length){ el.innerHTML=`<h2>Trực quan combo của ${esc(b.model)}</h2><div class="empty">Không có cấu hình khớp bộ lọc.</div>`; return; }
+  el.innerHTML=`<div class="cv-head"><div><div class="eyebrow">${esc(b.model)} · ${b.code}${S.cust?' · '+S.cust:''}</div>
+      <h2 style="font-size:18px">Trực quan từng combo / bundle (${list.length})</h2>
+      <p class="hint" style="margin:0">Mỗi combo một màu cố định. Trỏ chuột vào điểm, cột hoặc tháng để xem chi tiết.</p></div>
+      <div class="seg" role="group" aria-label="Chỉ số so sánh" id="measSeg">${MEASURE_OPTS.map(([k,n])=>`<button type="button" data-m="${k}" aria-pressed="${S.measure===k}">${n}</button>`).join('')}</div></div>
+    <div class="cv-top">
+      <div class="cv-panel"><h3>${MEASURE_OPTS.find(o=>o[0]===S.measure)[1]} theo tháng – so sánh các combo</h3>
+        <p class="hint" style="margin:0">Nét đứt = nối qua tháng không có PO. Bấm vào tên combo để ẩn/hiện.</p>
+        ${compareChart(list,col,S.measure)}
+        <div class="cv-legend" id="cvLegend">${list.map(c=>`<button type="button" data-id="${c.id}" aria-pressed="${!S.hidden.has(c.id)}" title="${esc(c.name)}">${swatch(col[c.id])}<span class="t">${esc(shortName(c))}</span><span class="muted">${c.customer}</span></button>`).join('')}</div>
+      </div>
+      <div class="cv-panel"><h3>Số máy bán theo combo</h3><p class="hint" style="margin:0">Màu theo combo, nhãn BB/PMD là khách hàng.</p>${qtyBars(list,col)}</div>
+    </div>
+    <div class="cv-head" style="margin-bottom:10px"><h3 style="margin:0;font-size:14px">Chi tiết theo tháng của từng combo</h3>
+      <div class="mleg"><span>${swatch(pal(0))}FCA gốc</span><span>${swatch(pal(1))}Rebate</span><span>${swatch(pal(2))}Giá bán</span><span>${swatch(pal(6),1)}Net FCA (FCA − rebate)</span><span class="muted">— = tháng không có PO</span></div></div>
+    <div class="mgrid">${list.map(c=>smallMultiple(c,col)).join('')}</div>`;
+}
+$('#comboViz').addEventListener('click',e=>{
+  const m=e.target.closest('[data-m]'); if(m){S.measure=m.dataset.m; renderComboViz(filtered(false)); return;}
+  const l=e.target.closest('#cvLegend button'); if(l){const id=l.dataset.id; S.hidden.has(id)?S.hidden.delete(id):S.hidden.add(id); renderComboViz(filtered(false)); return;}
+  const p=e.target.closest('[data-pick]'); if(p){S.body=p.dataset.pick; render(); $('#comboViz').scrollIntoView({behavior:'smooth',block:'start'});}
+});
+
 function render(){
   syncControls();
   const rows=filtered(false);
-  renderKpis(rows); renderBars(); renderDetail(rows); renderTable(rows);
+  renderKpis(rows); renderBars(); renderDetail(rows); renderComboViz(rows); renderTable(rows);
 }
 function resetAll(){ S.body='';S.cust='';S.types.clear();S.q='';render(); }
 window.resetAll=resetAll;
@@ -453,16 +665,17 @@ $('#tbl thead').onclick=e=>{const th=e.target.closest('th[data-k]'); if(!th) ret
   S.sort = S.sort.k===k ? {k,dir:-S.sort.dir} : {k,dir:['name','body','type','customer'].includes(k)?1:-1}; render();};
 $('#tbl tbody').onclick=e=>{const tr=e.target.closest('tr.combo'); if(!tr) return; const id=tr.dataset.id; S.open.has(id)?S.open.delete(id):S.open.add(id); renderTable(filtered(false));};
 $('#expandAll').onclick=()=>{const rows=filtered(false); const all=rows.every(c=>S.open.has(c.id)); rows.forEach(c=>all?S.open.delete(c.id):S.open.add(c.id)); renderTable(rows);};
-$('#themeBtn').onclick=()=>{const r=document.documentElement; const dark = r.dataset.theme ? r.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark?'light':'dark'; try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}};
+$('#themeBtn').onclick=()=>{const r=document.documentElement; const dark = r.dataset.theme ? r.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark?'light':'dark'; try{localStorage.setItem('theme',r.dataset.theme)}catch(e){} render();};
 try{const t=localStorage.getItem('theme'); if(t) document.documentElement.dataset.theme=t;}catch(e){}
 
 // Tooltip
 const tip=$('#tip');
 document.addEventListener('pointermove',e=>{
-  const a=e.target.closest('[data-tip],[data-tip2]');
+  const a=e.target.closest('[data-t],[data-tip],[data-tip2]');
   if(!a){tip.style.display='none';return;}
   let h;
-  if(a.dataset.tip){const [c,q,m]=a.dataset.tip.split('|'); h=`<b>${esc(m)} · ${c}</b>${fmt(+q)} máy`;}
+  if(a.dataset.t!=null) h=TIPS[+a.dataset.t]||'';
+  else if(a.dataset.tip){const [c,q,m]=a.dataset.tip.split('|'); h=`<b>${esc(m)} · ${c}</b>${fmt(+q)} máy`;}
   else {const p=a.dataset.tip2.split('|'); h=`<b>${esc(p[0])}</b>`+p.slice(1).map(esc).join('<br>');}
   tip.innerHTML=h; tip.style.display='block';
   const x=Math.min(e.clientX+14, innerWidth-tip.offsetWidth-8), y=Math.min(e.clientY+14, innerHeight-tip.offsetHeight-8);
