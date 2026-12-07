@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nikon Top 10 Body – Dashboard combo BB &amp; PMD</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f2f2f7; --surface:#ffffff; --surface-2:#f7f7fa; --line:#e3e3e8; --grid:#ececf1;
+  --text:#191919; --text-2:#636366; --text-3:#8e8e93;
+  --accent:#257de0; --accent-soft:#e6f0fc;
+  --bb:#257de0; --pmd:#f47230;
+  --good:#0aac23; --good-text:#006c10; --crit:#dc3c3d; --warn-bg:#fff4e0; --warn-text:#8a5200;
+  --radius:16px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --bg:#0f0f11; --surface:#1c1c1e; --surface-2:#232326; --line:#323236; --grid:#2a2a2e;
+    --text:#efefef; --text-2:#a1a1a6; --text-3:#7c7c80;
+    --accent:#338ced; --accent-soft:#16304f;
+    --bb:#338ced; --pmd:#e76624;
+    --good:#0aac23; --good-text:#3fd35a; --crit:#eb6263; --warn-bg:#3a2a0c; --warn-text:#f5c56b;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f0f11; --surface:#1c1c1e; --surface-2:#232326; --line:#323236; --grid:#2a2a2e;
+  --text:#efefef; --text-2:#a1a1a6; --text-3:#7c7c80;
+  --accent:#338ced; --accent-soft:#16304f;
+  --bb:#338ced; --pmd:#e76624;
+  --good:#0aac23; --good-text:#3fd35a; --crit:#eb6263; --warn-bg:#3a2a0c; --warn-text:#f5c56b;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 24px 64px}
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
+h1{font-size:28px;line-height:1.15;margin:4px 0 4px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--text-2);margin:0;max-width:760px}
+.icon-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;
+  height:36px;padding:0 14px;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.icon-btn:hover{background:var(--surface-2)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Filter bar */
+.filters{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+  padding:12px 14px;margin:0 -14px 20px;border-radius:var(--radius);
+  background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label,.field .lbl{font-size:11px;font-weight:600;color:var(--text-2);letter-spacing:.03em;text-transform:uppercase}
+select,input[type=search]{height:36px;border:1px solid var(--line);background:var(--surface);color:var(--text);
+  border-radius:10px;padding:0 10px;font:inherit;min-width:220px}
+input[type=search]{min-width:200px}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:2px;height:36px}
+.seg button{border:0;background:transparent;color:var(--text-2);font:inherit;font-weight:500;padding:0 12px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--text-2);border-radius:999px;height:30px;padding:0 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--text)}
+.spacer{flex:1}
+.link{background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;padding:0 4px;height:36px}
+
+/* Cards */
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);padding:18px 20px}
+.card h2{font-size:15px;margin:0 0 2px;font-weight:600}
+.card .hint{font-size:12px;color:var(--text-2);margin:0 0 12px}
+.kpi .k-l{font-size:12px;color:var(--text-2);font-weight:500}
+.kpi .k-v{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+.kpi .k-s{font-size:12px;color:var(--text-2);margin-top:2px}
+.split{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px;margin-top:10px}
+.split span{display:block;height:100%}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--text-2);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.two{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);margin-bottom:16px}
+
+/* Bars */
+.bars{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.bar-row{display:grid;grid-template-columns:170px 1fr 56px;align-items:center;gap:10px;padding:5px 6px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.bar-row:hover{background:var(--surface-2)}
+.bar-row.sel{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.bar-row.dim{opacity:.38}
+.bar-name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-name b{font-weight:600}
+.bar-name small{color:var(--text-3);margin-left:4px}
+.bar-track{display:flex;gap:2px;height:14px}
+.bar-track span{height:100%}
+.bar-track span:first-child{border-radius:4px 0 0 4px}
+.bar-track span:last-child{border-radius:0 4px 4px 0}
+.bar-track span:only-child{border-radius:4px}
+.bar-val{text-align:right;font-size:13px;font-weight:600}
+
+/* Trend */
+.trend-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.mini{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+.mini h3{font-size:12px;font-weight:600;color:var(--text-2);margin:0 0 2px}
+.mini .mv{font-size:20px;font-weight:700}
+.mini .md{font-size:12px;margin-left:6px}
+.up{color:var(--good-text)} .down{color:var(--crit)}
+svg text{fill:var(--text-2);font-size:10px}
+.tip{position:fixed;pointer-events:none;z-index:50;background:var(--surface);color:var(--text);border:1px solid var(--line);
+  box-shadow:0 8px 24px rgba(0,0,0,.18);border-radius:10px;padding:8px 10px;font-size:12px;display:none;max-width:280px}
+.tip b{display:block;margin-bottom:2px}
+
+/* Body detail */
+.detail-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--line)}
+.badge.warn{background:var(--warn-bg);color:var(--warn-text);border-color:transparent}
+.badge.bb{color:var(--text)} .badge.bb::before,.badge.pmd::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--bb)}
+.badge.pmd{color:var(--text)} .badge.pmd::before{background:var(--pmd)}
+.facts{display:flex;gap:24px;flex-wrap:wrap;margin-top:10px}
+.facts div{font-size:12px;color:var(--text-2)} .facts b{display:block;font-size:18px;color:var(--text)}
+
+/* Table */
+.tbl-wrap{overflow:auto;border-radius:12px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:var(--surface-2);text-align:left;font-weight:600;font-size:11px;color:var(--text-2);text-transform:uppercase;letter-spacing:.03em;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+th.r,td.r{text-align:right}
+th[aria-sort=ascending]::after{content:" ▲";font-size:9px}
+th[aria-sort=descending]::after{content:" ▼";font-size:9px}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.combo:hover td{background:var(--surface-2)}
+tr.combo td:first-child{width:28px}
+.exp{border:0;background:none;color:var(--text-2);cursor:pointer;width:24px;height:24px;border-radius:6px;font-size:12px}
+.exp:hover{background:var(--line)}
+.cfg b{font-weight:600}
+.cfg .sku{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--text-2)}
+tr.part td{background:var(--surface-2);font-size:12px;padding:7px 10px}
+tr.part.ref td{color:var(--text-3)}
+tr.part td.pname{padding-left:22px}
+.role{font-size:11px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);white-space:nowrap}
+.muted{color:var(--text-3)}
+.pos{color:var(--good-text);font-weight:600}.neg{color:var(--crit);font-weight:600}
+.empty{padding:32px;text-align:center;color:var(--text-2)}
+.tbl-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.foot{margin-top:24px;font-size:12px;color:var(--text-3)}
+.mpills{display:flex;gap:2px}
+.mpills span{width:14px;height:6px;border-radius:2px;background:var(--grid)}
+.mpills span.on{background:var(--accent)}
+
+@media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.trend-grid{grid-template-columns:1fr}}
+@media (max-width:560px){.filters{position:static}.mini{grid-template-columns:1fr}.wrap{padding:16px}select,input[type=search]{min-width:0;width:100%}.field{flex:1 1 100%}.bar-row{grid-template-columns:120px 1fr 44px}}
+@media print{.filters{position:static}.icon-btn{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Nikon · BB &amp; PMD · 06–11/2026</div>
+      <h1>Top 10 Body – lịch sử combo theo tháng</h1>
+      <p class="sub" id="subline"></p>
+    </div>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Đổi giao diện sáng/tối">☀︎ / ☾ Sáng – Tối</button>
+  </header>
+
+  <section class="filters" aria-label="Bộ lọc">
+    <div class="field"><label for="fBody">Mã Body</label>
+      <select id="fBody"><option value="">Tất cả 10 body</option></select></div>
+    <div class="field"><span class="lbl" id="custLbl">Khách hàng</span>
+      <div class="seg" role="group" aria-labelledby="custLbl" id="fCust">
+        <button type="button" data-v="" aria-pressed="true">Tất cả</button>
+        <button type="button" data-v="BB" aria-pressed="false">BB</button>
+        <button type="button" data-v="PMD" aria-pressed="false">PMD</button>
+      </div></div>
+    <div class="field"><span class="lbl">Loại cấu hình</span>
+      <div class="chips" id="fType"></div></div>
+    <div class="field"><label for="fSearch">Tìm SKU / cấu hình</label>
+      <input type="search" id="fSearch" placeholder="VD: FTZ, 24–120, VOK130…"></div>
+    <div class="spacer"></div>
+    <button class="link" id="reset" type="button">Xoá lọc</button>
+  </section>
+
+  <section class="grid kpis" id="kpis"></section>
+
+  <section class="grid two">
+    <div class="card">
+      <h2>Số máy bán theo body</h2>
+      <p class="hint">Chạm vào một dòng để lọc theo mã body. Cột chia theo khách hàng.</p>
+      <div class="legend"><span><i style="background:var(--bb)"></i>BB</span><span><i style="background:var(--pmd)"></i>PMD</span></div>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="card" id="detail"></div>
+  </section>
+
+  <section class="card">
+    <div class="tbl-tools">
+      <div><h2 id="tblTitle">Combo / bundle / bán riêng</h2>
+        <p class="hint" style="margin:0" id="tblHint"></p></div>
+      <div class="legend">
+        <button class="icon-btn" type="button" id="expandAll">Mở tất cả cấu phần</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table id="tbl">
+        <thead><tr>
+          <th scope="col" aria-label="Mở rộng"></th>
+          <th scope="col" data-k="name">Cấu hình</th>
+          <th scope="col" data-k="body">Body</th>
+          <th scope="col" data-k="type">Loại</th>
+          <th scope="col" data-k="customer">KH</th>
+          <th scope="col" class="r" data-k="qty">SL bán</th>
+          <th scope="col" class="r" data-k="share">% body</th>
+          <th scope="col" data-k="months">Tháng có PO</th>
+          <th scope="col" class="r" data-k="fca">FCA gốc</th>
+          <th scope="col" class="r" data-k="rebate">Rebate</th>
+          <th scope="col" class="r" data-k="net">Net FCA</th>
+          <th scope="col" class="r" data-k="price">Giá bán</th>
+          <th scope="col" class="r" data-k="gap">Giá bán − Net</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="foot" id="note"></p>
+  </section>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+const DATA = __DATA__;
+const M = DATA.months, ML = M.map(m=>'T'+(+m.slice(5)));
+const fmt = (v,d=0)=> v==null||isNaN(v) ? '–' : v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd = v => v==null ? '–' : '$'+fmt(v, Math.abs(v)<100 && v%1 ? 1 : 0);
+const lastIdx = a => { for(let i=a.length-1;i>=0;i--) if(a[i]!=null) return i; return -1; };
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TYPES = ['Bán riêng','Kit + phụ kiện','Body + phụ kiện / lens'];
+const typeName = t => t==='Body + combo' ? 'Body + phụ kiện / lens' : t;
+
+// Flatten combos
+const combos = [];
+DATA.bodies.forEach(b => b.combos.forEach((c,i) => {
+  const li = lastIdx(c.price);
+  const fca = li>=0 ? c.fca[li] : null, reb = li>=0 ? c.rebate[li] : null, price = li>=0 ? c.price[li] : null;
+  const net = fca!=null && reb!=null ? fca-reb : null;
+  combos.push({ id:b.code+'-'+i, body:b.code, model:b.model, rank:b.rank, sku:c.sku, name:c.name, type:typeName(c.type),
+    customer:c.customer, qty:c.qty, share:c.qty/b.qty, review:c.review, parts:c.parts,
+    seriesPrice:c.price, seriesFca:c.fca, seriesReb:c.rebate,
+    monthsOn:c.price.map((v,k)=>v!=null || c.fca[k]!=null), months:c.price.filter(v=>v!=null).length,
+    lastMonth: li>=0 ? ML[li] : null, fca, rebate:reb, net, price, gap: price!=null && net!=null ? price-net : null });
+}));
+
+// State
+const S = { body:'', cust:'', types:new Set(), q:'', sort:{k:'qty',dir:-1}, open:new Set() };
+try{ const u=new URLSearchParams(location.hash.slice(1)); S.body=u.get('body')||''; S.cust=u.get('kh')||''; }catch(e){}
+
+const $ = s => document.querySelector(s);
+const fBody = $('#fBody');
+DATA.bodies.forEach(b => fBody.insertAdjacentHTML('beforeend',
+  `<option value="${b.code}">${String(b.rank).padStart(2,'0')} · ${b.code}${b.conv?'*':''} · ${esc(b.model)}</option>`));
+$('#fType').innerHTML = TYPES.map(t=>`<button type="button" class="chip" aria-pressed="false" data-v="${t}">${t}</button>`).join('');
+$('#subline').textContent = 'Dữ liệu chốt, đơn vị USD · ' + fmt(DATA.bodies.reduce((s,b)=>s+b.qty,0)) + ' máy · ' + combos.length + ' cấu hình theo khách hàng.';
+$('#note').innerHTML = esc(DATA.meta.note) + ' Giá trị ở bảng là của <b>tháng gần nhất có PO</b> cho từng cấu hình. “Giá bán − Net” = Giá bán − (FCA gốc − Rebate).';
+
+function filtered(ignoreBody){
+  const q = S.q.trim().toLowerCase();
+  return combos.filter(c =>
+    (ignoreBody || !S.body || c.body===S.body) &&
+    (!S.cust || c.customer===S.cust) &&
+    (!S.types.size || S.types.has(c.type)) &&
+    (!q || (c.sku+' '+c.name+' '+c.body+' '+c.model+' '+c.parts.map(p=>p.sku+' '+p.name).join(' ')).toLowerCase().includes(q)));
+}
+
+function syncControls(){
+  fBody.value = S.body;
+  document.querySelectorAll('#fCust button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===S.cust));
+  document.querySelectorAll('#fType .chip').forEach(b=>b.setAttribute('aria-pressed', S.types.has(b.dataset.v)));
+  $('#fSearch').value = S.q;
+  try{ history.replaceState(null,'', '#'+new URLSearchParams({...(S.body&&{body:S.body}),...(S.cust&&{kh:S.cust})}).toString()); }catch(e){}
+}
+
+function renderKpis(rows){
+  const qty = rows.reduce((s,c)=>s+c.qty,0);
+  const bb = rows.filter(c=>c.customer==='BB').reduce((s,c)=>s+c.qty,0), pmd = qty-bb;
+  const bodies = new Set(rows.map(c=>c.body)).size;
+  const withGap = rows.filter(c=>c.gap!=null);
+  const wGap = withGap.reduce((s,c)=>s+c.gap*c.qty,0)/Math.max(1,withGap.reduce((s,c)=>s+c.qty,0));
+  const review = rows.filter(c=>c.review).length;
+  $('#kpis').innerHTML = `
+   <div class="card kpi"><div class="k-l">Số máy bán</div><div class="k-v num">${fmt(qty)}</div>
+     <div class="k-s">${bodies} body · 06–11/2026</div></div>
+   <div class="card kpi"><div class="k-l">Cấu hình (combo / bán riêng)</div><div class="k-v num">${rows.length}</div>
+     <div class="k-s">${review? `<span class="badge warn">⚠ ${review} cần kiểm tra</span>` : 'Không có dòng cần kiểm tra'}</div></div>
+   <div class="card kpi"><div class="k-l">Tỷ trọng BB / PMD</div>
+     <div class="k-v num" style="font-size:22px;margin-top:8px">${qty? Math.round(bb/qty*100):0}% <span class="muted" style="font-weight:500">/</span> ${qty? Math.round(pmd/qty*100):0}%</div>
+     <div class="split" aria-hidden="true">${bb?`<span style="flex:${bb};background:var(--bb)"></span>`:''}${pmd?`<span style="flex:${pmd};background:var(--pmd)"></span>`:''}</div>
+     <div class="k-s num">BB ${fmt(bb)} · PMD ${fmt(pmd)} máy</div></div>
+   <div class="card kpi"><div class="k-l">Giá bán − Net FCA (bình quân theo SL)</div>
+     <div class="k-v num ${wGap>=0?'':'neg'}">${withGap.length? (wGap>=0?'+':'−')+'$'+fmt(Math.abs(wGap)) : '–'}</div>
+     <div class="k-s">mỗi máy, tháng gần nhất của từng cấu hình</div></div>`;
+}
+
+function renderBars(){
+  const rows = filtered(true);
+  const per = DATA.bodies.map(b=>{
+    const r = rows.filter(c=>c.body===b.code);
+    return {b, bb:r.filter(c=>c.customer==='BB').reduce((s,c)=>s+c.qty,0), pmd:r.filter(c=>c.customer==='PMD').reduce((s,c)=>s+c.qty,0), n:r.length};
+  });
+  const max = Math.max(1,...per.map(p=>p.bb+p.pmd));
+  $('#bars').innerHTML = per.map(p=>{
+    const t=p.bb+p.pmd, sel=S.body===p.b.code, dim=S.body&&!sel;
+    return `<div class="bar-row ${sel?'sel':''} ${dim?'dim':''}" role="button" tabindex="0" data-body="${p.b.code}"
+       aria-pressed="${sel}" aria-label="${p.b.model} ${p.b.code}: ${t} máy, BB ${p.bb}, PMD ${p.pmd}">
+      <div class="bar-name"><b>${esc(p.b.model)}</b><small>${p.b.code}${p.b.conv?'*':''}</small></div>
+      <div class="bar-track" style="width:${t/max*100}%">${p.bb?`<span style="flex:${p.bb};background:var(--bb)" data-tip="BB|${p.bb}|${p.b.model}"></span>`:''}${p.pmd?`<span style="flex:${p.pmd};background:var(--pmd)" data-tip="PMD|${p.pmd}|${p.b.model}"></span>`:''}</div>
+      <div class="bar-val num">${t?fmt(t):'–'}</div></div>`;
+  }).join('');
+}
+
+function lineChart(series, opts={}){
+  const W=420,H=84,pl=12,pr=12,pt=10,pb=18;
+  const vals = series.flatMap(s=>s.v).filter(v=>v!=null);
+  if(!vals.length) return '<div class="muted" style="height:84px;display:grid;place-items:center">Không có dữ liệu</div>';
+  let lo=Math.min(...vals), hi=Math.max(...vals); const pad=(hi-lo||hi*.1||1)*.25; lo-=pad; hi+=pad;
+  const x=i=>pl+i*(W-pl-pr)/(M.length-1), y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+  let g='';
+  for(let i=0;i<M.length;i++) g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${pt}" y2="${H-pb}" stroke="var(--grid)" stroke-width="1"/><text x="${x(i)}" y="${H-4}" text-anchor="middle">${ML[i]}</text>`;
+  series.forEach(s=>{
+    let d='',pen=false;
+    s.v.forEach((v,i)=>{ if(v==null){pen=false;return;} d+=(pen?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1); pen=true; });
+    g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s.v.forEach((v,i)=>{ if(v!=null) g+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${s.c}" stroke="var(--surface)" stroke-width="2"/>`; });
+  });
+  // hover columns
+  for(let i=0;i<M.length;i++){
+    const tip = ML[i]+'/2026|'+series.map(s=>s.n+': '+(s.v[i]==null?'–':usd(s.v[i]))).join('|');
+    g+=`<rect x="${x(i)-(W/M.length)/2}" y="0" width="${W/M.length}" height="${H}" fill="transparent" data-tip2="${esc(tip)}"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(opts.label||'')}">${g}</svg>`;
+}
+
+function mini(title, arr, color, invert){
+  const li=lastIdx(arr); let fi=-1; for(let i=0;i<arr.length;i++) if(arr[i]!=null){fi=i;break;}
+  const last = li>=0?arr[li]:null, first=fi>=0?arr[fi]:null;
+  const ch = last!=null&&first!=null&&li!==fi ? last-first : null;
+  const good = ch==null?null:(invert? ch<0 : ch>0);
+  return `<div class="mini"><div><h3>${title}</h3><div class="mv num">${usd(last)} <span class="muted" style="font-size:12px;font-weight:500">${li>=0?ML[li]:''}</span></div>
+    ${ch!=null&&Math.abs(ch)>=.5?`<div class="md num ${good?'up':'down'}" style="margin:0">${ch>0?'▲':'▼'} ${usd(Math.abs(ch))} so với ${ML[fi]}</div>`:''}</div>
+    ${lineChart([{n:title,v:arr,c:color}],{label:title+' theo tháng'})}</div>`;
+}
+
+function renderDetail(rows){
+  const el=$('#detail');
+  if(!S.body){
+    // overview: top configs
+    const top=[...rows].sort((a,b)=>b.qty-a.qty).slice(0,6);
+    const types = TYPES.map(t=>({t,q:rows.filter(c=>c.type===t).reduce((s,c)=>s+c.qty,0),n:rows.filter(c=>c.type===t).length}));
+    const tot = types.reduce((s,t)=>s+t.q,0)||1;
+    el.innerHTML = `<h2>Cơ cấu cấu hình</h2><p class="hint">Chọn một body để xem diễn biến giá và các combo của mã đó.</p>
+      ${types.map(t=>`<div style="margin:10px 0 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${t.t} <span class="muted">· ${t.n} cấu hình</span></span><b class="num">${fmt(t.q)} máy · ${Math.round(t.q/tot*100)}%</b></div>
+        <div style="height:8px;background:var(--grid);border-radius:4px;margin-top:6px"><div style="height:100%;width:${t.q/tot*100}%;background:var(--accent);border-radius:4px"></div></div></div>`).join('')}
+      <h2 style="margin-top:22px">Cấu hình bán nhiều nhất</h2>
+      <div style="margin-top:6px">${top.map(c=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px">
+        <span><span class="badge ${c.customer.toLowerCase()}">${c.customer}</span> ${esc(c.name)}</span><b class="num">${fmt(c.qty)}</b></div>`).join('')||'<div class="empty">Không có cấu hình khớp bộ lọc</div>'}</div>`;
+    return;
+  }
+  const b = DATA.bodies.find(x=>x.code===S.body);
+  const r = rows; const q=r.reduce((s,c)=>s+c.qty,0);
+  const skus = [...new Set(b.combos.map(c=>c.sku))];
+  const net = b.fca.map((v,i)=>v!=null&&b.rebate[i]!=null? v-b.rebate[i]:null);
+  el.innerHTML = `<div class="detail-head"><div>
+      <div class="eyebrow">Hạng ${String(b.rank).padStart(2,'0')} · ${b.customers}</div>
+      <h2 style="font-size:22px;margin-top:2px">${esc(b.model)} <span class="muted" style="font-weight:500;font-size:15px">${b.code}${b.conv?'*':''}</span></h2>
+      ${b.conv?'<span class="badge warn" style="margin-top:6px">* Mã body quy ước – cần xác nhận</span>':''}
+    </div><button class="icon-btn" type="button" id="clearBody">✕ Bỏ chọn</button></div>
+    <div class="facts">
+      <div><b class="num">${fmt(q)}</b>máy${S.cust?' ('+S.cust+')':''}</div>
+      <div><b class="num">${r.length}</b>cấu hình</div>
+      <div><b class="num">${skus.length}</b>SKU bán: ${skus.join(', ')}</div>
+    </div>
+    <p class="hint" style="margin:14px 0 8px">Bình quân body theo số máy, gộp BB + PMD (cấp 1 trong file).</p>
+    <div class="trend-grid">
+      ${mini('Giá bán', b.price, 'var(--accent)')}
+      ${mini('FCA gốc', b.fca, 'var(--text-2)', true)}
+      ${mini('Net FCA (FCA − rebate)', net, 'var(--pmd)', true)}
+    </div>`;
+  $('#clearBody').onclick=()=>{S.body='';render();};
+}
+
+function partRows(c){
+  return c.parts.map(p=>{
+    const li=lastIdx(p.fca), ref=p.role==='Tham chiếu';
+    return `<tr class="part ${ref?'ref':''}" data-parent="${c.id}"><td></td>
+      <td class="pname" colspan="3"><span class="sku" style="font-family:ui-monospace,Menlo,monospace">${esc(p.sku)}</span> · ${esc(p.name)}</td>
+      <td><span class="role">${esc(p.role)}</span></td><td></td><td></td>
+      <td><div class="mpills">${p.fca.map(v=>`<span class="${v!=null?'on':''}"></span>`).join('')}</div></td>
+      <td class="r num">${li>=0?usd(p.fca[li]):'–'}</td>
+      <td class="r num">${lastIdx(p.rebate)>=0?usd(p.rebate[lastIdx(p.rebate)]):'–'}</td><td></td>
+      <td class="r num">${lastIdx(p.price)>=0?usd(p.price[lastIdx(p.price)]):'–'}</td><td></td></tr>`;
+  }).join('');
+}
+
+function renderTable(rows){
+  const {k,dir}=S.sort;
+  const sorted=[...rows].sort((a,b)=>{
+    let x=a[k],y=b[k]; if(k==='body'){x=a.rank;y=b.rank;}
+    if(x==null) return 1; if(y==null) return -1;
+    return (typeof x==='string'? x.localeCompare(y,'vi') : x-y)*dir || a.rank-b.rank || b.qty-a.qty;
+  });
+  document.querySelectorAll('#tbl th[data-k]').forEach(th=>th.setAttribute('aria-sort', th.dataset.k===k?(dir>0?'ascending':'descending'):'none'));
+  const b = S.body && DATA.bodies.find(x=>x.code===S.body);
+  $('#tblTitle').textContent = b ? `Combo / bundle / bán riêng của ${b.model} (${b.code})` : 'Combo / bundle / bán riêng – tất cả body';
+  $('#tblHint').textContent = `${rows.length} cấu hình · ${fmt(rows.reduce((s,c)=>s+c.qty,0))} máy. Bấm ▸ để xem cấu phần trên PO; dòng xám là giá tham chiếu trong kit (không cộng lại).`;
+  const tb=$('#tbl tbody');
+  if(!rows.length){ tb.innerHTML='<tr><td colspan="13" class="empty">Không có cấu hình nào khớp bộ lọc. <button class="link" onclick="resetAll()">Xoá lọc</button></td></tr>'; return; }
+  tb.innerHTML = sorted.map(c=>{
+    const open=S.open.has(c.id);
+    return `<tr class="combo" data-id="${c.id}">
+      <td><button class="exp" type="button" aria-expanded="${open}" aria-label="Xem cấu phần">${open?'▾':'▸'}</button></td>
+      <td class="cfg"><b>${esc(c.name)}</b> ${c.review?'<span class="badge warn">⚠ Cần KT</span>':''}<div class="sku">${c.sku}</div></td>
+      <td>${esc(c.model)}<div class="sku muted" style="font-family:ui-monospace,Menlo,monospace;font-size:11px">${c.body}</div></td>
+      <td><span class="badge">${c.type}</span></td>
+      <td><span class="badge ${c.customer.toLowerCase()}">${c.customer}</span></td>
+      <td class="r num"><b>${fmt(c.qty)}</b></td>
+      <td class="r num">${Math.round(c.share*100)}%</td>
+      <td><div class="mpills" title="${c.monthsOn.map((o,i)=>o?ML[i]:null).filter(Boolean).join(', ')}">${c.monthsOn.map(o=>`<span class="${o?'on':''}"></span>`).join('')}</div>
+        <div class="muted" style="font-size:11px">gần nhất ${c.lastMonth||'–'}</div></td>
+      <td class="r num">${usd(c.fca)}</td>
+      <td class="r num">${usd(c.rebate)}</td>
+      <td class="r num">${usd(c.net)}</td>
+      <td class="r num"><b>${usd(c.price)}</b></td>
+      <td class="r num ${c.gap==null?'':c.gap>=0?'pos':'neg'}">${c.gap==null?'–':(c.gap>=0?'+':'−')+'$'+fmt(Math.abs(c.gap))}</td>
+    </tr>${open?partRows(c):''}`;
+  }).join('');
+  $('#expandAll').textContent = rows.every(c=>S.open.has(c.id)) ? 'Thu gọn cấu phần' : 'Mở tất cả cấu phần';
+}
+
+function render(){
+  syncControls();
+  const rows=filtered(false);
+  renderKpis(rows); renderBars(); renderDetail(rows); renderTable(rows);
+}
+function resetAll(){ S.body='';S.cust='';S.types.clear();S.q='';render(); }
+window.resetAll=resetAll;
+
+// Events
+fBody.onchange=e=>{S.body=e.target.value;render();};
+$('#fCust').onclick=e=>{const b=e.target.closest('button'); if(b){S.cust=b.dataset.v;render();}};
+$('#fType').onclick=e=>{const b=e.target.closest('.chip'); if(!b) return; const v=b.dataset.v; S.types.has(v)?S.types.delete(v):S.types.add(v); render();};
+let st; $('#fSearch').oninput=e=>{clearTimeout(st);st=setTimeout(()=>{S.q=e.target.value;render();},120);};
+$('#reset').onclick=resetAll;
+$('#bars').onclick=e=>{const r=e.target.closest('.bar-row'); if(r){S.body = S.body===r.dataset.body?'':r.dataset.body; render(); $('#detail').scrollIntoView({block:'nearest',behavior:'smooth'});}};
+$('#bars').onkeydown=e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.closest('.bar-row')){e.preventDefault();e.target.click();}};
+$('#tbl thead').onclick=e=>{const th=e.target.closest('th[data-k]'); if(!th) return; const k=th.dataset.k;
+  S.sort = S.sort.k===k ? {k,dir:-S.sort.dir} : {k,dir:['name','body','type','customer'].includes(k)?1:-1}; render();};
+$('#tbl tbody').onclick=e=>{const tr=e.target.closest('tr.combo'); if(!tr) return; const id=tr.dataset.id; S.open.has(id)?S.open.delete(id):S.open.add(id); renderTable(filtered(false));};
+$('#expandAll').onclick=()=>{const rows=filtered(false); const all=rows.every(c=>S.open.has(c.id)); rows.forEach(c=>all?S.open.delete(c.id):S.open.add(c.id)); renderTable(rows);};
+$('#themeBtn').onclick=()=>{const r=document.documentElement; const dark = r.dataset.theme ? r.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark?'light':'dark'; try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}};
+try{const t=localStorage.getItem('theme'); if(t) document.documentElement.dataset.theme=t;}catch(e){}
+
+// Tooltip
+const tip=$('#tip');
+document.addEventListener('pointermove',e=>{
+  const a=e.target.closest('[data-tip],[data-tip2]');
+  if(!a){tip.style.display='none';return;}
+  let h;
+  if(a.dataset.tip){const [c,q,m]=a.dataset.tip.split('|'); h=`<b>${esc(m)} · ${c}</b>${fmt(+q)} máy`;}
+  else {const p=a.dataset.tip2.split('|'); h=`<b>${esc(p[0])}</b>`+p.slice(1).map(esc).join('<br>');}
+  tip.innerHTML=h; tip.style.display='block';
+  const x=Math.min(e.clientX+14, innerWidth-tip.offsetWidth-8), y=Math.min(e.clientY+14, innerHeight-tip.offsetHeight-8);
+  tip.style.left=x+'px'; tip.style.top=y+'px';
+});
+render();
+</script>
+</body>
+</html>
