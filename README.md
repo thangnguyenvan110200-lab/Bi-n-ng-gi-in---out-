@@ -26,3 +26,6 @@ python3 scripts/build.py data.json
 
 ## Kế hoạch UX/UI
 [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) – áp dụng nguyên tắc Liquid Glass (Apple).
+
+## Logo
+`assets/nikon.svg` lấy từ bộ [Simple Icons](https://simpleicons.org) (bộ sưu tập CC0). Logo và nhãn hiệu Nikon thuộc Nikon Corporation; sử dụng theo hướng dẫn thương hiệu của Nikon (https://www.nikon.com/usage/group-info).
