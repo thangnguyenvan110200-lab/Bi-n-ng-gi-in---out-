@@ -315,7 +315,7 @@ aside.side{position:sticky;top:0;height:100vh;overflow-y:auto;overscroll-behavio
 
   <div class="sfoot">
     <div id="scopeSide"></div>
-    <div>Dữ liệu chốt T6–T11/2026 · nguồn PO Combo</div>
+    <div id="dataNote">Dữ liệu chốt T6–T11/2026 · nguồn PO Combo</div>
     <div class="btns"><button class="btn" id="themeBtn" type="button">☀︎ / ☾ Sáng – tối</button><button class="btn" id="csvBtn" type="button">Xuất CSV</button></div>
   </div>
 </aside>
@@ -888,7 +888,17 @@ document.addEventListener('pointermove',e=>{
   tip.style.top=(e.clientY+14+tip.offsetHeight>innerHeight? e.clientY-tip.offsetHeight-10 : e.clientY+14)+'px';
 });
 document.addEventListener('scroll',()=>tip.style.display='none',{passive:true});
-render();
+function showEmpty(){
+  document.querySelectorAll('aside.side .fg, #active, #reset, #csvBtn').forEach(el=>el.style.display='none');
+  $('#scopeSide').textContent='Chưa có dữ liệu'; $('#dataNote').style.display='none';
+  document.querySelector('main .wrap').innerHTML=`<div style="min-height:80vh;display:grid;place-items:center;text-align:center">
+    <div class="card" style="max-width:560px;padding:40px 32px">
+      <div style="font-size:44px;line-height:1">📭</div>
+      <h1 style="font-size:26px;margin:14px 0 6px">Đang chờ dữ liệu mới</h1>
+      <p class="sub" style="margin:0 auto">Dashboard Giá nhập, giá bán &amp; rebate đã được làm trống để nạp bộ dữ liệu mới. Số liệu sẽ hiển thị lại sau khi cập nhật.</p>
+    </div></div>`;
+}
+if(!DATA.facts.length) showEmpty(); else render();
 </script>
 </body>
 </html>

@@ -1,6 +1,8 @@
 # Nikon Top 10 Body – Giá nhập, giá bán & rebate
 
-Dashboard cho nhà phân phối độc quyền Nikon: FCA Nikon (giá nhập), giá bán cho khách BB/PMD, rebate theo body/cấu hình, T6–T11/2026 (4,672 máy, 49 cấu hình, 76 dòng PO).
+Dashboard cho nhà phân phối độc quyền Nikon: FCA Nikon (giá nhập), giá bán cho khách BB/PMD, rebate theo body/cấu hình.
+
+> **Trạng thái:** đã xoá dữ liệu, đang chờ bộ dữ liệu mới.
 
 ## Xem dashboard
 Mở `index.html` bằng trình duyệt (tự chứa, không cần server). Hoặc bật GitHub Pages: Settings → Pages → nhánh `main`, thư mục `/`.

@@ -3,7 +3,7 @@
 Mục tiêu: biết **giá nhập (FCA Nikon)**, **giá bán cho khách**, **rebate** của từng body / cấu hình → quyết định **giao hàng cho khách nào** và **đàm phán FCA/rebate với Nikon**.
 
 ## Nguồn & độ hạt
-- `PO Combo`: 76 dòng PO (body × khách × tháng × cấu hình), có SL, giá bán, FCA chính, FCA lens, FCA phụ kiện, rebate. Đây là **bảng fact**, mọi số bình quân tính theo số máy.
+- `PO Combo`: các dòng PO (body × khách × tháng × cấu hình), có SL, giá bán, FCA chính, FCA lens, FCA phụ kiện, rebate. Đây là **bảng fact**, mọi số bình quân tính theo số máy.
 - `Top 10 Body`: tên combo, loại cấu hình, cấu phần (kit gốc, tham chiếu trong kit, phụ kiện).
 
 ## Định nghĩa
@@ -48,4 +48,4 @@ Mục tiêu: biết **giá nhập (FCA Nikon)**, **giá bán cho khách**, **reb
 
 ## Giới hạn
 - File không có chi phí logistics, công nợ, chiết khấu thanh toán → “lãi gộp” là lãi trên giá FCA, chưa phải lợi nhuận ròng.
-- 2 dòng REVIEW (Z5II) có thể làm lệch lãi của Z5II; dùng ô “Bỏ 2 dòng PO đang REVIEW” để xem số đã loại.
+- Dòng PO trạng thái REVIEW có thể làm lệch lãi; dùng bộ lọc “Chất lượng dữ liệu → Bỏ dòng REVIEW” để xem số đã loại.
