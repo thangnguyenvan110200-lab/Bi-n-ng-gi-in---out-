@@ -374,10 +374,9 @@ const KEY_BY_LABEL={}; Object.entries(CUST).forEach(([k,v])=>{KEY_BY_LABEL[(v.la
 const chOf=label=>{const k=KEY_BY_LABEL[(label||'').toLowerCase()]; const c=k&&CUST[k]?.ch; return CH_LAB[c]||c||'NKD';};
 function trendStatus(n){ if(n.lv==='REF') return null; const pts=n.profM.map((v,i)=>v==null?null:{i,v}).filter(Boolean); if(!pts.length) return null;
   const f=pts[0].v, l=pts[pts.length-1].v, px=n.avgP||n.price.filter(v=>v!=null).pop()||1, th=Math.max(5,0.01*px);
-  if(l<0||(pts.length>1&&l-f<-th)) return 'bad'; if(pts.length>1&&l-f>th) return 'good'; return 'mid'; }
+  const avg=n.prof!=null?n.prof:pts.reduce((a,p)=>a+p.v,0)/pts.length; if(avg<0) return 'bad'; if(l<0||(pts.length>1&&l-f<-th)) return 'mid'; return 'good'; }
 const ST_LAB={bad:'Xấu',mid:'Bình thường',good:'Tốt'};
 T.forEach(b=>walk(b,n=>{n.ts=trendStatus(n); if(n.lv==='COMBO'){n.xk=n.grp!=='NKD'; n.ch=n.xk?'Xuất khẩu':chOf(n.who);} }));
-T.forEach(b=>{ let w=0,sc=0; b.kids.forEach(c=>{ if(!c.ts) return; const q=c.q||0; w+=q; sc+=q*(c.ts==='bad'?-1:c.ts==='good'?1:0); }); const r=w?sc/w:0; b.ts=r<=-0.33?'bad':r>=0.33?'good':'mid'; b.tsScore=r; });
 const splitLab=s=>{const i=s.indexOf('|');return i<0?[s.trim(),'']:[s.slice(0,i).trim(),s.slice(i+1).trim()];};
 const nodeName=n=>n.lv==='BODY'?n.model:(splitLab(n.label)[1]||n.label).replace(/\s*\(trong kit\)/,'').replace(/\s*\(NKD - theo SKU\)/,'');
 const isSkuSale=n=>/\(NKD - theo SKU\)/.test(n.label);
@@ -395,7 +394,7 @@ function t10Row(n,depth){
     return `<td class="num">${n2(v)}</td>`; }).join('')+`<td class="tr">${spark([{v:arr,c}],{w:56,h:20})}</td>`;
   const showProf=n.lv!=='REF';
   return `<tr class="lv-${n.lv} t10r ${n.ts?'ts-'+n.ts:''} ${S1.sel===n.id?'sel':''}" data-id="${n.id}" ${hasKids?`aria-expanded="${open}"`:''}>
-    <td class="c0"><div class="lab" style="padding-left:${depth*16}px">${hasKids?`<button class="chev ${open?'on':''}" type="button" data-tog="${n.id}" aria-label="${open?'Thu gọn':'Mở'} ${esc(nodeName(n))}">▸</button>`:'<span class="chev-sp"></span>'}<span class="nm2" data-t="${tid(unitTipNode(n)+(n.ts?`<hr><b>Xu hướng lãi/máy: ${ST_LAB[n.ts]}</b>${n.lv==='BODY'?'<div class=muted>Body: tổng hợp từ các combo, trọng số theo SL</div>':''}`:''))}">${name}</span>${n.lv==='BODY'||n.lv==='COMBO'||n.lv==='LINE'?`<button class="ch-btn" type="button" data-chart="${n.id}" title="Biểu đồ 6 tháng" aria-label="Biểu đồ 6 tháng ${esc(nodeName(n))}">📈</button>`:''}</div></td>
+    <td class="c0"><div class="lab" style="padding-left:${depth*16}px">${hasKids?`<button class="chev ${open?'on':''}" type="button" data-tog="${n.id}" aria-label="${open?'Thu gọn':'Mở'} ${esc(nodeName(n))}">▸</button>`:'<span class="chev-sp"></span>'}<span class="nm2" data-t="${tid(unitTipNode(n)+(n.ts?`<hr><b>Xu hướng lãi/máy: ${ST_LAB[n.ts]}</b>`:''))}">${name}</span>${n.lv==='BODY'||n.lv==='COMBO'||n.lv==='LINE'?`<button class="ch-btn" type="button" data-chart="${n.id}" title="Biểu đồ 6 tháng" aria-label="Biểu đồ 6 tháng ${esc(nodeName(n))}">📈</button>`:''}</div></td>
     <td class="c1">${who}</td><td class="c2 num">${n.q?fmt(n.q):''}</td>
     ${cells(n.fca,'var(--accent)')}${cells(n.reb,'var(--m-reb)')}
     <td class="num avgc">${n.lv==='REF'?'':n2(n.net)!==''?'$'+n2(n.net):''}</td>
@@ -425,7 +424,7 @@ function renderTop10(){
      <div class="card kpi"><div class="l">Body lãi/máy thấp nhất</div><div class="v ${cls(worst.prof)}" style="font-size:22px">${esc(worst.model)}</div><div class="s num">${sgn(worst.prof)}/máy · ${fmt(worst.q)} máy</div></div>
      <div class="card kpi"><div class="l">Dòng cần kiểm tra</div><div class="v num">${D.top.filter(r=>r.st==='REVIEW').length}</div><div class="s">trạng thái REVIEW trong file</div></div>
    </div>
-   <div class="legend" style="margin:0 0 10px"><b style="color:var(--text)">Màu mã theo xu hướng lãi/máy (tháng đầu → tháng gần nhất):</b><span><i class="sd bad"></i>Xấu: tháng gần nhất lỗ hoặc lãi giảm</span><span><i class="sd mid"></i>Bình thường: đi ngang / chỉ 1 tháng</span><span><i class="sd good"></i>Tốt: lãi tăng</span><span class="muted">· Body = tổng hợp các combo theo SL</span><span class="muted">(ngưỡng ±1% giá bán, tối thiểu $5)</span></div>
+   <div class="legend" style="margin:0 0 10px"><b style="color:var(--text)">Màu mã theo lãi/máy:</b><span><i class="sd bad"></i>Xấu: lỗ (AVG Net Profit 6 tháng âm)</span><span><i class="sd mid"></i>Bình thường: có lãi nhưng lãi/máy đang giảm hoặc tháng gần nhất lỗ</span><span><i class="sd good"></i>Tốt: có lãi, lãi/máy giữ được hoặc tăng</span><span class="muted">(ngưỡng ±1% giá bán, tối thiểu $5)</span></div>
    <div class="tools"><input type="search" id="t10q" placeholder="Tìm body, combo, SKU…" value="${esc(S1.q)}" aria-label="Tìm">
      <button class="btn" type="button" id="openAll">Mở các body</button><button class="btn" type="button" id="openDeep">Mở hết các lớp</button><button class="btn" type="button" id="closeAll">Thu gọn</button></div>
    <div class="t10x"><table>
