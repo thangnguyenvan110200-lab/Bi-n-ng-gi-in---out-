@@ -1,5 +1,12 @@
 # VI -> EN phrase dictionary for the dashboard (applied longest-first on rendered text)
 D = [
+("Số thực tế trên đơn, bình quân theo SL (khớp tab Top 10)","Actual order values, unit-weighted (matches the Top 10 tab)"),("rê chuột để xem bảng giá Nikon","hover to see the Nikon price list"),
+("Thực tế trên đơn, bình quân theo SL (khớp tab Top 10).","Actual order values, unit-weighted (matches the Top 10 tab)."),("Nét đứt xám = bảng giá Nikon","Grey dashed = Nikon price list"),("để tham chiếu","for reference"),
+("Cột = rebate thực tế bình quân / máy trên các đơn đã bán (khớp tab Top 10) · nét đứt xám = rebate chuẩn theo bảng giá Nikon.","Bars = actual average rebate per unit on orders sold (matches the Top 10 tab) · grey dashed = list rebate from the Nikon price list."),
+("Rebate thực tế bình quân / máy","Actual average rebate / unit"),("Rebate chuẩn (bảng giá Nikon)","List rebate (Nikon price list)"),("Bảng giá Nikon (tham chiếu)","Nikon price list (reference)"),
+("thực tế trên đơn","actual on orders"),("Giá bán gần nhất","Latest selling price"),("Gross FCA gần nhất","Latest gross FCA"),("Tháng này chưa có bảng giá","No price list this month"),
+("Gross FCA thực tế","Actual gross FCA"),("Rebate thực tế","Actual rebate"),("rebate thực tế","actual rebate"),("SL có giá","Units with price"),("Gross FCA bảng giá Nikon","Gross FCA (Nikon list)"),
+("Net FCA bảng giá Nikon","Net FCA (Nikon list)"),("Bảng giá Nikon","Nikon price list"),("bảng giá Nikon","Nikon price list"),("Không có dữ liệu bán","No sales data"),("có giá","priced"),
 ("chưa xác minh mã","SKU not verified"),("(chưa có mã)","(no SKU yet)"),
 ("Bản đồ lãi/máy theo tháng · từng combo","Profit/unit heatmap by month · per combo"),("Bản đồ lãi/máy theo tháng","Profit/unit heatmap by month"),
 ("Xanh = lãi, đỏ = lỗ, càng đậm càng lớn. Bấm tên combo để chọn.","Green = profit, red = loss, darker = larger. Click a combo name to select."),
