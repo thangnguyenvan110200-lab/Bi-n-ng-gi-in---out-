@@ -7,7 +7,7 @@ Dashboard web cho nhà phân phối: Gross FCA, rebate, Net FCA, giá bán theo 
 ## 6 trang
 - **Tổng quan 6 tháng** (trang đầu) – một bảng: mỗi mã một khối (tổng mã + từng khách hàng), các dòng Gross FCA, Rebate, Net FCA, Giá bán, Lãi/máy, SL theo T6–T11, bình quân 6 tháng và xu hướng đầu→cuối; lọc Top 10 / tất cả SKU, nhóm khách, tìm mã.
 0. **Bảng giá theo mã** – mỗi mã một dòng: Gross FCA Nikon, rebate, Net FCA, giá bán, lãi/máy, thanh giá (Net + Rebate = FCA, vạch = giá bán), xu hướng 6 tháng; bấm để xem giá theo từng khách. Lọc kỳ, phạm vi Top 10 / tất cả SKU, nhóm khách.
-1. **Top 10 Body** – cây nhiều lớp Body → Combo theo khách (nhóm Xuất BB+PMD / NKD) → Thành phần → Tham chiếu trong kit. Mỗi dòng có sparkline 6 tháng; bấm để xem biểu đồ Gross FCA / Net FCA / Giá bán / Rebate, bảng tháng và bản đồ lãi/máy từng combo.
+1. **Top 10 Body** – bảng phân cấp giống file Excel: Body → Combo theo khách → Thành phần → Tham chiếu trong kit, mỗi mã có nút thả xuống; các nhóm cột Gross FCA, Rebate, Giá bán đủ 6 tháng + xu hướng; AVG Net Cost, AVG Price, AVG Net Profit; nút 📈 mở biểu đồ 6 tháng.
 2. **Dashboard sản phẩm** – chọn SKU bất kỳ: FCA, Net FCA, giá bán gần nhất; giá nhập vs giá bán theo tháng; rebate bảng giá vs thực tế; SL bán vs nhu cầu vs kế hoạch phân bổ; giá bán theo khách; lịch sử bundle; tỷ lệ đáp ứng.
 3. **So sánh khách hàng** – chọn SKU + kỳ: xếp hạng khách theo lãi/máy, giá bán theo tháng của top khách, bảng hiệu quả kinh doanh.
 4. **Tối ưu phân bổ** – nhập SL có sẵn, nhu cầu, giá, rebate, phụ kiện từng khách; dashboard giao SL tối thiểu rồi ưu tiên khách lãi/máy cao nhất, so với chia theo tỷ lệ nhu cầu.

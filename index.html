@@ -218,6 +218,37 @@ table.t td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line);
 .ov td.k,.ov thead th:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}
 .ov thead th:first-child{z-index:3;background:var(--surface-2)}
 .ov tr.sku td,.ov tr.bd td{position:sticky;left:0}
+.t10x{border:1px solid var(--line);border-radius:var(--r);overflow:auto;max-height:calc(100vh - 120px);background:var(--surface);box-shadow:var(--shadow)}
+.t10x table{border-collapse:separate;border-spacing:0;font-size:12px;min-width:1900px;width:100%}
+.t10x th{position:sticky;top:0;z-index:3;background:#1c1c1e;color:#fff;font-weight:700;font-size:11px;padding:6px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid #333}
+.t10x thead tr:nth-child(2) th{top:29px;background:#2c2c2e;color:#e5e5ea;font-weight:600}
+.t10x th.gh{text-align:center;letter-spacing:.04em;border-left:2px solid #48484a}
+.t10x th.gh2{background:var(--nk)!important;color:#191919!important;text-align:center;vertical-align:middle}
+.t10x th.gh3{background:#000!important;text-align:center;vertical-align:middle}
+.t10x td{padding:5px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--grid);background:var(--surface)}
+.t10x td.tr{padding:2px 4px;text-align:center;border-right:2px solid var(--line)}
+.t10x .c0{position:sticky;left:0;z-index:2;min-width:360px;max-width:360px;text-align:left}
+.t10x .c1{position:sticky;left:360px;z-index:2;min-width:110px;text-align:center}
+.t10x .c2{position:sticky;left:470px;z-index:2;min-width:56px;border-right:2px solid var(--line)}
+.t10x thead .c0,.t10x thead .c1,.t10x thead .c2{z-index:5}
+.t10x .lab{display:flex;align-items:center;gap:4px;min-width:0}
+.t10x .nm2{flex:1;min-width:0;overflow:hidden;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;line-height:1.3}
+.t10x .chev{width:22px;height:22px;flex:none}
+.t10x .chev-sp{width:22px;flex:none}
+.ch-btn{border:0;background:transparent;cursor:pointer;opacity:.35;font-size:13px;flex:none;padding:0 2px}
+.t10r:hover .ch-btn{opacity:1}
+.t10x tr.lv-BODY td{background:#fde68a;font-weight:700;color:#191919;border-top:2px solid #e5c100}
+.t10x tr.lv-COMBO td{background:color-mix(in srgb,var(--accent) 9%,var(--surface));font-weight:600}
+.t10x tr.lv-LINE td{background:var(--surface)}
+.t10x tr.lv-REF td{background:var(--surface-2);color:var(--text-3);font-style:italic}
+.t10x td.avgc{background:color-mix(in srgb,var(--nk) 55%,var(--surface))!important;font-weight:700;color:#191919;border-left:2px solid #e5c100;border-right:2px solid #e5c100}
+.t10x tr.lv-REF td.avgc{background:color-mix(in srgb,var(--nk) 25%,var(--surface))!important}
+.t10x td.profc{font-weight:700}
+.t10x td.profc.g{background:var(--good-soft)!important;color:var(--good-text)} .t10x td.profc.b{background:var(--crit-soft)!important;color:var(--crit-text)}
+.t10x td.chg{box-shadow:inset 0 -2px 0 var(--warn-text)}
+.t10x tr.sel td{outline:0;box-shadow:inset 0 2px 0 var(--accent),inset 0 -2px 0 var(--accent)}
+:root[data-theme="dark"] .t10x tr.lv-BODY td{background:#4a3f0a;color:#fff3b0}
+:root[data-theme="dark"] .t10x td.avgc{color:var(--text)}
 .fab,.scrim{display:none}
 @media (max-width:1280px){.t10{grid-template-columns:1fr}.detail{position:static;max-height:none}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:980px){
@@ -229,7 +260,8 @@ table.t td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line);
   .two{grid-template-columns:1fr}
 }
 @media (max-width:1100px){.pb-head,.pb-row{grid-template-columns:22px minmax(140px,1fr) 80px 70px 80px 80px 76px 60px}.pb-head>:nth-child(8),.pb-row>:nth-child(8),.pb-head>:nth-child(9),.pb-row>:nth-child(9){display:none}}
-@media (max-width:720px){.todo .it{grid-template-columns:24px minmax(0,1fr) auto;row-gap:4px}.todo .it>:nth-child(3){grid-column:2}.todo .it>:nth-child(4){grid-column:1/-1}.todo .it>:nth-child(5){grid-column:3;grid-row:1}
+@media (max-width:720px){.t10x .c0{min-width:200px;max-width:200px}.t10x .c1{left:200px;min-width:84px}.t10x .c2{left:284px}
+.todo .it{grid-template-columns:24px minmax(0,1fr) auto;row-gap:4px}.todo .it>:nth-child(3){grid-column:2}.todo .it>:nth-child(4){grid-column:1/-1}.todo .it>:nth-child(5){grid-column:3;grid-row:1}
 .pb-head,.pb-row{grid-template-columns:14px minmax(0,1fr) 66px 66px 62px;gap:5px;padding-left:8px;padding-right:8px}.pb-row .big{font-size:13px}.pb-head>:nth-child(4),.pb-row>:nth-child(4),.pb-head>:nth-child(5),.pb-row>:nth-child(5),.pb-head>:nth-child(n+8),.pb-row>:nth-child(n+8){display:none}
 
   .wrap{padding:14px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -333,51 +365,53 @@ const splitLab=s=>{const i=s.indexOf('|');return i<0?[s.trim(),'']:[s.slice(0,i)
 const nodeName=n=>n.lv==='BODY'?n.model:(splitLab(n.label)[1]||n.label).replace(/\s*\(trong kit\)/,'').replace(/\s*\(NKD - theo SKU\)/,'');
 const isSkuSale=n=>/\(NKD - theo SKU\)/.test(n.label);
 function comboVisible(c){ if(S1.cust&&c.grp!==S1.cust) return false; if(S1.q){const q=S1.q.toLowerCase(); return (c.label+' '+c.who+' '+c.kids.map(k=>k.label).join(' ')+' '+c.parent.label).toLowerCase().includes(q);} return true; }
-function unitTipNode(n){ return `<b class=h>${esc(nodeName(n))}</b>`+M.map((m,i)=>n.fca[i]==null&&n.price[i]==null?'':`<div class=row><span>${ML[i]}</span><span>FCA ${usd(n.fca[i])} · Reb ${usd(n.reb[i])} · Giá ${usd(n.price[i])} · <b class="${cls(n.profM[i])}">${sgn(n.profM[i])}</b></span></div>`).join(''); }
-function rowHtml(n){
-  const hasKids=n.kids.length>0, open=S1.open.has(n.id), [code]=splitLab(n.lv==='BODY'?n.label.replace(/^\d+\s+/,''):n.label);
-  const nmHtml=n.lv==='BODY'
-    ? `<span class="rank">${String(n.rank).padStart(2,'0')}</span><span style="min-width:0"><b class="t" style="font-size:15px">${esc(n.model)}</b><small class="t">${esc(n.code)} · ${n.kids.length} cấu hình</small></span>`
-    : `<span class="t">${n.lv==='COMBO'?'<b>':''}${esc(nodeName(n))}${n.lv==='COMBO'?'</b>':''}${isSkuSale(n)?'<i class="tag">bán theo SKU</i>':''}${n.st==='REVIEW'?' <span class="badge warn">REVIEW</span>':''}</span><small class="t">${esc(code)}</small>`;
-  const who=n.lv==='COMBO'?`<span class="who ${n.grp}"><i class="cdot" style="background:var(--${n.grp.toLowerCase()})"></i>${esc(n.who)}</span>`:`<span class="who ROLE">${esc(n.who||'')}</span>`;
-  const sp=spark([{v:n.fca,c:'var(--m-fca)'},{v:n.lv==='REF'?[]:n.netM,c:'var(--m-net)'},{v:n.price,c:'var(--m-price)'}],{w:82,h:28});
-  return `<div class="trow lv-${n.lv} ${S1.sel===n.id?'sel':''}" data-id="${n.id}" role="treeitem" ${hasKids?`aria-expanded="${open}"`:''} tabindex="0">
-    <button class="chev ${open?'on':''}" type="button" ${hasKids?'':'disabled'} aria-label="${open?'Thu gọn':'Mở'}" data-tog="${n.id}">▸</button>
-    <span class="nm">${nmHtml}</span><span>${who}</span><span class="r num">${n.q?fmt(n.q):''}</span>
-    <span class="r" data-t="${tid(unitTipNode(n))}">${sp}</span>
-    <span class="r num">${usd(n.net)}</span><span class="r num">${n.lv==='REF'?'':usd(n.avgP)}</span><span class="r">${n.lv==='REF'?'<span class="muted" style="font-size:11px">tham chiếu</span>':profPill(n.prof)}</span></div>`;
-}
-function kidsHtml(n){
-  const one=k=>rowHtml(k)+(k.kids.length&&S1.open.has(k.id)?kidsHtml(k):'');
-  if(n.lv!=='BODY') return n.kids.map(one).join('');
-  const ks=n.kids.filter(comboVisible);
-  const groups=[['Xuất · BB + PMD (theo PO bundle)',ks.filter(k=>k.grp!=='NKD')],['NKD · khách nội địa',ks.filter(k=>k.grp==='NKD')]].filter(g=>g[1].length);
-  return groups.map(([t,arr])=>{const q=arr.reduce((s,k)=>s+(k.q||0),0), pr=arr.reduce((s,k)=>s+(k.prof||0)*(k.q||0),0)/(q||1);
-    return `<div class="ghead"><span>${t} · ${arr.length} cấu hình</span><span class="num">${fmt(q)} máy · lãi BQ <b class="${cls(pr)}">${sgn(pr)}</b>/máy</span></div>`+arr.map(one).join('');}).join('');
-}
+function unitTipNode(n){ return `<b class=h>${esc(nodeName(n))}</b>`+M.map((m,i)=>n.fca[i]==null&&n.price[i]==null?'':`<div class=row><span>${ML[i]}</span><span>FCA ${usd(n.fca[i])} · Reb ${usd(n.reb[i])} · Giá ${usd(n.price[i])}${n.profM[i]!=null?` · <b class="${cls(n.profM[i])}">${sgn(n.profM[i])}</b>`:''}</span></div>`).join(''); }
 function bodiesSorted(){ let b=[...T]; if(S1.sort==='qty') b.sort((x,y)=>y.q-x.q); else if(S1.sort==='prof') b.sort((x,y)=>(y.prof??-1e9)-(x.prof??-1e9)); else if(S1.sort==='loss') b.sort((x,y)=>(x.prof??1e9)-(y.prof??1e9));
   if(S1.q||S1.cust) b=b.filter(x=>x.kids.some(comboVisible)||(!S1.cust&&x.label.toLowerCase().includes(S1.q.toLowerCase()))); return b; }
+const n2=v=>v==null?'':fmt(v,2);
+function t10Row(n,depth){
+  const hasKids=n.kids.length>0, open=S1.open.has(n.id), [code]=splitLab(n.lv==='BODY'?n.label.replace(/^\d+\s+/,''):n.label);
+  const name=n.lv==='BODY'?`<span class="rank" style="width:24px;height:24px;font-size:11px;margin-right:8px">${String(n.rank).padStart(2,'0')}</span><b>${esc(n.code)}</b>&nbsp;|&nbsp;<b>${esc(n.model)}</b>`
+    : `${n.lv==='COMBO'?'<b>':''}${esc(code)} | ${esc(nodeName(n))}${n.lv==='COMBO'?'</b>':''}${isSkuSale(n)?'<i class="tag">NKD theo SKU</i>':''}${n.lv==='REF'?' <span class="muted">(trong kit)</span>':''}${n.st==='REVIEW'?' <span class="badge warn">REVIEW</span>':''}`;
+  const who=n.lv==='COMBO'?`<span class="who ${n.grp}">${esc(n.who)}</span>`:n.lv==='BODY'?`<b>${esc(n.who)}</b>`:`<span class="${n.lv==='REF'?'muted':''}" style="font-size:11px">${esc(n.who||'')}</span>`;
+  const cells=(arr,c)=>arr.map((v,i)=>{ const prev=i?arr.slice(0,i).filter(z=>z!=null).pop():null, chg=n.lv!=='REF'&&v!=null&&prev!=null&&Math.abs(v-prev)>0.005;
+    return `<td class="num ${chg?'chg':''}">${n2(v)}</td>`; }).join('')+`<td class="tr">${spark([{v:arr,c}],{w:56,h:20})}</td>`;
+  const showProf=n.lv!=='REF';
+  return `<tr class="lv-${n.lv} t10r ${S1.sel===n.id?'sel':''}" data-id="${n.id}" ${hasKids?`aria-expanded="${open}"`:''}>
+    <td class="c0"><div class="lab" style="padding-left:${depth*16}px">${hasKids?`<button class="chev ${open?'on':''}" type="button" data-tog="${n.id}" aria-label="${open?'Thu gọn':'Mở'} ${esc(nodeName(n))}">▸</button>`:'<span class="chev-sp"></span>'}<span class="nm2" data-t="${tid(unitTipNode(n))}">${name}</span>${n.lv==='BODY'||n.lv==='COMBO'||n.lv==='LINE'?`<button class="ch-btn" type="button" data-chart="${n.id}" title="Biểu đồ 6 tháng" aria-label="Biểu đồ 6 tháng ${esc(nodeName(n))}">📈</button>`:''}</div></td>
+    <td class="c1">${who}</td><td class="c2 num">${n.q?fmt(n.q):''}</td>
+    ${cells(n.fca,'var(--accent)')}${cells(n.reb,'var(--m-reb)')}
+    <td class="num avgc">${n.lv==='REF'?'':n2(n.net)!==''?'$'+n2(n.net):''}</td>
+    ${cells(n.price,'var(--m-price)')}
+    <td class="num avgc">${showProf&&n.avgP!=null?'$'+n2(n.avgP):''}</td>
+    <td class="num profc ${showProf&&n.prof!=null?(n.prof>=0?'g':'b'):''}">${showProf&&n.prof!=null?(n.prof<0?'-$':'$')+fmt(Math.abs(n.prof),2):''}</td></tr>`;
+}
+function t10Kids(n,depth){
+  const ks=n.lv==='BODY'?n.kids.filter(comboVisible):n.kids;
+  return ks.map(k=>t10Row(k,depth)+(k.kids.length&&S1.open.has(k.id)?t10Kids(k,depth+1):'')).join('');
+}
 function renderTop10(){
   const totQ=T.reduce((s,b)=>s+(b.q||0),0), wP=T.reduce((s,b)=>s+(b.prof||0)*(b.q||0),0)/totQ, nC=T.reduce((s,b)=>s+b.kids.length,0);
   const best=[...T].sort((a,b)=>b.prof-a.prof)[0], worst=[...T].sort((a,b)=>a.prof-b.prof)[0];
-  $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">TOP 10 BODY · ${ML[0]}–${ML[5]}/2026 · TẤT CẢ KHÁCH HÀNG</div><h1>Lịch sử bán hàng theo tất cả khách hàng</h1>
-    <p class="sub">Bấm ▸ (hoặc phím →) để mở dần từng lớp: Body → Combo theo khách → Thành phần → Tham chiếu trong kit. Bấm vào dòng để xem biểu đồ 6 tháng ở khung phải.</p></div></div>
+  const mh=ML.map(m=>`<th>${m}/26</th>`).join('')+'<th>Xu hướng</th>';
+  $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">TOP 10 BODY · LỊCH SỬ BÁN HÀNG THEO TẤT CẢ KHÁCH HÀNG · ${ML[0]}–${ML[5]}/2026</div><h1>Top 10 Body – phân cấp sản phẩm</h1>
+    <p class="sub">Bấm ▸ ở mã để thả xuống: Body (vd. Z8) → Combo theo khách hàng → Thành phần (kit gốc, phụ kiện) → Tham chiếu trong kit. Mỗi nhóm Gross FCA, Rebate, Giá bán có đủ 6 tháng và xu hướng. Gạch chân cam = giá đổi so với tháng trước. Bấm 📈 để xem biểu đồ.</p></div></div>
    <div class="grid kpis">
      <div class="card kpi hl"><div class="l">SL bán Top 10 (6 tháng)</div><div class="v num">${fmt(totQ)}</div><div class="s">${T.length} body · ${nC} cấu hình</div></div>
-     <div class="card kpi"><div class="l">Lãi bình quân / máy</div><div class="v num ${cls(wP)}">${sgn(wP)}</div><div class="s">AVG giá bán − AVG Net Cost, theo SL</div></div>
+     <div class="card kpi"><div class="l">AVG Net Profit / máy</div><div class="v num ${cls(wP)}">${sgn(wP)}</div><div class="s">bình quân theo SL</div></div>
      <div class="card kpi"><div class="l">Body lãi/máy cao nhất</div><div class="v pos" style="font-size:22px">${esc(best.model)}</div><div class="s num">${sgn(best.prof)}/máy · ${fmt(best.q)} máy</div></div>
      <div class="card kpi"><div class="l">Body lãi/máy thấp nhất</div><div class="v ${cls(worst.prof)}" style="font-size:22px">${esc(worst.model)}</div><div class="s num">${sgn(worst.prof)}/máy · ${fmt(worst.q)} máy</div></div>
      <div class="card kpi"><div class="l">Dòng cần kiểm tra</div><div class="v num">${D.top.filter(r=>r.st==='REVIEW').length}</div><div class="s">trạng thái REVIEW trong file</div></div>
    </div>
-   <div class="t10"><div>
-     <div class="tools"><input type="search" id="t10q" placeholder="Tìm body, combo, SKU…" value="${esc(S1.q)}" aria-label="Tìm">
-       <button class="btn" type="button" id="openAll">Mở tất cả body</button><button class="btn" type="button" id="closeAll">Thu gọn</button>
-       <span class="legend" style="margin-left:auto"><span>${sw('var(--m-fca)',1)}Gross FCA</span><span>${sw('var(--m-net)',1)}Net FCA</span><span>${sw('var(--m-price)',1)}Giá bán</span></span></div>
-     <div class="thead"><span></span><span>Mã body / Combo / Thành phần</span><span>KH / vai trò</span><span>SL bán</span><span>6 tháng</span><span>AVG Net Cost</span><span>AVG giá bán</span><span>AVG lãi/máy</span></div>
-     <div class="tree" id="tree" role="tree">${bodiesSorted().map(b=>`<div class="body-card ${S1.open.has(b.id)?'open':''}">${rowHtml(b)}${S1.open.has(b.id)?kidsHtml(b):''}</div>`).join('')||'<div class="card empty">Không có body/combo khớp</div>'}</div>
-     <p class="hint" style="margin-top:10px">${D.notes.map(esc).join('<br>')}</p>
-   </div><div class="detail card" id="detail"></div></div>`;
-  renderDetail();
+   <div class="tools"><input type="search" id="t10q" placeholder="Tìm body, combo, SKU…" value="${esc(S1.q)}" aria-label="Tìm">
+     <button class="btn" type="button" id="openAll">Mở các body</button><button class="btn" type="button" id="openDeep">Mở hết các lớp</button><button class="btn" type="button" id="closeAll">Thu gọn</button></div>
+   <div class="t10x"><table>
+     <thead><tr class="g"><th colspan="3" class="c0 gh">PHÂN CẤP SẢN PHẨM</th><th colspan="7" class="gh">GROSS FCA (USD)</th><th colspan="7" class="gh">REBATE (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Net Cost</th><th colspan="7" class="gh">GIÁ BÁN (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Price</th><th rowspan="2" class="gh3">AVG<br>Net Profit</th></tr>
+       <tr><th class="c0" style="text-align:left">Mã body / Combo / Thành phần</th><th class="c1">Khách hàng / Vai trò</th><th class="c2">SL bán</th>${mh}${mh}${mh}</tr></thead>
+     <tbody>${bodiesSorted().map(b=>t10Row(b,0)+(S1.open.has(b.id)?t10Kids(b,1):'')).join('')||'<tr><td colspan="27" class="empty">Không có body/combo khớp</td></tr>'}</tbody></table></div>
+   <p class="hint" style="margin-top:10px">${D.notes.map(esc).join('<br>')}</p>
+   ${S1.modal?`<div class="modal" id="t10modal" role="dialog" aria-modal="true"><div class="sheet"><div style="display:flex;justify-content:flex-end"><button class="btn" type="button" data-close>Đóng ✕</button></div><div id="detail"></div></div></div>`:''}`;
+  if(S1.modal) renderDetail();
 }
 function renderDetail(){
   const n=NODE[S1.sel]; const el=$('#detail'); if(!el) return; if(!n){el.innerHTML='<div class="empty">Chọn một dòng để xem chi tiết</div>';return;}
@@ -410,25 +444,22 @@ function renderDetail(){
       ${M.map((m,i)=>`<tr><td>${ML[i]}/26</td><td>${usd(n.fca[i])}</td><td>${usd(n.reb[i])}</td><td>${usd(n.netM[i])}</td><td>${usd(n.price[i])}</td><td class="${cls(n.profM[i])}"><b>${sgn(n.profM[i])}</b></td></tr>`).join('')}
     </tbody></table></div>${extra}`;
 }
-function rerender1(focusId){ TIPS=[]; renderTop10(); if(focusId) document.querySelector(`.trow[data-id="${focusId}"]`)?.focus({preventScroll:true}); }
+function rerender1(focusId){ const y=window.scrollY, sx=document.querySelector('.t10x')?.scrollLeft||0; TIPS=[]; renderTop10(); const w=document.querySelector('.t10x'); if(w) w.scrollLeft=sx; window.scrollTo(0,y); if(focusId) document.querySelector(`.t10r[data-id="${focusId}"] .chev`)?.focus({preventScroll:true}); }
 function top10Events(){
   $('#page').onclick=e=>{
     const tg=e.target.closest('[data-tog]'); if(tg){const id=tg.dataset.tog; S1.open.has(id)?S1.open.delete(id):S1.open.add(id); rerender1(id); return;}
+    const ch=e.target.closest('[data-chart]'); if(ch){S1.sel=ch.dataset.chart; S1.modal=true; rerender1(); return;}
+    if(e.target.closest('[data-close]')||e.target.id==='t10modal'){S1.modal=false; rerender1(); return;}
     const ser=e.target.closest('[data-ser]'); if(ser){const k=ser.dataset.ser; S1.off.has(k)?S1.off.delete(k):S1.off.add(k); TIPS=[]; renderDetail(); return;}
-    const sl=e.target.closest('[data-sel]'); if(sl){S1.sel=sl.dataset.sel; for(let p=NODE[S1.sel].parent;p;p=p.parent) S1.open.add(p.id); rerender1(); document.querySelector(`.trow[data-id="${S1.sel}"]`)?.scrollIntoView({block:'center',behavior:'smooth'}); return;}
-    const r=e.target.closest('.trow'); if(r){const id=r.dataset.id, n=NODE[id];
-      if(S1.sel===id&&n.kids.length){S1.open.has(id)?S1.open.delete(id):S1.open.add(id);} else {S1.sel=id; if(n.lv==='BODY') S1.open.add(id);}
-      rerender1(id); if(innerWidth<1280) $('#detail').scrollIntoView({behavior:'smooth'}); return;}
+    const sl=e.target.closest('[data-sel]'); if(sl){S1.sel=sl.dataset.sel; TIPS=[]; renderDetail(); return;}
+    const r=e.target.closest('.t10r .nm2'); if(r){const id=r.closest('.t10r').dataset.id; if(NODE[id].kids.length){S1.open.has(id)?S1.open.delete(id):S1.open.add(id); rerender1(id);} return;}
     if(e.target.id==='openAll'){T.forEach(b=>S1.open.add(b.id));rerender1();}
+    if(e.target.id==='openDeep'){Object.values(NODE).forEach(n=>{if(n.kids.length)S1.open.add(n.id);});rerender1();}
     if(e.target.id==='closeAll'){S1.open.clear();rerender1();}
   };
-  $('#page').onkeydown=e=>{const r=e.target.closest('.trow'); if(!r) return; const n=NODE[r.dataset.id];
-    if(e.key==='Enter'||e.key===' '){e.preventDefault();r.click();}
-    if(e.key==='ArrowRight'&&n.kids.length&&!S1.open.has(n.id)){e.preventDefault();S1.open.add(n.id);rerender1(n.id);}
-    if(e.key==='ArrowLeft'&&S1.open.has(n.id)){e.preventDefault();S1.open.delete(n.id);rerender1(n.id);}
-    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault(); const all=[...document.querySelectorAll('.trow')]; const i=all.indexOf(r); all[i+(e.key==='ArrowDown'?1:-1)]?.focus();}};
   let qt; $('#page').oninput=e=>{ if(e.target.id!=='t10q') return; clearTimeout(qt); qt=setTimeout(()=>{S1.q=e.target.value; if(S1.q) T.forEach(b=>S1.open.add(b.id)); rerender1(); const i=$('#t10q'); i.focus(); i.setSelectionRange(i.value.length,i.value.length);},220);};
 }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S1.modal&&document.getElementById('t10modal')){S1.modal=false;rerender1();} });
 function side1(){
   return `<div class="ctl"><h4>Lọc Top 10</h4>
     <div class="fl">Khách hàng</div><div class="seg" id="s1c">${[['','Tất cả'],['BB','BB'],['PMD','PMD'],['NKD','NKD']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S1.cust===v}">${l}</button>`).join('')}</div>
@@ -438,7 +469,7 @@ function side1(){
 function side1Events(){
   $('#s1c').onclick=e=>{const b=e.target.closest('button'); if(b){S1.cust=b.dataset.v; if(S1.cust) T.forEach(x=>S1.open.add(x.id)); route();}};
   $('#s1s').onchange=e=>{S1.sort=e.target.value; route();};
-  document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{S1.sel=b.dataset.jump;S1.open.add(S1.sel);route();setTimeout(()=>document.querySelector(`.trow[data-id="${S1.sel}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}),50);drawer(false);});
+  document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{S1.sel=b.dataset.jump;S1.open.add(S1.sel);route();setTimeout(()=>document.querySelector(`.t10r[data-id="${S1.sel}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}),50);drawer(false);});
 }
 
 // =====================================================================
