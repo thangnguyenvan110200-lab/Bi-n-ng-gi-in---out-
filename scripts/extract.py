@@ -86,6 +86,10 @@ for r in table('Fact_Sales_Final'):
                       acc=num(r['AddOnFCA_USD'], 2), sig=r['BundleSignature'], add=r['AddOn_List'],
                       bst=r['BundleStatus'], rck=r['RebateCheck']))
 
+_dropped = collections.Counter(x['m'] for x in sales if x['m'] not in MONTHS)
+if _dropped: print('sales outside the 6-month window (dropped):', dict(_dropped), file=sys.stderr)
+sales = [x for x in sales if x['m'] in MONTHS]
+
 # ---------- monthly qty per Top 10 combo (match sales by SKU + customer + bundle) ----------
 def _acc(sig):
     out = collections.Counter()

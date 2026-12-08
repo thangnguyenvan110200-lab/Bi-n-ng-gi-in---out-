@@ -449,7 +449,7 @@ const T=[]; { let b=null,c=null,l=null;
 }
 const NODE={}; const walk=(n,f)=>{f(n);n.kids.forEach(k=>walk(k,f));}; T.forEach(b=>walk(b,n=>NODE[n.id]=n));
 const S1={open:new Set(),sel:T[0]?.id,cust:'',q:'',sort:'rank',off:new Set(),st:'',m:'',ck:'',scope:'all',chs:new Set(['WS','B2B','B2C'])};
-const CH_LAB={'KÊNH 1':'Dealer','KÊNH 2':'Shopee / Showroom','KÊNH 3':'Xuất khẩu','KÊNH 4':'Khách lẻ / Service','MTK-KOL':'Marketing / KOL'};
+const CH_LAB={'KÊNH 1':'Dealer','KÊNH 2':'Shopee / Showroom','KÊNH 3':'Xuất khẩu','KÊNH 4':'Khách lẻ / Service','MTK-KOL':'Marketing / KOL','MKT_KOL':'Marketing / KOL'};
 const KEY_BY_LABEL={}; Object.entries(CUST).forEach(([k,v])=>{KEY_BY_LABEL[(v.label||'').toLowerCase()]=k;});
 const chOf=label=>{const k=KEY_BY_LABEL[(label||'').toLowerCase()]; const c=k&&CUST[k]?.ch; return CH_LAB[c]||c||'NKD';};
 function trendStatus(n){ if(n.lv==='REF') return null; const pts=n.profM.map((v,i)=>v==null?null:{i,v}).filter(Boolean); if(!pts.length) return null;
@@ -477,7 +477,7 @@ const ST_LAB={bad:'Xấu',mid:'Bình thường',good:'Tốt'};
 }
 T.forEach(b=>walk(b,n=>{n.ts=trendStatus(n); if(n.lv==='COMBO'){n.xk=n.grp!=='NKD'; n.ch=n.xk?'Xuất khẩu':chOf(n.who); n.ck=n.who==='BB'?'BEST BUY COMPANY':n.who==='PMD'?'PRINT MACHINERY DIGITAL PTE LTD':KEY_BY_LABEL[(n.who||'').toLowerCase()]||n.who; n.qm=n.qm||M.map(()=>null);} }));
 const CHG=[['WS','Wholesales','Xuất khẩu · BB, PMD'],['B2B','B2B','Đại lý NKD'],['B2C','B2C','Shopee, Showroom, khách lẻ']];
-const chGroup=c=>grp(c)==='Xuất'?'WS':['KÊNH 2','KÊNH 4','MTK-KOL'].includes(CUST[c]?.ch)?'B2C':'B2B';
+const chGroup=c=>grp(c)==='Xuất'?'WS':['KÊNH 2','KÊNH 4','MTK-KOL','MKT_KOL'].includes(CUST[c]?.ch)?'B2C':'B2B';
 const chOk=(set,c)=>!set||set.size>=3||set.has(chGroup(c));
 const chBox=(id,set)=>`<div class="chbox" id="${id}" role="group" aria-label="Kênh bán">${CHG.map(([k,l,d])=>`<button type="button" class="chk chk-${k}" data-ch="${k}" aria-pressed="${set.has(k)}" title="${d}"><i></i><b>${l}</b><small>${d}</small></button>`).join('')}</div>`;
 const T1F=()=>S1.m!==''||!!S1.ck||!!S1.cust||!!S1.st||!!S1.only||S1.chs.size<3;
