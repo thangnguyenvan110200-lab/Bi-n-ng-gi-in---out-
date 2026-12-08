@@ -501,8 +501,8 @@ function t10Row(n0,depth){
     <td class="c0"><div class="lab" style="padding-left:${depth*16}px">${hasKids?`<button class="chev ${open?'on':''}" type="button" data-tog="${n.id}" aria-label="${open?'Thu gọn':'Mở'} ${esc(nodeName(n))}">▸</button>`:'<span class="chev-sp"></span>'}<span class="nm2" data-t="${tid(unitTipNode(n)+(n.ts?`<hr><b>Xu hướng lãi/máy: ${ST_LAB[n.ts]}</b>`:''))}">${name}</span>${n.lv==='BODY'||n.lv==='COMBO'||n.lv==='LINE'?`<button class="ch-btn" type="button" data-chart="${n.id}" title="Biểu đồ 6 tháng" aria-label="Biểu đồ 6 tháng ${esc(nodeName(n))}">📈</button>${n.lv==='BODY'||n.lv==='COMBO'?`<button class="ch-btn" type="button" data-gop="${n.id}" title="Mở trong Dashboard sản phẩm" aria-label="Mở ${esc(nodeName(n))} trong Dashboard sản phẩm">↗</button>`:''}`:''}</div></td>
     <td class="c1">${who}</td><td class="c2 num">${n.q?fmt(n.q):''}</td>
     ${cells(n.fca,'var(--accent)')}${cells(n.reb,'var(--m-reb)')}
-    <td class="num avgc" ${n.est?'title="Tháng này file chưa có FCA → dùng Net cost BQ của cấu hình"':''}>${n.lv==='REF'?'':n2(n.net)!==''?'$'+n2(n.net)+(n.est?'*':''):''}</td>
     ${cells(n.price,'var(--m-price)')}
+    <td class="num avgc" ${n.est?'title="Tháng này file chưa có FCA → dùng Net cost BQ của cấu hình"':''}>${n.lv==='REF'?'':n2(n.net)!==''?'$'+n2(n.net)+(n.est?'*':''):''}</td>
     <td class="num avgc">${showProf&&n.avgP!=null?'$'+n2(n.avgP):''}</td>
     <td class="num profc ${showProf&&n.prof!=null?(n.prof>=0?'g':'b'):''}">${showProf&&n.prof!=null?(n.prof<0?'-$':'$')+fmt(Math.abs(n.prof),2):''}</td>${S1.pcols?pcols(n,showProf):''}</tr>`;
 }
@@ -534,7 +534,7 @@ function renderTop10(){
    <div class="tools"><input type="search" id="t10q" placeholder="Tìm body, combo, SKU…" value="${esc(S1.q)}" aria-label="Tìm">
      <button class="btn" type="button" id="openAll">Mở các body</button><button class="btn" type="button" id="openDeep">Mở hết các lớp</button><button class="btn" type="button" id="closeAll">Thu gọn</button></div>
    <div class="t10x"><table>
-     <thead><tr class="g"><th colspan="3" class="c0 gh">PHÂN CẤP SẢN PHẨM</th><th colspan="7" class="gh">GROSS FCA (USD)</th><th colspan="7" class="gh">REBATE (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Net Cost</th><th colspan="7" class="gh">GIÁ BÁN (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Price</th><th rowspan="2" class="gh3">AVG<br>Net Profit</th></tr>
+     <thead><tr class="g"><th colspan="3" class="c0 gh">PHÂN CẤP SẢN PHẨM</th><th colspan="7" class="gh">GROSS FCA (USD)</th><th colspan="7" class="gh">REBATE (USD)</th><th colspan="7" class="gh">GIÁ BÁN (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Net Cost</th><th rowspan="2" class="avgc gh2">AVG<br>Price</th><th rowspan="2" class="gh3">AVG<br>Net Profit</th></tr>
        <tr><th class="c0" style="text-align:left">Mã body / Combo / Thành phần</th><th class="c1">Khách hàng / Vai trò</th><th class="c2">SL bán</th>${mh}${mh}${mh}</tr></thead>
      <tbody>${bodiesSorted().map(b=>t10Row(b,0)+(S1.open.has(b.id)?t10Kids(b,1):'')).join('')||'<tr><td colspan="27" class="empty">Không có body/combo khớp</td></tr>'}</tbody></table></div>
    <p class="hint" style="margin-top:10px">${D.notes.map(esc).join('<br>')}</p>
@@ -787,7 +787,7 @@ function prodDetail({B,C}){
      <div class="seg2" id="pdOpen"><button type="button" data-v="open">Mở hết</button><button type="button" data-v="close">Thu gọn</button></div></div>
     <p class="cs">${C?`Cấu hình <b>${esc(C.name)}</b> · `:`${cfgsOf(B).length} cấu hình · `}số liệu tính từ dữ liệu bán thực tế (khớp các biểu đồ & bảng phía trên)${S2.cf?' · theo khách đang lọc':''}${S2.sku?' · SKU '+esc(S2.sku):''}. Bấm tên cấu hình để lọc cả trang theo cấu hình + khách đó. Bấm ▸ để thả xuống: body → cấu hình theo khách → thành phần kit. Màu ô tên = xu hướng lãi/máy (đỏ xấu · vàng bình thường · xanh tốt).</p>
     <div class="t10x" style="max-height:640px"><table>
-     <thead><tr class="g"><th colspan="3" class="c0 gh">PHÂN CẤP SẢN PHẨM</th><th colspan="7" class="gh">GROSS FCA (USD)</th><th colspan="7" class="gh">REBATE (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Net Cost</th><th colspan="7" class="gh">GIÁ BÁN (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Price</th><th rowspan="2" class="gh3">AVG<br>Net Profit</th></tr>
+     <thead><tr class="g"><th colspan="3" class="c0 gh">PHÂN CẤP SẢN PHẨM</th><th colspan="7" class="gh">GROSS FCA (USD)</th><th colspan="7" class="gh">REBATE (USD)</th><th colspan="7" class="gh">GIÁ BÁN (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Net Cost</th><th rowspan="2" class="avgc gh2">AVG<br>Price</th><th rowspan="2" class="gh3">AVG<br>Net Profit</th></tr>
        <tr><th class="c0" style="text-align:left">Mã body / Cấu hình / Thành phần</th><th class="c1">Khách hàng / Vai trò</th><th class="c2">SL bán</th>${mh}${mh}${mh}</tr></thead>
      <tbody>${body}</tbody></table></div></div>`;
 }
@@ -1025,8 +1025,8 @@ function ovRow(n,kind,label,sub,id,open,depth){
   return `<tr class="lv-${kind} t10r ${n.ts?'ts-'+n.ts:''} ${S6.flash===id?'sel':''}" data-id="${esc(id)}" ${kind==='SKU'?`aria-expanded="${open}"`:''}>
     <td class="c0"><div class="lab" style="padding-left:${depth*16}px">${kind==='SKU'?`<button class="chev ${open?'on':''}" type="button" data-tog="${esc(id)}" aria-label="${open?'Thu gọn':'Mở'} ${esc(n.p)}">▸</button>`:'<span class="chev-sp"></span>'}<span class="nm2" data-t="${tid(nodeTip(n,label))}">${label}</span></div></td>
     <td class="c1">${sub}</td><td class="c2 num">${fmt(n.q)}</td>
-    ${cells(n.fca,'var(--accent)')}${cells(n.reb,'var(--m-reb)')}<td class="num avgc">${n.net!=null?'$'+n2(n.net):''}</td>
-    ${cells(n.price,'var(--m-price)')}<td class="num avgc">${n.avgP!=null?'$'+n2(n.avgP):''}</td>
+    ${cells(n.fca,'var(--accent)')}${cells(n.reb,'var(--m-reb)')}
+    ${cells(n.price,'var(--m-price)')}<td class="num avgc">${n.net!=null?'$'+n2(n.net):''}</td><td class="num avgc">${n.avgP!=null?'$'+n2(n.avgP):''}</td>
     <td class="num profc ${n.prof!=null?(n.prof>=0?'g':'b'):''}">${n.prof!=null?(n.prof<0?'-$':'$')+fmt(Math.abs(n.prof),2):'–'}</td>${pcells}</tr>`;
 }
 function ovKids(n){
@@ -1067,7 +1067,7 @@ function renderOverview(){
    <div class="tools"><input type="search" id="ovq" placeholder="Tìm mã hoặc tên…" value="${esc(S6.q)}" aria-label="Tìm mã"><button class="btn" type="button" id="ovOpen">Mở tất cả</button><button class="btn" type="button" id="ovClose">Thu gọn</button>
      <span class="muted" style="font-size:12px">${sorted.length} mã${S6.st?' · đang lọc: '+ST_LAB[S6.st]+' <button class="btn" type="button" data-st="" style="padding:2px 8px">✕ bỏ lọc</button>':''}</span></div>
    <div class="t10x"><table>
-     <thead><tr class="g"><th colspan="3" class="c0 gh">MÃ / KHÁCH HÀNG</th><th colspan="7" class="gh">GROSS FCA (USD)</th><th colspan="7" class="gh">REBATE (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Net Cost</th><th colspan="7" class="gh">GIÁ BÁN (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Price</th><th rowspan="2" class="gh3">AVG<br>Net Profit</th><th colspan="7" class="gh">LÃI / MÁY (USD)</th></tr>
+     <thead><tr class="g"><th colspan="3" class="c0 gh">MÃ / KHÁCH HÀNG</th><th colspan="7" class="gh">GROSS FCA (USD)</th><th colspan="7" class="gh">REBATE (USD)</th><th colspan="7" class="gh">GIÁ BÁN (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Net Cost</th><th rowspan="2" class="avgc gh2">AVG<br>Price</th><th rowspan="2" class="gh3">AVG<br>Net Profit</th><th colspan="7" class="gh">LÃI / MÁY (USD)</th></tr>
        <tr><th class="c0" style="text-align:left">Mã SKU · tên / Khách hàng</th><th class="c1">Nhóm / Kênh</th><th class="c2">SL bán</th>${mh}${mh}${mh}${mh}</tr></thead>
      <tbody>${sorted.map(n=>{ const o=S6.open.has(n.p); return ovRow(n,'SKU',`<b>${esc(n.p)}</b> <span style="font-weight:500">${esc(PN[n.p]||'')}</span>`,`<span class="muted" style="font-size:11px">${Object.keys(byKey(n.rows,r=>r.c)).length} khách</span>`,n.p,o,0)+(o?ovKids(n):''); }).join('')||'<tr><td colspan="34" class="empty">Không có mã khớp</td></tr>'}</tbody></table></div>`;
 }
