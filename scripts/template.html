@@ -264,6 +264,8 @@ table.watch td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:ri
 table.watch tr.ts-bad td:first-child{box-shadow:inset 4px 0 0 var(--crit)} table.watch tr.ts-mid td:first-child{box-shadow:inset 4px 0 0 #e5b800}
 .kpi[data-st]{cursor:pointer} .kpi[data-st]:hover{outline:2px solid var(--line)}
 .t10x tr.lv-SKU td{font-weight:600;cursor:pointer} .t10x tr.lv-CUST td{background:var(--surface)}
+.t10x td.dim{opacity:.3} .t10x td.msel{background:color-mix(in srgb,var(--accent) 12%,var(--surface))!important;font-weight:700} .t10x th.msel{background:var(--accent)!important;color:#fff!important}
+#s1m{display:grid!important;grid-template-columns:repeat(4,1fr);gap:2px;height:auto!important} #s1m button{padding:5px 0}
 .fab,.scrim{display:none}
 @media (max-width:1280px){.t10{grid-template-columns:1fr}.detail{position:static;max-height:none}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:980px){
@@ -374,7 +376,7 @@ const T=[]; { let b=null,c=null,l=null;
     else {n.parent=l||c||b;(l||c||b).kids.push(n);} });
 }
 const NODE={}; const walk=(n,f)=>{f(n);n.kids.forEach(k=>walk(k,f));}; T.forEach(b=>walk(b,n=>NODE[n.id]=n));
-const S1={open:new Set(),sel:T[0]?.id,cust:'',q:'',sort:'rank',off:new Set(),st:''};
+const S1={open:new Set(),sel:T[0]?.id,cust:'',q:'',sort:'rank',off:new Set(),st:'',m:'',ck:''};
 const CH_LAB={'KÊNH 1':'Dealer','KÊNH 2':'Shopee / Showroom','KÊNH 3':'Xuất khẩu','KÊNH 4':'Khách lẻ / Service','MTK-KOL':'Marketing / KOL'};
 const KEY_BY_LABEL={}; Object.entries(CUST).forEach(([k,v])=>{KEY_BY_LABEL[(v.label||'').toLowerCase()]=k;});
 const chOf=label=>{const k=KEY_BY_LABEL[(label||'').toLowerCase()]; const c=k&&CUST[k]?.ch; return CH_LAB[c]||c||'NKD';};
@@ -382,28 +384,38 @@ function trendStatus(n){ if(n.lv==='REF') return null; const pts=n.profM.map((v,
   const f=pts[0].v, l=pts[pts.length-1].v, px=n.avgP||n.price.filter(v=>v!=null).pop()||1, th=Math.max(5,0.01*px);
   const avg=n.prof!=null?n.prof:pts.reduce((a,p)=>a+p.v,0)/pts.length; if(avg<0) return 'bad'; if(l<0||(pts.length>1&&l-f<-th)) return 'mid'; return 'good'; }
 const ST_LAB={bad:'Xấu',mid:'Bình thường',good:'Tốt'};
-T.forEach(b=>walk(b,n=>{n.ts=trendStatus(n); if(n.lv==='COMBO'){n.xk=n.grp!=='NKD'; n.ch=n.xk?'Xuất khẩu':chOf(n.who);} }));
+T.forEach(b=>walk(b,n=>{n.ts=trendStatus(n); if(n.lv==='COMBO'){n.xk=n.grp!=='NKD'; n.ch=n.xk?'Xuất khẩu':chOf(n.who); n.ck=n.who==='BB'?'BEST BUY COMPANY':n.who==='PMD'?'PRINT MACHINERY DIGITAL PTE LTD':KEY_BY_LABEL[(n.who||'').toLowerCase()]||n.who; n.qm=n.qm||M.map(()=>null);} }));
+const T1F=()=>S1.m!==''||!!S1.ck||!!S1.cust||!!S1.st;
+function V(n){
+  if(n.lv==='COMBO'){ if(S1.m==='') return n; const i=S1.m, net=n.netM[i]??n.net, ap=n.price[i]??n.avgP; return {...n,q:n.qm[i]||0,net,avgP:ap,prof:ap!=null&&net!=null?ap-net:null,est:n.netM[i]==null}; }
+  if(n.lv!=='BODY'||!T1F()) return n;
+  const ks=n.kids.filter(comboVisible), wa=(arr,i)=>{let w=0,s=0; ks.forEach(k=>{const q=k.qm[i]; if(q&&k[arr][i]!=null){w+=q;s+=k[arr][i]*q;}}); return w?s/w:null;};
+  const fca=M.map((_,i)=>wa('fca',i)), reb=M.map((_,i)=>wa('reb',i)), price=M.map((_,i)=>wa('price',i));
+  let q=0,sn=0,sp=0,spr=0,qn=0,qp=0,qr=0; ks.forEach(k=>{const v=V(k), w=v.q||0; if(!w) return; q+=w; if(v.net!=null){qn+=w;sn+=v.net*w;} if(v.avgP!=null){qp+=w;sp+=v.avgP*w;} if(v.prof!=null){qr+=w;spr+=v.prof*w;}});
+  return {...n,fca,reb,price,q,net:qn?sn/qn:null,avgP:qp?sp/qp:null,prof:qr?spr/qr:null,who:S1.ck?cl(S1.ck):n.who};
+}
 const splitLab=s=>{const i=s.indexOf('|');return i<0?[s.trim(),'']:[s.slice(0,i).trim(),s.slice(i+1).trim()];};
 const nodeName=n=>n.lv==='BODY'?n.model:(splitLab(n.label)[1]||n.label).replace(/\s*\(trong kit\)/,'').replace(/\s*\(NKD - theo SKU\)/,'');
 const isSkuSale=n=>/\(NKD - theo SKU\)/.test(n.label);
-function comboVisible(c){ if(S1.cust==='XK'&&!c.xk) return false; if(S1.cust==='NKD'&&c.xk) return false; if(S1.cust&&!['XK','NKD'].includes(S1.cust)&&c.ch!==S1.cust) return false; if(S1.st&&c.ts!==S1.st) return false; if(S1.q){const q=S1.q.toLowerCase(); return (c.label+' '+c.who+' '+c.kids.map(k=>k.label).join(' ')+' '+c.parent.label).toLowerCase().includes(q);} return true; }
+function comboVisible(c){ if(S1.ck&&c.ck!==S1.ck) return false; if(S1.m!==''&&!c.qm[S1.m]) return false; if(S1.cust==='XK'&&!c.xk) return false; if(S1.cust==='NKD'&&c.xk) return false; if(S1.cust&&!['XK','NKD'].includes(S1.cust)&&c.ch!==S1.cust) return false; if(S1.st&&c.ts!==S1.st) return false; if(S1.q){const q=S1.q.toLowerCase(); return (c.label+' '+c.who+' '+c.kids.map(k=>k.label).join(' ')+' '+c.parent.label).toLowerCase().includes(q);} return true; }
 function unitTipNode(n){ return `<b class=h>${esc(nodeName(n))}</b>`+M.map((m,i)=>n.fca[i]==null&&n.price[i]==null?'':`<div class=row><span>${ML[i]}</span><span>FCA ${usd(n.fca[i])} · Reb ${usd(n.reb[i])} · Giá ${usd(n.price[i])}${n.profM[i]!=null?` · <b class="${cls(n.profM[i])}">${sgn(n.profM[i])}</b>`:''}</span></div>`).join(''); }
-function bodiesSorted(){ let b=[...T]; if(S1.sort==='qty') b.sort((x,y)=>y.q-x.q); else if(S1.sort==='prof') b.sort((x,y)=>(y.prof??-1e9)-(x.prof??-1e9)); else if(S1.sort==='loss') b.sort((x,y)=>(x.prof??1e9)-(y.prof??1e9));
-  if(S1.q||S1.cust||S1.st) b=b.filter(x=>x.kids.some(comboVisible)||(!S1.cust&&x.label.toLowerCase().includes(S1.q.toLowerCase()))); return b; }
+function bodiesSorted(){ let b=[...T]; if(S1.sort==='qty') b.sort((x,y)=>V(y).q-V(x).q); else if(S1.sort==='prof') b.sort((x,y)=>(V(y).prof??-1e9)-(V(x).prof??-1e9)); else if(S1.sort==='loss') b.sort((x,y)=>(V(x).prof??1e9)-(V(y).prof??1e9));
+  if(S1.q||S1.cust||S1.st||S1.ck||S1.m!=='') b=b.filter(x=>x.kids.some(comboVisible)||(!S1.cust&&!S1.ck&&S1.m===''&&x.label.toLowerCase().includes(S1.q.toLowerCase()))); return b; }
 const n2=v=>v==null?'':fmt(v,2);
-function t10Row(n,depth){
+function t10Row(n0,depth){
+  const n=V(n0);
   const hasKids=n.kids.length>0, open=S1.open.has(n.id), [code]=splitLab(n.lv==='BODY'?n.label.replace(/^\d+\s+/,''):n.label);
   const name=n.lv==='BODY'?`<span class="rank" style="width:24px;height:24px;font-size:11px;margin-right:8px">${String(n.rank).padStart(2,'0')}</span><b>${esc(n.code)}</b>&nbsp;|&nbsp;<b>${esc(n.model)}</b>`
     : `${n.lv==='COMBO'?'<b>':''}${esc(code)} | ${esc(nodeName(n))}${n.lv==='COMBO'?'</b>':''}${isSkuSale(n)?'<i class="tag">NKD theo SKU</i>':''}${n.lv==='REF'?' <span class="muted">(trong kit)</span>':''}${n.st==='REVIEW'?' <span class="badge warn">REVIEW</span>':''}`;
   const who=n.lv==='COMBO'?`<span class="who ${n.xk?n.grp:'NKD'}" title="${esc(n.ch)}">${esc(n.who)}</span>${n.xk?'':`<div class="chn">${esc(n.ch)}</div>`}`:n.lv==='BODY'?`<b>${esc(n.who)}</b>`:`<span class="${n.lv==='REF'?'muted':''}" style="font-size:11px">${esc(n.who||'')}</span>`;
   const cells=(arr,c)=>arr.map((v,i)=>{ const prev=i?arr.slice(0,i).filter(z=>z!=null).pop():null, chg=n.lv!=='REF'&&v!=null&&prev!=null&&Math.abs(v-prev)>0.005;
-    return `<td class="num">${n2(v)}</td>`; }).join('')+`<td class="tr">${spark([{v:arr,c}],{w:56,h:20})}</td>`;
+    return `<td class="num ${S1.m!==''&&i!==S1.m?'dim':''} ${S1.m===i?'msel':''}">${n2(v)}</td>`; }).join('')+`<td class="tr">${spark([{v:arr,c}],{w:56,h:20})}</td>`;
   const showProf=n.lv!=='REF';
   return `<tr class="lv-${n.lv} t10r ${n.ts?'ts-'+n.ts:''} ${S1.sel===n.id?'sel':''}" data-id="${n.id}" ${hasKids?`aria-expanded="${open}"`:''}>
     <td class="c0"><div class="lab" style="padding-left:${depth*16}px">${hasKids?`<button class="chev ${open?'on':''}" type="button" data-tog="${n.id}" aria-label="${open?'Thu gọn':'Mở'} ${esc(nodeName(n))}">▸</button>`:'<span class="chev-sp"></span>'}<span class="nm2" data-t="${tid(unitTipNode(n)+(n.ts?`<hr><b>Xu hướng lãi/máy: ${ST_LAB[n.ts]}</b>`:''))}">${name}</span>${n.lv==='BODY'||n.lv==='COMBO'||n.lv==='LINE'?`<button class="ch-btn" type="button" data-chart="${n.id}" title="Biểu đồ 6 tháng" aria-label="Biểu đồ 6 tháng ${esc(nodeName(n))}">📈</button>`:''}</div></td>
     <td class="c1">${who}</td><td class="c2 num">${n.q?fmt(n.q):''}</td>
     ${cells(n.fca,'var(--accent)')}${cells(n.reb,'var(--m-reb)')}
-    <td class="num avgc">${n.lv==='REF'?'':n2(n.net)!==''?'$'+n2(n.net):''}</td>
+    <td class="num avgc" ${n.est?'title="Tháng này file chưa có FCA → dùng Net cost BQ của cấu hình"':''}>${n.lv==='REF'?'':n2(n.net)!==''?'$'+n2(n.net)+(n.est?'*':''):''}</td>
     ${cells(n.price,'var(--m-price)')}
     <td class="num avgc">${showProf&&n.avgP!=null?'$'+n2(n.avgP):''}</td>
     <td class="num profc ${showProf&&n.prof!=null?(n.prof>=0?'g':'b'):''}">${showProf&&n.prof!=null?(n.prof<0?'-$':'$')+fmt(Math.abs(n.prof),2):''}</td></tr>`;
@@ -413,22 +425,24 @@ function t10Kids(n,depth){
   if(n.lv!=='BODY') return n.kids.map(one).join('');
   const ks=n.kids.filter(comboVisible);
   const groups=[['XK','XUẤT KHẨU · BB, PMD',ks.filter(k=>k.xk)],['NKD','NỘI ĐỊA (NKD) · Dealer, Shopee…',ks.filter(k=>!k.xk)]].filter(g=>g[2].length);
-  return groups.map(([g,t,arr])=>{ const q=arr.reduce((s,k)=>s+(k.q||0),0), pr=arr.reduce((s,k)=>s+(k.prof||0)*(k.q||0),0)/(q||1), cnt={bad:0,mid:0,good:0}; arr.forEach(k=>k.ts&&cnt[k.ts]++);
+  return groups.map(([g,t,arr])=>{ const vs=arr.map(V), q=vs.reduce((s,k)=>s+(k.q||0),0), qr=vs.reduce((s,k)=>s+(k.prof!=null?k.q||0:0),0), pr=qr?vs.reduce((s,k)=>s+(k.prof||0)*(k.q||0),0)/qr:null, cnt={bad:0,mid:0,good:0}; arr.forEach(k=>k.ts&&cnt[k.ts]++);
     return `<tr class="grp grp-${g}"><td class="c0"><div style="padding-left:${depth*16+26}px">${t} <span style="font-weight:500;opacity:.75">· ${arr.length} cấu hình</span></div></td><td class="c1"></td><td class="c2 num">${fmt(q)}</td>
       <td colspan="24" style="text-align:left"><span class="gsum">Lãi BQ <b class="${cls(pr)}">${sgn(pr)}</b>/máy · <i class="sd bad"></i>${cnt.bad} xấu · <i class="sd mid"></i>${cnt.mid} bình thường · <i class="sd good"></i>${cnt.good} tốt</span></td></tr>`+arr.map(one).join(''); }).join('');
 }
 function renderTop10(){
-  const totQ=T.reduce((s,b)=>s+(b.q||0),0), wP=T.reduce((s,b)=>s+(b.prof||0)*(b.q||0),0)/totQ, nC=T.reduce((s,b)=>s+b.kids.length,0);
-  const best=[...T].sort((a,b)=>b.prof-a.prof)[0], worst=[...T].sort((a,b)=>a.prof-b.prof)[0];
-  const mh=ML.map(m=>`<th>${m}/26</th>`).join('')+'<th>Xu hướng</th>';
-  $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">TOP 10 BODY · LỊCH SỬ BÁN HÀNG THEO TẤT CẢ KHÁCH HÀNG · ${ML[0]}–${ML[5]}/2026</div><h1>Top 10 Body – phân cấp sản phẩm</h1>
+  const BV=bodiesSorted().map(V).filter(b=>b.q>0), totQ=BV.reduce((s,b)=>s+b.q,0), totPr=BV.reduce((s,b)=>s+(b.prof||0)*b.q,0), rev=BV.reduce((s,b)=>s+(b.avgP||0)*b.q,0), wP=totQ?totPr/totQ:null;
+  const nC=bodiesSorted().reduce((s,b)=>s+b.kids.filter(k=>!T1F()||comboVisible(k)).length,0);
+  const best=[...BV].sort((a,b)=>b.prof-a.prof)[0], worst=[...BV].sort((a,b)=>a.prof-b.prof)[0];
+  const fTxt=[S1.ck?'KHÁCH '+cl(S1.ck).toUpperCase():S1.cust?(S1.cust==='XK'?'XUẤT KHẨU':S1.cust.toUpperCase()):'TẤT CẢ KHÁCH', S1.m!==''?ML[S1.m]+'/2026':ML[0]+'–'+ML[5]+'/2026'].join(' · ');
+  const mh=ML.map((m,i)=>`<th class="${S1.m===i?'msel':''}">${m}/26</th>`).join('')+'<th>Xu hướng</th>';
+  $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">TOP 10 BODY · ${fTxt}</div><h1>Top 10 Body – phân cấp sản phẩm</h1>
     <p class="sub">Bấm ▸ ở mã để thả xuống: Body (vd. Z8) → Combo theo khách hàng → Thành phần (kit gốc, phụ kiện) → Tham chiếu trong kit. Mỗi nhóm Gross FCA, Rebate, Giá bán có đủ 6 tháng và xu hướng. Bấm 📈 để xem biểu đồ.</p></div></div>
    <div class="grid kpis">
-     <div class="card kpi hl"><div class="l">SL bán Top 10 (6 tháng)</div><div class="v num">${fmt(totQ)}</div><div class="s">${T.length} body · ${nC} cấu hình</div></div>
+     <div class="card kpi hl"><div class="l">SL mua${S1.m!==''?' '+ML[S1.m]:' 6 tháng'}</div><div class="v num">${fmt(totQ)}</div><div class="s">${BV.length} body · ${nC} cấu hình</div></div>
+     <div class="card kpi"><div class="l">Doanh thu</div><div class="v num">${kusd(rev)}</div><div class="s">giá bán BQ ${usd(totQ?rev/totQ:null)}/máy</div></div>
+     <div class="card kpi"><div class="l">${totPr<0?'Lỗ':'Lãi'} tổng</div><div class="v num ${cls(totPr)}">${sgn(totPr,0)}</div><div class="s">= lãi/máy × SL</div></div>
      <div class="card kpi"><div class="l">AVG Net Profit / máy</div><div class="v num ${cls(wP)}">${sgn(wP)}</div><div class="s">bình quân theo SL</div></div>
-     <div class="card kpi"><div class="l">Body lãi/máy cao nhất</div><div class="v pos" style="font-size:22px">${esc(best.model)}</div><div class="s num">${sgn(best.prof)}/máy · ${fmt(best.q)} máy</div></div>
-     <div class="card kpi"><div class="l">Body lãi/máy thấp nhất</div><div class="v ${cls(worst.prof)}" style="font-size:22px">${esc(worst.model)}</div><div class="s num">${sgn(worst.prof)}/máy · ${fmt(worst.q)} máy</div></div>
-     <div class="card kpi"><div class="l">Dòng cần kiểm tra</div><div class="v num">${D.top.filter(r=>r.st==='REVIEW').length}</div><div class="s">trạng thái REVIEW trong file</div></div>
+     <div class="card kpi"><div class="l">Body lãi/máy cao · thấp nhất</div>${best?`<div class="s num" style="margin-top:6px"><b class="pos" style="font-size:15px">${esc(best.model)}</b> ${sgn(best.prof)}/máy · ${fmt(best.q)} máy</div><div class="s num"><b class="${cls(worst.prof)}" style="font-size:15px">${esc(worst.model)}</b> ${sgn(worst.prof)}/máy · ${fmt(worst.q)} máy</div>`:'<div class="s">Không có dữ liệu</div>'}</div>
    </div>
    <div class="legend" style="margin:0 0 10px"><b style="color:var(--text)">Màu mã theo lãi/máy:</b><span><i class="sd bad"></i>Xấu: lỗ (AVG Net Profit 6 tháng âm)</span><span><i class="sd mid"></i>Bình thường: có lãi nhưng lãi/máy đang giảm hoặc tháng gần nhất lỗ</span><span><i class="sd good"></i>Tốt: có lãi, lãi/máy giữ được hoặc tăng</span><span class="muted">(ngưỡng ±1% giá bán, tối thiểu $5)</span></div>
    <div class="tools"><input type="search" id="t10q" placeholder="Tìm body, combo, SKU…" value="${esc(S1.q)}" aria-label="Tìm">
@@ -490,16 +504,20 @@ function top10Events(){
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S1.modal&&document.getElementById('t10modal')){S1.modal=false;rerender1();} });
 function side1(){
   return `<div class="ctl"><h4>Lọc Top 10</h4>
+    <div class="fl">Tháng</div><div class="seg" id="s1m" style="flex-wrap:wrap">${[['','6T'],...ML.map((m,i)=>[String(i),m])].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${String(S1.m)===v}">${l}</button>`).join('')}</div>
+    <div class="fl">Khách hàng</div><select id="s1k"><option value="">Tất cả khách</option>${[['Xuất khẩu',1],['NKD',0]].map(([g,x])=>`<optgroup label="${g}">${[...new Set(T.flatMap(b=>b.kids).filter(k=>!!k.xk===!!x).map(k=>k.ck))].sort((a,b)=>cl(a).localeCompare(cl(b))).map(k=>`<option value="${esc(k)}" ${S1.ck===k?'selected':''}>${esc(cl(k))}</option>`).join('')}</optgroup>`).join('')}</select>
     <div class="fl">Nhóm khách</div><div class="seg" id="s1c">${[['','Tất cả'],['XK','Xuất khẩu'],['NKD','NKD']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S1.cust===v}">${l}</button>`).join('')}</div>
     <div class="fl">Kênh NKD</div><select id="s1ch"><option value="">Tất cả kênh</option>${['Dealer','Shopee / Showroom','Khách lẻ / Service','Marketing / KOL'].map(c=>`<option ${S1.cust===c?'selected':''}>${c}</option>`).join('')}</select>
     <div class="fl">Xu hướng</div><div class="seg" id="s1t">${[['','Tất cả'],['bad','Xấu'],['mid','Bình thường'],['good','Tốt']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S1.st===v}">${l}</button>`).join('')}</div>
     <div class="fl">Sắp xếp body</div><select id="s1s">${[['rank','Theo hạng Top 10'],['qty','SL bán nhiều nhất'],['prof','Lãi/máy cao nhất'],['loss','Lãi/máy thấp nhất']].map(([v,l])=>`<option value="${v}" ${S1.sort===v?'selected':''}>${l}</option>`).join('')}</select>
-    <div class="fl">Nhảy tới body · lãi/máy</div><div class="plist">${T.map(b=>`<button type="button" data-jump="${b.id}" aria-current="${S1.sel===b.id}"><span>${String(b.rank).padStart(2,'0')} · ${esc(b.model)}</span><small><i class="sd ${b.ts||'mid'}"></i>${sgn(b.prof)}</small></button>`).join('')}</div></div>`;
+    <div class="fl">Nhảy tới body · lãi/máy</div><div class="plist">${T.map(b=>`<button type="button" data-jump="${b.id}" aria-current="${S1.sel===b.id}"><span>${String(b.rank).padStart(2,'0')} · ${esc(b.model)}</span><small><i class="sd ${b.ts||'mid'}"></i>${sgn(V(b).prof)}</small></button>`).join('')}</div></div>`;
 }
 function side1Events(){
-  $('#s1c').onclick=e=>{const b=e.target.closest('button'); if(b){S1.cust=b.dataset.v; if(S1.cust) T.forEach(x=>S1.open.add(x.id)); route();}};
+  $('#s1c').onclick=e=>{const b=e.target.closest('button'); if(b){S1.cust=b.dataset.v; S1.ck=''; if(S1.cust) T.forEach(x=>S1.open.add(x.id)); route();}};
   $('#s1s').onchange=e=>{S1.sort=e.target.value; route();};
-  $('#s1ch').onchange=e=>{S1.cust=e.target.value; if(S1.cust) T.forEach(x=>S1.open.add(x.id)); route();};
+  $('#s1m').onclick=e=>{const b=e.target.closest('button'); if(b){S1.m=b.dataset.v===''?'':+b.dataset.v; if(S1.m!=='') T.forEach(x=>S1.open.add(x.id)); route();}};
+  $('#s1k').onchange=e=>{S1.ck=e.target.value; if(S1.ck){S1.cust=''; T.forEach(x=>S1.open.add(x.id));} route();};
+  $('#s1ch').onchange=e=>{S1.cust=e.target.value; S1.ck=''; if(S1.cust) T.forEach(x=>S1.open.add(x.id)); route();};
   $('#s1t').onclick=e=>{const b=e.target.closest('button'); if(b){S1.st=b.dataset.v; if(S1.st) T.forEach(x=>S1.open.add(x.id)); route();}};
   document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{S1.sel=b.dataset.jump;S1.open.add(S1.sel);route();setTimeout(()=>document.querySelector(`.t10r[data-id="${S1.sel}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}),50);drawer(false);});
 }

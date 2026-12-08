@@ -10,7 +10,7 @@ Sheets used
 
 Usage: python3 scripts/extract.py <file.xlsm> <out.json>
 """
-import datetime, json, sys, warnings, collections
+import datetime, json, re, sys, warnings, collections
 import openpyxl
 
 warnings.filterwarnings('ignore')
@@ -85,6 +85,33 @@ for r in table('Fact_Sales_Final'):
                       g=num(r['FCA_USD'], 2), rb=num(r['SalesRebate_USD'], 2), n=num(r['NetFCA_USD'], 2),
                       acc=num(r['AddOnFCA_USD'], 2), sig=r['BundleSignature'], add=r['AddOn_List'],
                       bst=r['BundleStatus'], rck=r['RebateCheck']))
+
+# ---------- monthly qty per Top 10 combo (match sales by SKU + customer + bundle) ----------
+def _acc(sig):
+    out = collections.Counter()
+    for part in re.split(r'[|+]', sig.split('|', 1)[1] if '|' in sig else ''):
+        m = re.match(r'\s*([A-Z0-9]+)\s*x\s*(\d+)', part.strip())
+        if m: out[m.group(1)[:7]] += int(m.group(2))
+    return tuple(sorted(out.items()))
+_lab = {}
+for k, v in cust.items(): _lab.setdefault((v['label'] or '').lower(), k)
+_lab.update({'bb': 'BEST BUY COMPANY', 'pmd': 'PRINT MACHINERY DIGITAL PTE LTD'})
+for i, r in enumerate(top):
+    if r['lv'] != 'COMBO': continue
+    codes = {c.strip() for c in r['label'].split('|')[0].split('/')}
+    key = _lab.get((r['who'] or '').lower()); acc = collections.Counter(); j = i + 1
+    while j < len(top) and top[j]['lv'] in ('LINE', 'REF'):
+        x = top[j]
+        if x['lv'] == 'LINE' and x['who'] in ('Phụ kiện', 'Lens combo'):
+            m = re.search(r'×\s*(\d+)', x['label']); acc[x['label'].split('|')[0].strip()[:7]] += int(m.group(1)) if m else 1
+        j += 1
+    sig = tuple(sorted(acc.items())); skusale = 'NKD - theo SKU' in r['label']; qm = [0] * len(MONTHS)
+    for x in sales:
+        if x['p'] not in codes or x['c'] != key: continue
+        ok = (x['sig'] is None) if skusale else (x['sig'] is not None and _acc(x['sig']) == sig)
+        if ok: qm[MONTHS.index(x['m'])] += x['q']
+    if sum(qm) != (r['q'] or 0): print('qty mismatch', r['label'][:60], r['who'], r['q'], qm, file=sys.stderr)
+    r['qm'] = [q or None for q in qm]
 
 # ---------- allocation & demand ----------
 alloc = collections.defaultdict(dict)
