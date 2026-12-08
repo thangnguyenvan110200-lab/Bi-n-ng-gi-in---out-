@@ -254,6 +254,7 @@ table.t td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line);
 .t10x tr.ts-good td.c0{background:color-mix(in srgb,var(--good) 16%,var(--surface))!important;box-shadow:inset 5px 0 0 var(--good)}
 .t10x tr.grp td{font-size:11px;font-weight:800;letter-spacing:.04em;padding:6px 8px;border-top:1px solid var(--line)}
 .t10x tr.grp-XK td{background:color-mix(in srgb,var(--bb) 16%,var(--surface));color:var(--text)}
+.t10x tr.grp-B2C td{background:color-mix(in srgb,#16A34A 14%,var(--surface));color:var(--text)}
 .t10x tr.grp-NKD td{background:color-mix(in srgb,var(--nkd) 16%,var(--surface));color:var(--text)}
 .t10x .gsum{font-weight:500;letter-spacing:0;font-size:12px}
 .t10x .chn{font-size:10px;color:var(--text-3);margin-top:1px}
@@ -347,6 +348,13 @@ aside.side{position:sticky!important;top:0;height:auto!important;width:auto!impo
 .tbig{font-size:13.5px} .tcomp{font-size:12.5px} .tcomp td,.tcomp th{padding:8px 5px!important} .tcomp th{font-size:10px!important;letter-spacing:.02em!important} .tbig th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-2)} .tbig td,.tbig th{padding:9px 10px}
 .span3{grid-column:1/-1} .span2{grid-column:span 2} .pdet .ch-btn{display:none} .tbig th.sep,.tbig td.sep{border-left:2px solid var(--line)}
 .cfbar{padding:12px 18px;margin-bottom:16px}
+.chbox{display:flex;gap:6px;flex-wrap:wrap}
+.chk{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.chk i{width:16px;height:16px;border-radius:4px;border:2px solid var(--text-3);display:inline-grid;place-items:center;flex:none}
+.chk[aria-pressed=true] i{background:var(--cc);border-color:var(--cc)} .chk[aria-pressed=true] i::after{content:'✓';color:#fff;font-size:11px;font-weight:900;line-height:1}
+.chk[aria-pressed=true]{border-color:var(--cc);background:color-mix(in srgb,var(--cc) 10%,var(--surface))} .chk small{color:var(--text-2);font-size:11px} .chk[aria-pressed=false]{opacity:.6}
+.chk-WS{--cc:#2563EB} .chk-B2B{--cc:#C08A00} .chk-B2C{--cc:#16A34A}
+.side .chbox .chk small{display:none}
 .hmband{fill:var(--nk);opacity:.18} .bigc .axh{font-weight:800;fill:var(--text)} tr.hlr td{background:color-mix(in srgb,var(--nk) 28%,var(--surface))!important;font-weight:700}
 .fpill{border:1.5px solid var(--ink);background:var(--nk);color:#191919;border-radius:999px;padding:4px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .lnk{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer} td.act{font-style:italic;color:var(--text-2)} .tbig tfoot td{border-top:2px solid var(--line);padding:10px} .cfh{display:flex;align-items:center;gap:12px;flex-wrap:wrap} .cfh .seg2{margin-left:auto} .cfbar .cchips{margin:8px 0 0}
@@ -439,7 +447,7 @@ const T=[]; { let b=null,c=null,l=null;
     else {n.parent=l||c||b;(l||c||b).kids.push(n);} });
 }
 const NODE={}; const walk=(n,f)=>{f(n);n.kids.forEach(k=>walk(k,f));}; T.forEach(b=>walk(b,n=>NODE[n.id]=n));
-const S1={open:new Set(),sel:T[0]?.id,cust:'',q:'',sort:'rank',off:new Set(),st:'',m:'',ck:'',scope:'all'};
+const S1={open:new Set(),sel:T[0]?.id,cust:'',q:'',sort:'rank',off:new Set(),st:'',m:'',ck:'',scope:'all',chs:new Set(['WS','B2B','B2C'])};
 const CH_LAB={'KÊNH 1':'Dealer','KÊNH 2':'Shopee / Showroom','KÊNH 3':'Xuất khẩu','KÊNH 4':'Khách lẻ / Service','MTK-KOL':'Marketing / KOL'};
 const KEY_BY_LABEL={}; Object.entries(CUST).forEach(([k,v])=>{KEY_BY_LABEL[(v.label||'').toLowerCase()]=k;});
 const chOf=label=>{const k=KEY_BY_LABEL[(label||'').toLowerCase()]; const c=k&&CUST[k]?.ch; return CH_LAB[c]||c||'NKD';};
@@ -467,23 +475,27 @@ const ST_LAB={bad:'Xấu',mid:'Bình thường',good:'Tốt'};
     T.push(b); walk(b,n=>NODE[n.id]=n); });
 }
 T.forEach(b=>walk(b,n=>{n.ts=trendStatus(n); if(n.lv==='COMBO'){n.xk=n.grp!=='NKD'; n.ch=n.xk?'Xuất khẩu':chOf(n.who); n.ck=n.who==='BB'?'BEST BUY COMPANY':n.who==='PMD'?'PRINT MACHINERY DIGITAL PTE LTD':KEY_BY_LABEL[(n.who||'').toLowerCase()]||n.who; n.qm=n.qm||M.map(()=>null);} }));
-const T1F=()=>S1.m!==''||!!S1.ck||!!S1.cust||!!S1.st||!!S1.only;
+const CHG=[['WS','Wholesales','Xuất khẩu · BB, PMD'],['B2B','B2B','Đại lý NKD'],['B2C','B2C','Shopee, Showroom, khách lẻ']];
+const chGroup=c=>grp(c)==='Xuất'?'WS':['KÊNH 2','KÊNH 4','MTK-KOL'].includes(CUST[c]?.ch)?'B2C':'B2B';
+const chOk=(set,c)=>!set||set.size>=3||set.has(chGroup(c));
+const chBox=(id,set)=>`<div class="chbox" id="${id}" role="group" aria-label="Kênh bán">${CHG.map(([k,l,d])=>`<button type="button" class="chk chk-${k}" data-ch="${k}" aria-pressed="${set.has(k)}" title="${d}"><i></i><b>${l}</b><small>${d}</small></button>`).join('')}</div>`;
+const T1F=()=>S1.m!==''||!!S1.ck||!!S1.cust||!!S1.st||!!S1.only||S1.chs.size<3;
 function V(n){
   if(n.fixed) return n;
-  if(n.lv==='COMBO'){ if(S1.m==='') return n; const i=S1.m, net=n.netM[i]??n.net, ap=n.price[i]??n.avgP; return {...n,q:n.qm[i]||0,net,avgP:ap,prof:ap!=null&&net!=null?ap-net:null,est:n.netM[i]==null}; }
-  if(n.lv!=='BODY'||!T1F()) return n;
+  if(n.lv==='COMBO'){ if(S1.m==='') return n; const i=S1.m, net=n.netM[i]??n.net, ap=n.price[i]??n.avgP; const pr=ap!=null&&net!=null?ap-net:null; return {...n,q:n.qm[i]||0,net,avgP:ap,prof:pr,contrib:pr!=null?pr*(n.qm[i]||0):0,est:n.netM[i]==null}; }
+  if(n.lv!=='BODY') return n;
   const ks=n.kids.filter(comboVisible), wa=(arr,i)=>{let w=0,s=0; ks.forEach(k=>{const q=k.qm[i]; if(q&&k[arr][i]!=null){w+=q;s+=k[arr][i]*q;}}); return w?s/w:null;};
   const fca=M.map((_,i)=>wa('fca',i)), reb=M.map((_,i)=>wa('reb',i)), price=M.map((_,i)=>wa('price',i));
-  let q=0,sn=0,sp=0,spr=0,qn=0,qp=0,qr=0; ks.forEach(k=>{const v=V(k), w=v.q||0; if(!w) return; q+=w; if(v.net!=null){qn+=w;sn+=v.net*w;} if(v.avgP!=null){qp+=w;sp+=v.avgP*w;} if(v.prof!=null){qr+=w;spr+=v.prof*w;}});
-  return {...n,fca,reb,price,q,net:qn?sn/qn:null,avgP:qp?sp/qp:null,prof:qr?spr/qr:null,who:S1.ck?cl(S1.ck):n.who};
+  let q=0,sn=0,sp=0,spr=0,qn=0,qp=0,qr=0,ct=0; ks.forEach(k=>{const v=V(k), w=v.q||0; if(!w) return; q+=w; ct+=v.contrib??((v.prof||0)*w); if(v.net!=null){qn+=w;sn+=v.net*w;} if(v.avgP!=null){qp+=w;sp+=v.avgP*w;} if(v.prof!=null){qr+=w;spr+=v.prof*w;}});
+  return {...n,fca,reb,price,q,net:qn?sn/qn:null,avgP:qp?sp/qp:null,prof:qr?spr/qr:null,contrib:ct,who:S1.ck?cl(S1.ck):n.who};
 }
 const splitLab=s=>{const i=s.indexOf('|');return i<0?[s.trim(),'']:[s.slice(0,i).trim(),s.slice(i+1).trim()];};
 const nodeName=n=>n.lv==='BODY'?n.model:(splitLab(n.label)[1]||n.label).replace(/\s*\(trong kit\)/,'').replace(/\s*\(NKD - theo SKU\)/,'');
 const isSkuSale=n=>/\(NKD - theo SKU\)/.test(n.label);
-function comboVisible(c){ if(S1.only&&!S1.only.has(c.id)) return false; if(S1.ck&&c.ck!==S1.ck) return false; if(S1.m!==''&&!c.qm[S1.m]) return false; if(S1.cust==='XK'&&!c.xk) return false; if(S1.cust==='NKD'&&c.xk) return false; if(S1.cust&&!['XK','NKD'].includes(S1.cust)&&c.ch!==S1.cust) return false; if(S1.st&&c.ts!==S1.st) return false; if(S1.q){const q=S1.q.toLowerCase(); return (c.label+' '+c.who+' '+c.kids.map(k=>k.label).join(' ')+' '+c.parent.label).toLowerCase().includes(q);} return true; }
+function comboVisible(c){ if(S1.only&&!S1.only.has(c.id)) return false; if(!chOk(S1.chs,c.ck)) return false; if(S1.ck&&c.ck!==S1.ck) return false; if(S1.m!==''&&!c.qm[S1.m]) return false; if(S1.cust==='XK'&&!c.xk) return false; if(S1.cust==='NKD'&&c.xk) return false; if(S1.cust&&!['XK','NKD'].includes(S1.cust)&&c.ch!==S1.cust) return false; if(S1.st&&c.ts!==S1.st) return false; if(S1.q){const q=S1.q.toLowerCase(); return (c.label+' '+c.who+' '+c.kids.map(k=>k.label).join(' ')+' '+c.parent.label).toLowerCase().includes(q);} return true; }
 function unitTipNode(n){ return `<b class=h>${esc(nodeName(n))}</b>`+M.map((m,i)=>n.fca[i]==null&&n.price[i]==null?'':`<div class=row><span>${ML[i]}</span><span>FCA ${usd(n.fca[i])} · Reb ${usd(n.reb[i])} · Giá ${usd(n.price[i])}${n.profM[i]!=null?` · <b class="${cls(n.profM[i])}">${sgn(n.profM[i])}</b>`:''}</span></div>`).join(''); }
 function bodiesSorted(){ let b=S1.scope==='top10'?T.filter(x=>!x.syn):[...T]; if(S1.sort==='qty') b.sort((x,y)=>V(y).q-V(x).q); else if(S1.sort==='prof') b.sort((x,y)=>(V(y).prof??-1e9)-(V(x).prof??-1e9)); else if(S1.sort==='loss') b.sort((x,y)=>(V(x).prof??1e9)-(V(y).prof??1e9));
-  if(S1.q||S1.cust||S1.st||S1.ck||S1.m!=='') b=b.filter(x=>x.kids.some(comboVisible)||(!S1.cust&&!S1.ck&&S1.m===''&&x.label.toLowerCase().includes(S1.q.toLowerCase())));
+  if(S1.q||S1.cust||S1.st||S1.ck||S1.m!==''||S1.chs.size<3) b=b.filter(x=>x.kids.some(comboVisible)||(!S1.cust&&!S1.ck&&S1.m===''&&S1.chs.size>=3&&x.label.toLowerCase().includes(S1.q.toLowerCase())));
   const has=x=>{const v=V(x); return v.q>0&&v.prof!=null;}; return [...b.filter(has),...b.filter(x=>!has(x))]; }
 const n2=v=>v==null?'':fmt(v,2);
 function pcols(n,show){ const pm=M.map((_,i)=>show&&n.price[i]!=null&&n.fca[i]!=null?n.price[i]-(n.fca[i]-(n.reb[i]||0)):null);
@@ -510,16 +522,16 @@ function t10Kids(n,depth){
   const one=k=>t10Row(k,depth)+(k.kids.length&&S1.open.has(k.id)?t10Kids(k,depth+1):'');
   if(n.lv!=='BODY') return n.kids.map(one).join('');
   const ks=n.kids.filter(comboVisible);
-  const groups=[['XK','XUẤT KHẨU · BB, PMD',ks.filter(k=>k.xk)],['NKD','NỘI ĐỊA (NKD) · Dealer, Shopee…',ks.filter(k=>!k.xk)]].filter(g=>g[2].length);
+  const groups=[['XK','WHOLESALES · BB, PMD',ks.filter(k=>chGroup(k.ck)==='WS')],['NKD','B2B · ĐẠI LÝ',ks.filter(k=>chGroup(k.ck)==='B2B')],['B2C','B2C · SHOPEE, SHOWROOM, KHÁCH LẺ',ks.filter(k=>chGroup(k.ck)==='B2C')]].filter(g=>g[2].length);
   return groups.map(([g,t,arr])=>{ const vs=arr.map(V), q=vs.reduce((s,k)=>s+(k.q||0),0), qr=vs.reduce((s,k)=>s+(k.prof!=null?k.q||0:0),0), pr=qr?vs.reduce((s,k)=>s+(k.prof||0)*(k.q||0),0)/qr:null, cnt={bad:0,mid:0,good:0}; arr.forEach(k=>k.ts&&cnt[k.ts]++);
     return `<tr class="grp grp-${g}"><td class="c0"><div style="padding-left:${depth*16+26}px">${t} <span style="font-weight:500;opacity:.75">· ${arr.length} cấu hình</span></div></td><td class="c1"></td><td class="c2 num">${fmt(q)}</td>
       <td colspan="${S1.pcols?31:24}" style="text-align:left"><span class="gsum">Lãi BQ <b class="${cls(pr)}">${sgn(pr)}</b>/máy · <i class="sd bad"></i>${cnt.bad} xấu · <i class="sd mid"></i>${cnt.mid} bình thường · <i class="sd good"></i>${cnt.good} tốt</span></td></tr>`+arr.map(one).join(''); }).join('');
 }
 function renderTop10(){
-  const BV=bodiesSorted().map(V).filter(b=>b.q>0), totQ=BV.reduce((s,b)=>s+b.q,0), totPr=BV.reduce((s,b)=>s+(b.prof||0)*b.q,0), rev=BV.reduce((s,b)=>s+(b.avgP||0)*b.q,0), wP=totQ?totPr/totQ:null;
+  const BV=bodiesSorted().map(V).filter(b=>b.q>0), totQ=BV.reduce((s,b)=>s+b.q,0), totPr=BV.reduce((s,b)=>s+(b.contrib??(b.prof||0)*b.q),0), rev=BV.reduce((s,b)=>s+(b.avgP||0)*b.q,0), wP=totQ?totPr/totQ:null;
   const nC=bodiesSorted().reduce((s,b)=>s+b.kids.filter(k=>!T1F()||comboVisible(k)).length,0);
   const BP0=BV.filter(b=>b.prof!=null), BP=BP0.filter(b=>b.q>=10).length?BP0.filter(b=>b.q>=10):BP0, best=[...BP].sort((a,b)=>b.prof-a.prof)[0], worst=[...BP].sort((a,b)=>a.prof-b.prof)[0];
-  const fTxt=[S1.ck?'KHÁCH '+cl(S1.ck).toUpperCase():S1.cust?(S1.cust==='XK'?'XUẤT KHẨU':S1.cust.toUpperCase()):'TẤT CẢ KHÁCH', S1.m!==''?ML[S1.m]+'/2026':ML[0]+'–'+ML[5]+'/2026'].join(' · ');
+  const fTxt=[S1.ck?'KHÁCH '+cl(S1.ck).toUpperCase():S1.chs.size<3?CHG.filter(g=>S1.chs.has(g[0])).map(g=>g[1].toUpperCase()).join(' + '):'TẤT CẢ KÊNH', S1.m!==''?ML[S1.m]+'/2026':ML[0]+'–'+ML[5]+'/2026'].join(' · ');
   const mh=ML.map((m,i)=>`<th class="${S1.m===i?'msel':''}">${m}/26</th>`).join('')+'<th>Xu hướng</th>';
   $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">${S1.scope==='top10'?'TOP 10 BODY':'TOÀN BỘ MÃ KHÁCH ĐÃ MUA'} · ${fTxt}</div><h1>${S1.scope==='top10'?'Top 10 Body':'Toàn bộ mã'} – phân cấp sản phẩm</h1>
     <p class="sub">Bấm ▸ ở mã để thả xuống: Body (vd. Z8) → Combo theo khách hàng → Thành phần (kit gốc, phụ kiện) → Tham chiếu trong kit. Mỗi nhóm Gross FCA, Rebate, Giá bán có đủ 6 tháng và xu hướng. Bấm 📈 để xem biểu đồ.</p></div></div>
@@ -594,19 +606,17 @@ function side1(){
     <div class="fl">Phạm vi</div><div class="seg" id="s1p">${[['all','Toàn bộ mã'],['top10','Top 10']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S1.scope===v}">${l}</button>`).join('')}</div>
     <div class="fl">Tháng</div><div class="seg" id="s1m" style="flex-wrap:wrap">${[['','6T'],...ML.map((m,i)=>[String(i),m])].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${String(S1.m)===v}">${l}</button>`).join('')}</div>
     <div class="fl">Khách hàng</div><select id="s1k"><option value="">Tất cả khách</option>${[['Xuất khẩu',1],['NKD',0]].map(([g,x])=>`<optgroup label="${g}">${[...new Set(T.flatMap(b=>b.kids).filter(k=>!!k.xk===!!x).map(k=>k.ck))].sort((a,b)=>cl(a).localeCompare(cl(b))).map(k=>`<option value="${esc(k)}" ${S1.ck===k?'selected':''}>${esc(cl(k))}</option>`).join('')}</optgroup>`).join('')}</select>
-    <div class="fl">Nhóm khách</div><div class="seg" id="s1c">${[['','Tất cả'],['XK','Xuất khẩu'],['NKD','NKD']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S1.cust===v}">${l}</button>`).join('')}</div>
-    <div class="fl">Kênh NKD</div><select id="s1ch"><option value="">Tất cả kênh</option>${['Dealer','Shopee / Showroom','Khách lẻ / Service','Marketing / KOL'].map(c=>`<option ${S1.cust===c?'selected':''}>${c}</option>`).join('')}</select>
+    <div class="fl">Kênh bán (tích chọn 1 hoặc nhiều)</div>${chBox('s1chs',S1.chs)}
     <div class="fl">Xu hướng</div><div class="seg" id="s1t">${[['','Tất cả'],['bad','Xấu'],['mid','Bình thường'],['good','Tốt']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S1.st===v}">${l}</button>`).join('')}</div>
     <div class="fl">Sắp xếp body</div><select id="s1s">${[['rank','Theo hạng Top 10'],['qty','SL bán nhiều nhất'],['prof','Lãi/máy cao nhất'],['loss','Lãi/máy thấp nhất']].map(([v,l])=>`<option value="${v}" ${S1.sort===v?'selected':''}>${l}</option>`).join('')}</select>
     <div class="fl">Nhảy tới body · lãi/máy</div><div class="plist">${bodiesSorted().map(b=>`<button type="button" data-jump="${b.id}" aria-current="${S1.sel===b.id}"><span>${String(b.rank).padStart(2,'0')} · ${esc(b.syn?b.code:b.model)}</span><small><i class="sd ${b.ts||'mid'}"></i>${sgn(V(b).prof)}</small></button>`).join('')}</div></div>`;
 }
 function side1Events(){
-  $('#s1c').onclick=e=>{const b=e.target.closest('button'); if(b){S1.cust=b.dataset.v; S1.ck=''; if(S1.cust) T.forEach(x=>S1.open.add(x.id)); route();}};
+  $('#s1chs').onclick=e=>{const b=e.target.closest('[data-ch]'); if(!b) return; const k=b.dataset.ch; if(S1.chs.has(k)){ if(S1.chs.size>1) S1.chs.delete(k); } else S1.chs.add(k); S1.ck=''; if(S1.chs.size<3) T.forEach(x=>S1.open.add(x.id)); route();};
   $('#s1s').onchange=e=>{S1.sort=e.target.value; route();};
   $('#s1p').onclick=e=>{const b=e.target.closest('button'); if(b){S1.scope=b.dataset.v; route();}};
   $('#s1m').onclick=e=>{const b=e.target.closest('button'); if(b){S1.m=b.dataset.v===''?'':+b.dataset.v; if(S1.m!=='') T.forEach(x=>S1.open.add(x.id)); route();}};
   $('#s1k').onchange=e=>{S1.ck=e.target.value; if(S1.ck){S1.cust=''; T.forEach(x=>S1.open.add(x.id));} route();};
-  $('#s1ch').onchange=e=>{S1.cust=e.target.value; S1.ck=''; if(S1.cust) T.forEach(x=>S1.open.add(x.id)); route();};
   $('#s1t').onclick=e=>{const b=e.target.closest('button'); if(b){S1.st=b.dataset.v; if(S1.st) T.forEach(x=>S1.open.add(x.id)); route();}};
   document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{S1.sel=b.dataset.jump;S1.open.add(S1.sel);route();setTimeout(()=>document.querySelector(`.t10r[data-id="${S1.sel}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}),50);drawer(false);});
 }
@@ -637,6 +647,10 @@ function custColor(p,k){ if(k==='BEST BUY COMPANY') return 'var(--bb)'; if(k==='
 // PAGE 2 · DASHBOARD SẢN PHẨM
 // =====================================================================
 const rowsOf=n=>n.lv==='COMBO'?(n.syn?n.si.map(i=>SALES[i]):SALES.filter(s=>s.tk===+n.id.slice(1))):n.kids.flatMap(rowsOf);
+// Đồng bộ 1 nguồn: số của mọi cấu hình (combo) lấy từ dữ liệu bán thực tế; body = tổng hợp các combo theo SL
+T.forEach(B=>B.kids.forEach(c=>{ const k=mkNode(rowsOf(c)); c.xl={q:c.q,net:c.net,avgP:c.avgP,prof:c.prof};
+  Object.assign(c,{q:k.q,qm:k.qM,fca:k.fca,reb:k.reb,price:k.price,netM:k.fca.map((f,i)=>f==null?null:f-(k.reb[i]||0)),profM:k.profM,net:k.net,avgP:k.avgP,prof:k.prof,ts:k.ts,contrib:k.tot.contrib||0}); }));
+T.forEach(B=>{ const v=V(B); Object.assign(B,{q:v.q,fca:v.fca,reb:v.reb,price:v.price,net:v.net,avgP:v.avgP,prof:v.prof}); B.profM=M.map((_,i)=>v.price[i]!=null&&v.fca[i]!=null?v.price[i]-(v.fca[i]-(v.reb[i]||0)):null); B.ts=trendStatus(B); });
 const S2={scope:'all',b:(T.find(b=>b.kids.some(c=>rowsOf(c).some(s=>s.p===D.scen.p)))||T[0]).id,c:''};
 const s2Bodies=()=>T.filter(b=>(S2.scope==='all'||!b.syn)&&b.q>0);
 const bodyLab=b=>b.syn?`${b.code} · ${b.model}`:`${String(b.rank).padStart(2,'0')} · ${b.model} (${b.code})`;
@@ -644,10 +658,11 @@ function renderProduct(){
   const B=NODE[S2.b], C=S2.c?cfgsOf(B).find(x=>x.key===S2.c):null, Gs=s2Grp(), rows0=C?C.rows:Gs?rowsOf(B).filter(r=>Gs.skus.includes(r.p)):rowsOf(B);
   if(S2.ck!==S2.b+'|'+S2.g+'|'+S2.c){ S2.ck=S2.b+'|'+S2.g+'|'+S2.c; S2.cf=null; S2.hm=''; }
   const G=s2Grp(); if(G&&S2.sku&&!G.skus.includes(S2.sku)) S2.sku='';
-  const CU0=Object.entries(byKey(rows0,r=>r.c)).map(([c,r])=>({c,q:r.reduce((a,x)=>a+x.q,0)})).sort((a,b)=>b.q-a.q); let kk=0;
+  if(!S2.chs) S2.chs=new Set(['WS','B2B','B2C']); const rowsCh=rows0.filter(r=>chOk(S2.chs,r.c));
+  const CU0=Object.entries(byKey(rowsCh,r=>r.c)).map(([c,r])=>({c,q:r.reduce((a,x)=>a+x.q,0)})).sort((a,b)=>b.q-a.q); let kk=0;
   const CCOL={}; CU0.forEach(x=>{ CCOL[x.c]=x.c==='PRINT MACHINERY DIGITAL PTE LTD'?YEL:x.c==='BEST BUY COMPANY'?INK:(kk<CPAL.length?CPAL[kk++]:'#9CA3AF'); });
   if(S2.sku&&!rows0.some(r=>r.p===S2.sku)) S2.sku='';
-  const rows=rows0.filter(r=>(!S2.cf||S2.cf.has(r.c))&&(!S2.sku||r.p===S2.sku));
+  const rows=rowsCh.filter(r=>(!S2.cf||S2.cf.has(r.c))&&(!S2.sku||r.p===S2.sku));
   const pq={}; rows.forEach(r=>pq[r.p]=(pq[r.p]||0)+r.q); const skus=Object.keys(pq).sort((a,b)=>pq[b]-pq[a]), p=skus[0]||B.code;
   const sumD=(src,m,k)=>{let t=null; skus.forEach(x=>{const v=src[x]?.[m]?.[k]; if(v!=null) t=(t||0)+v;}); return t;};
   const DM={},AL={}; [...new Set(skus.flatMap(x=>[...Object.keys(D.demand[x]||{}),...Object.keys(D.alloc[x]||{})]))].forEach(m=>{DM[m]={tot:sumD(D.demand,m,'tot'),nkd:sumD(D.demand,m,'nkd'),exp:sumD(D.demand,m,'exp')}; AL[m]={soh:sumD(D.alloc,m,'soh'),plan:sumD(D.alloc,m,'plan')};});
@@ -748,7 +763,7 @@ function prodPanels(ctx){ const {rows,skus,p,pl,mo,A,AL,CU0,CCOL}=ctx;
   const planRows=[...XM].reverse().map(m=>{const a=AL[m]||{}, s=qM(m), d=a.plan!=null?a.plan-s:null; return `<tr data-hm="${m}" class="${S2.hm===m?'hlr':''}" style="cursor:pointer"><td>${mLab(m)}/${m.slice(2,4)}</td><td>${a.soh??'–'}</td><td>${a.plan??'–'}</td><td>${fmt(s)}</td><td class="${d==null?'':d>=0?'pos':'neg'}"><b>${d==null?'–':(d>0?'+':'')+fmt(d)}</b></td></tr>`;}).join('');
   const nSel=S2.cf?S2.cf.size:CU0.length, isTop3=S2.cf&&S2.cf.size===Math.min(3,CU0.length)&&CU0.slice(0,3).every(x=>S2.cf.has(x.c));
   return `
-  <div class="card cfbar"><div class="cfh"><b>Lọc khách hàng</b><span class="cs" style="margin:0">áp dụng cho toàn bộ số liệu, biểu đồ và bảng bên dưới · đang chọn ${nSel}/${CU0.length} khách</span>
+  <div class="card cfbar"><div class="cfh" style="margin-bottom:8px"><b>Kênh bán</b><span class="cs" style="margin:0">tích chọn 1 hoặc nhiều kênh</span>${chBox('p2chs',S2.chs)}</div><div class="cfh"><b>Lọc khách hàng</b><span class="cs" style="margin:0">áp dụng cho toàn bộ số liệu, biểu đồ và bảng bên dưới · đang chọn ${nSel}/${CU0.length} khách</span>
     ${S2.sku?`<button type="button" class="fpill" data-x="sku">SKU: ${esc(S2.sku)} ✕</button>`:''}${S2.hm?`<button type="button" class="fpill" data-x="hm">Đang tô tháng ${mLab(S2.hm)}/${S2.hm.slice(2,4)} ✕</button>`:''}
     <div class="seg2" id="p2top"><button type="button" data-v="all" aria-pressed="${!S2.cf}">Tất cả</button><button type="button" data-v="top3" aria-pressed="${!!isTop3}">Top 3</button></div></div>
     <div class="cchips">${CU0.map(x=>{const on=!S2.cf||S2.cf.has(x.c); return `<button type="button" class="cchip" data-cc="${esc(x.c)}" aria-pressed="${on}"><i style="background:${CCOL[x.c]}"></i>${esc(cl(x.c))} <b>${fmt(x.q)}</b></button>`;}).join('')}</div></div>
@@ -774,11 +789,11 @@ function prodPanels(ctx){ const {rows,skus,p,pl,mo,A,AL,CU0,CCOL}=ctx;
 }
 function prodDetail({B,C}){
   if(S2.dk!==S2.b){ S2.dk=S2.b; S2.open=new Set([B.id]); }
-  const Gd=s2Grp(), pool=(C?C.kids:Gd?s2Cfgs().flatMap(x=>x.kids):B.kids), ids=new Set(pool.filter(c=>!S2.cf||S2.cf.has(c.ck)).map(c=>c.id));
+  const Gd=s2Grp(), pool=(C?C.kids:Gd?s2Cfgs().flatMap(x=>x.kids):B.kids), ids=new Set(pool.filter(c=>(!S2.cf||S2.cf.has(c.ck))&&chOk(S2.chs,c.ck)).map(c=>c.id));
   const keys=['m','ck','cust','st','q','only','open','sel','pcols'], sv={}; keys.forEach(k=>sv[k]=S1[k]);
   Object.assign(S1,{m:'',ck:'',cust:'',st:'',q:'',only:ids,open:S2.open,sel:null,pcols:false});
-  const shadow=c=>{ const rs=rowsOf(c).filter(r=>(!S2.cf||S2.cf.has(r.c))&&(!S2.sku||r.p===S2.sku)); const k=mkNode(rs); return {...c,q:k.q,qm:k.qM,fca:k.fca,reb:k.reb,price:k.price,netM:k.fca.map((f,i)=>f==null?null:f-(k.reb[i]||0)),profM:k.profM,net:k.net,avgP:k.avgP,prof:k.prof,ts:k.ts||c.ts}; };
-  const SK=B.kids.filter(c=>ids.has(c.id)).map(shadow).filter(c=>c.q>0); SK.forEach(c=>ids.has(c.id)); const vr=SK.flatMap(c=>rowsOf(c).filter(r=>(!S2.cf||S2.cf.has(r.c))&&(!S2.sku||r.p===S2.sku))), bk=mkNode(vr);
+  const shadow=c=>{ const rs=rowsOf(c).filter(r=>chOk(S2.chs,r.c)&&(!S2.cf||S2.cf.has(r.c))&&(!S2.sku||r.p===S2.sku)); const k=mkNode(rs); return {...c,q:k.q,qm:k.qM,fca:k.fca,reb:k.reb,price:k.price,netM:k.fca.map((f,i)=>f==null?null:f-(k.reb[i]||0)),profM:k.profM,net:k.net,avgP:k.avgP,prof:k.prof,ts:k.ts||c.ts}; };
+  const SK=B.kids.filter(c=>ids.has(c.id)).map(shadow).filter(c=>c.q>0); SK.forEach(c=>ids.has(c.id)); const vr=SK.flatMap(c=>rowsOf(c).filter(r=>chOk(S2.chs,r.c)&&(!S2.cf||S2.cf.has(r.c))&&(!S2.sku||r.p===S2.sku))), bk=mkNode(vr);
   const SB={...B,fixed:true,kids:SK,q:bk.q,fca:bk.fca,reb:bk.reb,price:bk.price,netM:bk.fca.map((f,i)=>f==null?null:f-(bk.reb[i]||0)),profM:bk.profM,net:bk.net,avgP:bk.avgP,prof:bk.prof,ts:bk.ts,who:S2.cf&&S2.cf.size===1?cl([...S2.cf][0]):'Tất cả'};
   SK.forEach(c=>{c.parent=SB;}); S1.only=new Set(SK.map(c=>c.id));
   let body=''; try{ body=t10Row(SB,0)+(S2.open.has(B.id)?t10Kids(SB,1):''); } finally { keys.forEach(k=>S1[k]=sv[k]); }
@@ -796,6 +811,7 @@ function openProd(id,sku){ const n=NODE[id]; if(!n) return; const B=n.lv==='BODY
   location.hash='#product'; route(); if(n.lv==='COMBO') S2.cf=new Set([n.ck]); if(sku) S2.sku=sku; route(); window.scrollTo(0,0); }
 const keepY=f=>{const y=window.scrollY; f(); window.scrollTo(0,y);};
 function prodPanelEvents(){
+  $('#p2chs').onclick=e=>{const b=e.target.closest('[data-ch]'); if(!b) return; const k=b.dataset.ch; if(S2.chs.has(k)){ if(S2.chs.size>1) S2.chs.delete(k); } else S2.chs.add(k); S2.cf=null; keepY(route);};
   const pg=$('#page');
   pg.querySelectorAll('[data-hm]').forEach(el=>el.addEventListener('click',e=>{ if(e.target.closest('[data-sku]')) return; S2.hm=S2.hm===el.dataset.hm?'':el.dataset.hm; keepY(route); }));
   pg.querySelectorAll('[data-sku]').forEach(el=>el.addEventListener('click',e=>{ e.stopPropagation(); S2.sku=S2.sku===el.dataset.sku?'':el.dataset.sku; keepY(route); }));
