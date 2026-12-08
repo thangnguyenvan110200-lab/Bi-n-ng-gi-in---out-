@@ -478,6 +478,8 @@ function bodiesSorted(){ let b=S1.scope==='top10'?T.filter(x=>!x.syn):[...T]; if
   if(S1.q||S1.cust||S1.st||S1.ck||S1.m!=='') b=b.filter(x=>x.kids.some(comboVisible)||(!S1.cust&&!S1.ck&&S1.m===''&&x.label.toLowerCase().includes(S1.q.toLowerCase())));
   const has=x=>{const v=V(x); return v.q>0&&v.prof!=null;}; return [...b.filter(has),...b.filter(x=>!has(x))]; }
 const n2=v=>v==null?'':fmt(v,2);
+function pcols(n,show){ const pm=M.map((_,i)=>show&&n.price[i]!=null&&n.fca[i]!=null?n.price[i]-(n.fca[i]-(n.reb[i]||0)):null);
+  return pm.map((v,i)=>`<td class="num ${cls(v)}" style="font-weight:600">${v==null?'':(v<0?'-$':'$')+fmt(Math.abs(v),2)}</td>`).join('')+`<td class="tr">${spark([{v:pm,c:'var(--text-2)'}],{w:56,h:20})}</td>`; }
 function t10Row(n0,depth){
   const n=V(n0);
   const hasKids=n.kids.length>0, open=S1.open.has(n.id), [code]=splitLab(n.lv==='BODY'?n.label.replace(/^\d+\s+/,''):n.label);
@@ -494,7 +496,7 @@ function t10Row(n0,depth){
     <td class="num avgc" ${n.est?'title="Tháng này file chưa có FCA → dùng Net cost BQ của cấu hình"':''}>${n.lv==='REF'?'':n2(n.net)!==''?'$'+n2(n.net)+(n.est?'*':''):''}</td>
     ${cells(n.price,'var(--m-price)')}
     <td class="num avgc">${showProf&&n.avgP!=null?'$'+n2(n.avgP):''}</td>
-    <td class="num profc ${showProf&&n.prof!=null?(n.prof>=0?'g':'b'):''}">${showProf&&n.prof!=null?(n.prof<0?'-$':'$')+fmt(Math.abs(n.prof),2):''}</td></tr>`;
+    <td class="num profc ${showProf&&n.prof!=null?(n.prof>=0?'g':'b'):''}">${showProf&&n.prof!=null?(n.prof<0?'-$':'$')+fmt(Math.abs(n.prof),2):''}</td>${S1.pcols?pcols(n,showProf):''}</tr>`;
 }
 function t10Kids(n,depth){
   const one=k=>t10Row(k,depth)+(k.kids.length&&S1.open.has(k.id)?t10Kids(k,depth+1):'');
@@ -503,7 +505,7 @@ function t10Kids(n,depth){
   const groups=[['XK','XUẤT KHẨU · BB, PMD',ks.filter(k=>k.xk)],['NKD','NỘI ĐỊA (NKD) · Dealer, Shopee…',ks.filter(k=>!k.xk)]].filter(g=>g[2].length);
   return groups.map(([g,t,arr])=>{ const vs=arr.map(V), q=vs.reduce((s,k)=>s+(k.q||0),0), qr=vs.reduce((s,k)=>s+(k.prof!=null?k.q||0:0),0), pr=qr?vs.reduce((s,k)=>s+(k.prof||0)*(k.q||0),0)/qr:null, cnt={bad:0,mid:0,good:0}; arr.forEach(k=>k.ts&&cnt[k.ts]++);
     return `<tr class="grp grp-${g}"><td class="c0"><div style="padding-left:${depth*16+26}px">${t} <span style="font-weight:500;opacity:.75">· ${arr.length} cấu hình</span></div></td><td class="c1"></td><td class="c2 num">${fmt(q)}</td>
-      <td colspan="24" style="text-align:left"><span class="gsum">Lãi BQ <b class="${cls(pr)}">${sgn(pr)}</b>/máy · <i class="sd bad"></i>${cnt.bad} xấu · <i class="sd mid"></i>${cnt.mid} bình thường · <i class="sd good"></i>${cnt.good} tốt</span></td></tr>`+arr.map(one).join(''); }).join('');
+      <td colspan="${S1.pcols?31:24}" style="text-align:left"><span class="gsum">Lãi BQ <b class="${cls(pr)}">${sgn(pr)}</b>/máy · <i class="sd bad"></i>${cnt.bad} xấu · <i class="sd mid"></i>${cnt.mid} bình thường · <i class="sd good"></i>${cnt.good} tốt</span></td></tr>`+arr.map(one).join(''); }).join('');
 }
 function renderTop10(){
   const BV=bodiesSorted().map(V).filter(b=>b.q>0), totQ=BV.reduce((s,b)=>s+b.q,0), totPr=BV.reduce((s,b)=>s+(b.prof||0)*b.q,0), rev=BV.reduce((s,b)=>s+(b.avgP||0)*b.q,0), wP=totQ?totPr/totQ:null;
@@ -748,27 +750,26 @@ function prodPanels(ctx){ const {rows,skus,p,pl,mo,A,AL,CU0,CCOL}=ctx;
       ${c4}<p class="cs" style="margin-top:2px">Nét liền + chấm tròn = giá bán bình quân (ASP) · nét đứt + hình thoi = Net FCA bình quân · khoảng cách giữa hai đường là lãi/máy. </p></div>
   </div>
   <div class="pgrid3">
-    <div class="card pc span3"><h3 class="ct">Lịch sử giá FCA &amp; lãi / lỗ theo tháng</h3><p class="cs">Bên trái: bảng giá Nikon. Bên phải: thực tế bán của ${S2.cf?'các khách đang chọn':'tất cả khách'} — Net FCA thực tế = FCA − rebate trên đơn (BB/PMD theo PO bundle, NKD theo bảng giá tháng bán).</p><div class="tbl-wrap" style="max-height:440px"><table class="t num tbig"><thead><tr><th>Tháng</th><th style="text-align:left">SKU</th><th>FCA</th><th>Rebate</th><th>Net FCA</th><th>Δ FCA</th><th>Δ %</th><th class="sep">SL bán</th><th>Giá bán BQ</th><th>Net FCA thực tế</th><th>Lãi/máy</th><th>Lãi / lỗ tháng</th></tr></thead><tbody>
-      ${fr.map(x=>`<tr><td>${mLab(x.m)}/${x.m.slice(2,4)}</td><td style="text-align:left"><i class="cdot" style="background:${skuCol[x.j]}"></i> ${esc(x.s)}</td><td>${usd(x.g)}</td><td>${usd(x.r)}</td><td><b>${usd(x.n)}</b></td><td class="${x.d?x.d>0?'neg':'pos':''}">${x.d==null?'–':sgn(x.d)}</td><td class="${x.d?x.d>0?'neg':'pos':''}">${x.dp==null?'–':pct(x.dp)}</td>
-        <td class="sep"><b>${x.a?fmt(x.a.q):'–'}</b></td><td>${x.a?usd(x.a.asp):'–'}</td><td>${x.a?usd(x.a.net):'–'}</td><td class="${x.a?cls(x.a.cu):''}"><b>${x.a?sgn(x.a.cu):'–'}</b></td><td class="${x.a?cls(x.a.contrib):''}"><b>${x.a&&x.a.contrib!=null?sgn(x.a.contrib,0):'–'}</b></td></tr>`).join('')||'<tr><td colspan="12" class="muted">Không có bảng giá</td></tr>'}</tbody></table></div></div>
+    <div class="card pc"><h3 class="ct">Lịch sử giá FCA</h3><div class="tbl-wrap"><table class="t num tbig"><thead><tr><th>Tháng</th><th style="text-align:left">SKU</th><th>FCA</th><th>Rebate</th><th>Net FCA</th><th>Δ FCA</th><th>Δ %</th></tr></thead><tbody>
+      ${fr.filter(x=>x.g!=null).map(x=>`<tr><td>${mLab(x.m)}/${x.m.slice(2,4)}</td><td style="text-align:left"><i class="cdot" style="background:${skuCol[x.j]}"></i> ${esc(x.s)}</td><td>${usd(x.g)}</td><td>${usd(x.r)}</td><td><b>${usd(x.n)}</b></td><td class="${x.d?x.d>0?'neg':'pos':''}">${x.d==null?'–':sgn(x.d)}</td><td class="${x.d?x.d>0?'neg':'pos':''}">${x.dp==null?'–':pct(x.dp)}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Không có bảng giá</td></tr>'}</tbody></table></div></div>
     <div class="card pc"><h3 class="ct">Kế hoạch phân bổ</h3><div class="tbl-wrap"><table class="t num tbig"><thead><tr><th>Tháng</th><th>Tồn kho</th><th>KH phân bổ</th><th>SL bán${S2.cf?'*':''}</th><th>Chênh lệch</th></tr></thead><tbody>${planRows}</tbody></table></div><p class="cs">Chênh lệch = KH phân bổ − SL bán (xanh = còn dư, đỏ = bán vượt kế hoạch).${S2.cf?' *SL bán chỉ tính các khách đang chọn; tồn kho &amp; kế hoạch là của cả mã.':''}</p></div>
-    <div class="card pc span2"><h3 class="ct">Bán hàng theo khách hàng</h3><div class="tbl-wrap"><table class="t num tbig"><thead><tr><th style="text-align:left">Khách hàng</th><th>SL bán</th><th>ASP</th><th>Tỷ trọng</th><th>Rebate TB</th><th>Net FCA TB</th><th>Lãi/máy</th><th>Lãi tổng</th></tr></thead><tbody>
+    <div class="card pc"><h3 class="ct">Bán hàng theo khách hàng</h3><div class="tbl-wrap"><table class="t num tbig"><thead><tr><th style="text-align:left">Khách hàng</th><th>SL bán</th><th>ASP</th><th>Tỷ trọng</th><th>Rebate TB</th><th>Net FCA TB</th><th>Lãi/máy</th><th>Lãi tổng</th></tr></thead><tbody>
       ${custs.map(x=>`<tr data-cc="${esc(x.c)}" style="cursor:pointer" title="Bấm để chỉ xem khách này"><td style="text-align:left;white-space:nowrap"><i class="cdot" style="background:${x.col}"></i> ${esc(x.n)}</td><td><b>${fmt(x.a.q)}</b></td><td>${usd(x.a.asp,2)}</td><td>${pct(A.q?x.a.q/A.q:null)}</td><td>${usd(x.a.reb,2)}</td><td>${usd(x.a.net,2)}</td><td class="${cls(x.a.cu)}"><b>${sgn(x.a.cu)}</b></td><td class="${cls(x.a.contrib)}">${sgn(x.a.contrib,0)}</td></tr>`).join('')}</tbody></table></div></div>
   </div>${prodDetail(ctx)}`;
 }
 function prodDetail({B,C}){
   if(S2.dk!==S2.b){ S2.dk=S2.b; S2.open=new Set([B.id]); }
   const pool=(C?C.kids:B.kids), ids=new Set(pool.filter(c=>!S2.cf||S2.cf.has(c.ck)).map(c=>c.id));
-  const keys=['m','ck','cust','st','q','only','open','sel'], sv={}; keys.forEach(k=>sv[k]=S1[k]);
-  Object.assign(S1,{m:'',ck:'',cust:'',st:'',q:'',only:ids,open:S2.open,sel:null});
+  const keys=['m','ck','cust','st','q','only','open','sel','pcols'], sv={}; keys.forEach(k=>sv[k]=S1[k]);
+  Object.assign(S1,{m:'',ck:'',cust:'',st:'',q:'',only:ids,open:S2.open,sel:null,pcols:true});
   let body=''; try{ body=t10Row(B,0)+(S2.open.has(B.id)?t10Kids(B,1):''); } finally { keys.forEach(k=>S1[k]=sv[k]); }
   const mh=ML.map(m=>`<th>${m}/26</th>`).join('')+'<th>Xu hướng</th>';
   return `<div class="card pc pdet"><div class="ch"><h3 class="ct">Chi tiết cấu hình · ${esc(B.syn?B.code:B.model+' ('+B.code+')')}</h3>
      <div class="seg2" id="pdOpen"><button type="button" data-v="open">Mở hết</button><button type="button" data-v="close">Thu gọn</button></div></div>
-    <p class="cs">${C?`Cấu hình <b>${esc(C.name)}</b> · `:`${cfgsOf(B).length} cấu hình · `}${ids.size} dòng khách/bundle${S2.cf?' · theo khách đang lọc':''}. Bấm ▸ để thả xuống: body → cấu hình theo khách → thành phần kit. Màu ô tên = xu hướng lãi/máy (đỏ xấu · vàng bình thường · xanh tốt).</p>
+    <p class="cs">${C?`Cấu hình <b>${esc(C.name)}</b> · `:`${cfgsOf(B).length} cấu hình · `}${ids.size} dòng khách/bundle${S2.cf?' · theo khách đang lọc':''}. Bấm ▸ để thả xuống: body → cấu hình theo khách → thành phần kit. Màu ô tên = xu hướng lãi/máy (đỏ xấu · vàng bình thường · xanh tốt). Cột cuối: lãi/lỗ mỗi máy từng tháng = Giá bán − (FCA − Rebate).</p>
     <div class="t10x" style="max-height:640px"><table>
-     <thead><tr class="g"><th colspan="3" class="c0 gh">PHÂN CẤP SẢN PHẨM</th><th colspan="7" class="gh">GROSS FCA (USD)</th><th colspan="7" class="gh">REBATE (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Net Cost</th><th colspan="7" class="gh">GIÁ BÁN (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Price</th><th rowspan="2" class="gh3">AVG<br>Net Profit</th></tr>
-       <tr><th class="c0" style="text-align:left">Mã body / Cấu hình / Thành phần</th><th class="c1">Khách hàng / Vai trò</th><th class="c2">SL bán</th>${mh}${mh}${mh}</tr></thead>
+     <thead><tr class="g"><th colspan="3" class="c0 gh">PHÂN CẤP SẢN PHẨM</th><th colspan="7" class="gh">GROSS FCA (USD)</th><th colspan="7" class="gh">REBATE (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Net Cost</th><th colspan="7" class="gh">GIÁ BÁN (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Price</th><th rowspan="2" class="gh3">AVG<br>Net Profit</th><th colspan="7" class="gh">LÃI / LỖ MỖI MÁY THEO THÁNG (USD)</th></tr>
+       <tr><th class="c0" style="text-align:left">Mã body / Cấu hình / Thành phần</th><th class="c1">Khách hàng / Vai trò</th><th class="c2">SL bán</th>${mh}${mh}${mh}${mh}</tr></thead>
      <tbody>${body}</tbody></table></div></div>`;
 }
 const keepY=f=>{const y=window.scrollY; f(); window.scrollTo(0,y);};
