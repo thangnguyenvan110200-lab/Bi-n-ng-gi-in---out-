@@ -354,6 +354,7 @@ aside.side{position:sticky!important;top:0;height:auto!important;width:auto!impo
 .chk[aria-pressed=true] i{background:var(--cc);border-color:var(--cc)} .chk[aria-pressed=true] i::after{content:'✓';color:#fff;font-size:11px;font-weight:900;line-height:1}
 .chk[aria-pressed=true]{border-color:var(--cc);background:color-mix(in srgb,var(--cc) 10%,var(--surface))} .chk small{color:var(--text-2);font-size:11px} .chk[aria-pressed=false]{opacity:.6}
 .pbar .chk small{display:none} .pbar .chk{height:34px;padding:0 10px}
+.langseg{height:34px} .langseg button{padding:0 14px;font-weight:700;white-space:nowrap}
 .chk-WS{--cc:#2563EB} .chk-B2B{--cc:#C08A00} .chk-B2C{--cc:#16A34A}
 .side .chbox .chk small{display:none}
 .hmband{fill:var(--nk);opacity:.18} .bigc .axh{font-weight:800;fill:var(--text)} tr.hlr td{background:color-mix(in srgb,var(--nk) 28%,var(--surface))!important;font-weight:700}
@@ -375,7 +376,7 @@ aside.side{position:sticky!important;top:0;height:auto!important;width:auto!impo
     <a href="#alloc" data-p="alloc"><span class="i">⚖</span>Tối ưu phân bổ</a>
   </nav>
   <div id="sideCtl"></div>
-  <div class="sfoot"><div id="dataInfo"></div><div><button class="btn" id="themeBtn" type="button">☀︎ / ☾ Sáng – tối</button></div></div>
+  <div class="sfoot"><div id="dataInfo"></div><div><div class="seg langseg" id="langSeg" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-l="vi">VI</button><button type="button" data-l="en">EN</button></div></div></div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <button class="btn fab" id="fab" type="button" aria-controls="side">☰ Menu</button>
@@ -1136,15 +1137,36 @@ const side=$('#side'),scrim=$('#scrim');
 function drawer(on){side.classList.toggle('open',on);scrim.classList.toggle('on',on);}
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0);drawer(false);});
 $('#fab').onclick=()=>drawer(!side.classList.contains('open')); scrim.onclick=()=>drawer(false);
-$('#themeBtn').onclick=()=>{const r=document.documentElement;r.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}route();};
-try{const t=localStorage.getItem('theme'); if(t) document.documentElement.dataset.theme=t;}catch(e){}
+document.documentElement.dataset.theme='light'; try{localStorage.removeItem('theme')}catch(e){}
+// ---------- VI / EN ----------
+const I18N=(()=>{ const out=[], seen=new Set(); const up=x=>x.toUpperCase(), cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+  __I18N__.forEach(([a,b])=>[[a,b],[up(a),up(b)],[cap(a),cap(b)]].forEach(([x,y])=>{ if(!seen.has(x)){ seen.add(x); out.push([x,y,/^[\x00-\x7F]+$/.test(x)?new RegExp('\\b'+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','g'):null]); } }));
+  return out.sort((p,q)=>q[0].length-p[0].length); })();
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'vi'}catch(e){return 'vi'}})();
+const NEEDS=/[À-ÖØ-öø-ỹđĐ]|\b(?:[Dd]oanh thu|BQ|TB|VD)\b|% SL|\bT(?:1[0-2]|[1-9])\b/;
+function trText(t){ if(!t||!NEEDS.test(t)) return t; let o=t;
+  for(const [a,b,re] of I18N){ if(o.indexOf(a)<0) continue; o=re?o.replace(re,b):o.split(a).join(b); if(!/[À-ÖØ-öø-ỹđĐ]/.test(o)) break; }
+  return o.replace(/\bT(1[0-2]|[1-9])\b/g,(m,n)=>MON[n-1]); }
+const TRA=['title','placeholder','aria-label'];
+function trTree(root){ if(LANG!=='en'||!root) return;
+  if(root.nodeType===3){ const v=root.nodeValue, t=trText(v); if(t!==v){ if(root.__vi==null) root.__vi=v; root.nodeValue=t; } return; }
+  if(root.nodeType!==1) return; if(root.tagName==='SCRIPT'||root.tagName==='STYLE') return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ const pe=n.parentElement; if(pe&&(pe.tagName==='SCRIPT'||pe.tagName==='STYLE')) continue; const v=n.nodeValue, t=trText(v); if(t!==v){ if(n.__vi==null) n.__vi=v; n.nodeValue=t; } }
+  [root,...root.querySelectorAll('[title],[placeholder],[aria-label]')].forEach(e=>TRA.forEach(k=>{ const v=e.getAttribute&&e.getAttribute(k); if(!v) return; const t=trText(v); if(t!==v){ if(!e.hasAttribute('data-vi-'+k)) e.setAttribute('data-vi-'+k,v); e.setAttribute(k,t);} })); }
+function untrTree(){ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())) if(n.__vi!=null){ n.nodeValue=n.__vi; n.__vi=null; }
+  TRA.forEach(k=>document.querySelectorAll('[data-vi-'+k+']').forEach(e=>{ e.setAttribute(k,e.getAttribute('data-vi-'+k)); e.removeAttribute('data-vi-'+k); })); }
+new MutationObserver(ms=>{ if(LANG!=='en') return; ms.forEach(m=>{ if(m.type==='characterData') trTree(m.target); else m.addedNodes.forEach(trTree); }); }).observe(document.body,{childList:true,subtree:true,characterData:true});
+function setLang(l){ LANG=l; try{localStorage.setItem('lang',l)}catch(e){} document.documentElement.lang=l; document.querySelectorAll('#langSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+  if(l==='en') trTree(document.body); else { untrTree(); route(); } }
+$('#langSeg').onclick=e=>{const b=e.target.closest('[data-l]'); if(b&&b.dataset.l!==LANG) setLang(b.dataset.l);};
 const tip=$('#tip');
 document.addEventListener('pointermove',e=>{const a=e.target.closest&&e.target.closest('[data-t]'); if(!a){tip.style.display='none';return;}
   tip.innerHTML=TIPS[+a.dataset.t]||''; tip.style.display='block';
   tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';
   tip.style.top=(e.clientY+14+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+14)+'px';});
 document.addEventListener('scroll',()=>tip.style.display='none',{passive:true,capture:true});
-route();
+route(); setLang(LANG);
 </script>
 </body>
 </html>
