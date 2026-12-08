@@ -452,7 +452,7 @@ function t10Kids(n,depth){
 function renderTop10(){
   const BV=bodiesSorted().map(V).filter(b=>b.q>0), totQ=BV.reduce((s,b)=>s+b.q,0), totPr=BV.reduce((s,b)=>s+(b.prof||0)*b.q,0), rev=BV.reduce((s,b)=>s+(b.avgP||0)*b.q,0), wP=totQ?totPr/totQ:null;
   const nC=bodiesSorted().reduce((s,b)=>s+b.kids.filter(k=>!T1F()||comboVisible(k)).length,0);
-  const BP=BV.filter(b=>b.prof!=null), best=[...BP].sort((a,b)=>b.prof-a.prof)[0], worst=[...BP].sort((a,b)=>a.prof-b.prof)[0];
+  const BP0=BV.filter(b=>b.prof!=null), BP=BP0.filter(b=>b.q>=10).length?BP0.filter(b=>b.q>=10):BP0, best=[...BP].sort((a,b)=>b.prof-a.prof)[0], worst=[...BP].sort((a,b)=>a.prof-b.prof)[0];
   const fTxt=[S1.ck?'KHÁCH '+cl(S1.ck).toUpperCase():S1.cust?(S1.cust==='XK'?'XUẤT KHẨU':S1.cust.toUpperCase()):'TẤT CẢ KHÁCH', S1.m!==''?ML[S1.m]+'/2026':ML[0]+'–'+ML[5]+'/2026'].join(' · ');
   const mh=ML.map((m,i)=>`<th class="${S1.m===i?'msel':''}">${m}/26</th>`).join('')+'<th>Xu hướng</th>';
   $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">${S1.scope==='top10'?'TOP 10 BODY':'TOÀN BỘ MÃ KHÁCH ĐÃ MUA'} · ${fTxt}</div><h1>${S1.scope==='top10'?'Top 10 Body':'Toàn bộ mã'} – phân cấp sản phẩm</h1>
@@ -462,7 +462,7 @@ function renderTop10(){
      <div class="card kpi"><div class="l">Doanh thu</div><div class="v num">${kusd(rev)}</div><div class="s">giá bán BQ ${usd(totQ?rev/totQ:null)}/máy</div></div>
      <div class="card kpi"><div class="l">${totPr<0?'Lỗ':'Lãi'} tổng</div><div class="v num ${cls(totPr)}">${sgn(totPr,0)}</div><div class="s">= lãi/máy × SL</div></div>
      <div class="card kpi"><div class="l">AVG Net Profit / máy</div><div class="v num ${cls(wP)}">${sgn(wP)}</div><div class="s">bình quân theo SL</div></div>
-     <div class="card kpi"><div class="l">Body lãi/máy cao · thấp nhất</div>${best?`<div class="s num" style="margin-top:6px"><b class="pos" style="font-size:15px">${esc(best.syn?best.code:best.model)}</b> ${sgn(best.prof)}/máy · ${fmt(best.q)} máy</div><div class="s num"><b class="${cls(worst.prof)}" style="font-size:15px">${esc(worst.syn?worst.code:worst.model)}</b> ${sgn(worst.prof)}/máy · ${fmt(worst.q)} máy</div>`:'<div class="s">Không có dữ liệu</div>'}</div>
+     <div class="card kpi"><div class="l">Lãi/máy cao · thấp nhất <span class="muted">(≥10 máy)</span></div>${best?`<div class="s num" style="margin-top:6px"><b class="pos" style="font-size:15px">${esc(best.syn?best.code:best.model)}</b> ${sgn(best.prof)}/máy · ${fmt(best.q)} máy</div><div class="s num"><b class="${cls(worst.prof)}" style="font-size:15px">${esc(worst.syn?worst.code:worst.model)}</b> ${sgn(worst.prof)}/máy · ${fmt(worst.q)} máy</div>`:'<div class="s">Không có dữ liệu</div>'}</div>
    </div>
    <div class="legend" style="margin:0 0 10px"><b style="color:var(--text)">Màu mã theo lãi/máy:</b><span><i class="sd bad"></i>Xấu: lỗ (AVG Net Profit 6 tháng âm)</span><span><i class="sd mid"></i>Bình thường: có lãi nhưng lãi/máy đang giảm hoặc tháng gần nhất lỗ</span><span><i class="sd good"></i>Tốt: có lãi, lãi/máy giữ được hoặc tăng</span><span class="muted">(ngưỡng ±1% giá bán, tối thiểu $5)</span></div>
    <div class="tools"><input type="search" id="t10q" placeholder="Tìm body, combo, SKU…" value="${esc(S1.q)}" aria-label="Tìm">
