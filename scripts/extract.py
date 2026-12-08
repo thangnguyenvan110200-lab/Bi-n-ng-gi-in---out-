@@ -61,7 +61,7 @@ notes = [ws.cell(5, 2).value, ws.cell(6, 2).value]
 cust = {}
 EXPORT = {'BEST BUY COMPANY', 'PRINT MACHINERY DIGITAL PTE LTD'}
 for c in table('Dim_Customer'):
-    cust[c['CustomerKey']] = dict(label=c['CustomerLabel'] or c['CustomerName'], grp='Xuất' if c['CustomerKey'] in EXPORT else 'NKD')
+    cust[c['CustomerKey']] = dict(label=c['CustomerLabel'] or c['CustomerName'], grp='Xuất' if c['CustomerKey'] in EXPORT else 'NKD', ch=c['ChannelList'])
 pname = {p['ProductKey']: p['ProductName'] for p in table('Dim_Product')}
 
 # ---------- price list ----------
