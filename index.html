@@ -254,7 +254,7 @@ table.t td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line);
 .t10x tr.ts-good td.c0{background:color-mix(in srgb,var(--good) 16%,var(--surface))!important;box-shadow:inset 5px 0 0 var(--good)}
 .t10x tr.grp td{font-size:11px;font-weight:800;letter-spacing:.04em;padding:6px 8px;border-top:1px solid var(--line)}
 .t10x tr.grp-XK td{background:color-mix(in srgb,var(--bb) 16%,var(--surface));color:var(--text)}
-.t10x tr.grp-B2C td{background:color-mix(in srgb,#16A34A 14%,var(--surface));color:var(--text)}
+.t10x tr.grp-B2C td,.ov tr.grp-B2C td{background:color-mix(in srgb,#16A34A 14%,var(--surface));color:var(--text)}
 .t10x tr.grp-NKD td{background:color-mix(in srgb,var(--nkd) 16%,var(--surface));color:var(--text)}
 .t10x .gsum{font-weight:500;letter-spacing:0;font-size:12px}
 .t10x .chn{font-size:10px;color:var(--text-3);margin-top:1px}
@@ -606,7 +606,7 @@ function side1(){
   return `<div class="ctl"><h4>Lọc Top 10</h4>
     <div class="fl">Phạm vi</div><div class="seg" id="s1p">${[['all','Toàn bộ mã'],['top10','Top 10']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S1.scope===v}">${l}</button>`).join('')}</div>
     <div class="fl">Tháng</div><div class="seg" id="s1m" style="flex-wrap:wrap">${[['','6T'],...ML.map((m,i)=>[String(i),m])].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${String(S1.m)===v}">${l}</button>`).join('')}</div>
-    <div class="fl">Khách hàng</div><select id="s1k"><option value="">Tất cả khách</option>${[['Xuất khẩu',1],['NKD',0]].map(([g,x])=>`<optgroup label="${g}">${[...new Set(T.flatMap(b=>b.kids).filter(k=>!!k.xk===!!x).map(k=>k.ck))].sort((a,b)=>cl(a).localeCompare(cl(b))).map(k=>`<option value="${esc(k)}" ${S1.ck===k?'selected':''}>${esc(cl(k))}</option>`).join('')}</optgroup>`).join('')}</select>
+    <div class="fl">Khách hàng</div><select id="s1k"><option value="">Tất cả khách</option>${CHG.map(([g,l])=>`<optgroup label="${l}">${[...new Set(T.flatMap(b=>b.kids).map(k=>k.ck))].filter(k=>chGroup(k)===g).sort((a,b)=>cl(a).localeCompare(cl(b))).map(k=>`<option value="${esc(k)}" ${S1.ck===k?'selected':''}>${esc(cl(k))}</option>`).join('')}</optgroup>`).join('')}</select>
     <div class="fl">Kênh bán (tích chọn 1 hoặc nhiều)</div>${chBox('s1chs',S1.chs)}
     <div class="fl">Xu hướng</div><div class="seg" id="s1t">${[['','Tất cả'],['bad','Xấu'],['mid','Bình thường'],['good','Tốt']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S1.st===v}">${l}</button>`).join('')}</div>
     <div class="fl">Sắp xếp body</div><select id="s1s">${[['rank','Theo hạng Top 10'],['qty','SL bán nhiều nhất'],['prof','Lãi/máy cao nhất'],['loss','Lãi/máy thấp nhất']].map(([v,l])=>`<option value="${v}" ${S1.sort===v?'selected':''}>${l}</option>`).join('')}</select>
@@ -877,9 +877,9 @@ function side2Events(){
 // =====================================================================
 // PAGE 3 · SO SÁNH KHÁCH HÀNG
 // =====================================================================
-const S3={p:PN[D.scen.p]?D.scen.p:PROD[0],from:0,to:5,g:'',sort:'q'};
+const S3={p:PN[D.scen.p]?D.scen.p:PROD[0],from:0,to:5,g:'',sort:'q',chs:new Set(['WS','B2B','B2C'])};
 function renderCompare(){
-  const p=S3.p, rows=SALES.filter(s=>s.p===p&&s.mi>=S3.from&&s.mi<=S3.to&&(!S3.g||grp(s.c)===S3.g)), A=agg(rows), nm_=S3.to-S3.from+1;
+  const p=S3.p, rows=SALES.filter(s=>s.p===p&&s.mi>=S3.from&&s.mi<=S3.to&&chOk(S3.chs,s.c)), A=agg(rows), nm_=S3.to-S3.from+1;
   const list=Object.entries(byKey(rows,r=>r.c)).map(([c,r])=>({c,r,a:agg(r)}));
   const key={cu:x=>x.a.cu??-1e9,q:x=>x.a.q,contrib:x=>x.a.contrib??-1e9,asp:x=>x.a.asp??0}[S3.sort];
   list.sort((x,y)=>key(y)-key(x));
@@ -893,7 +893,7 @@ function renderCompare(){
     <div class="card kpi"><div class="l">Tổng doanh thu</div><div class="v num">${kusd(A.rev)}</div><div class="s">${usd(A.rev,0)}</div></div>
     <div class="card kpi"><div class="l">Giá bán bình quân</div><div class="v num">${usd(A.asp)}</div><div class="s">Net FCA BQ ${usd(A.net)}</div></div>
     <div class="card kpi"><div class="l">Lãi đóng góp</div><div class="v num ${cls(A.contrib)}">${sgn(A.contrib,0)}</div><div class="s">${sgn(A.cu)}/máy · biên ${pct(A.margin,2)}</div></div>
-    <div class="card kpi"><div class="l">Số khách hàng</div><div class="v num">${list.length}</div><div class="s">${list.filter(x=>grp(x.c)==='Xuất').length} Xuất · ${list.filter(x=>grp(x.c)==='NKD').length} NKD</div></div>
+    <div class="card kpi"><div class="l">Số khách hàng</div><div class="v num">${list.length}</div><div class="s">${CHG.map(g=>list.filter(x=>chGroup(x.c)===g[0]).length+' '+g[1]).join(' · ')}</div></div>
    </div>
    ${ins?`<div class="card" style="margin-bottom:14px;display:flex;gap:12px;align-items:center"><span class="rank" style="margin:0">★</span><p style="margin:0">${ins}</p></div>`:''}
    <div class="grid two" style="margin-bottom:14px">
@@ -907,17 +907,17 @@ function renderCompare(){
    </div>
    <div class="card"><h3>Hiệu quả kinh doanh theo khách hàng</h3><p class="hint">Bấm tiêu đề có ▼ để sắp xếp. Net FCA của NKD lấy theo bảng giá tháng bán (FCA − rebate mặc định); BB/PMD theo PO bundle.</p>
     <div class="tbl-wrap"><table class="t num"><thead><tr><th>#</th><th style="text-align:left">Khách hàng</th>${th('q','SL bán')}<th>SL TB/tháng</th><th>Doanh thu</th>${th('asp','Giá bán')}<th>Tỷ trọng</th><th>Rebate</th><th>Net FCA</th>${th('cu','Lãi/máy')}${th('contrib','Lãi đóng góp')}<th>Biên</th></tr></thead><tbody>
-     ${list.map((x,i)=>{const a=x.a;return `<tr><td><span class="rk ${i===0?'top':''}">${i+1}</span></td><td style="text-align:left"><i class="cdot" style="background:${custColor(p,x.c)}"></i> ${esc(cl(x.c))} <span class="badge">${grp(x.c)}</span></td><td><b>${fmt(a.q)}</b></td><td>${fmt(a.q/nm_,2)}</td><td>${usd(a.rev,0)}</td><td>${usd(a.asp)}</td><td>${pct(a.q/A.q,0)}</td><td>${usd(a.reb)}</td><td>${usd(a.net)}</td><td class="${cls(a.cu)}"><b>${sgn(a.cu)}</b></td><td class="${cls(a.contrib)}">${sgn(a.contrib,0)}</td><td>${pct(a.margin,1)}</td></tr>`;}).join('')}
+     ${list.map((x,i)=>{const a=x.a;return `<tr><td><span class="rk ${i===0?'top':''}">${i+1}</span></td><td style="text-align:left"><i class="cdot" style="background:${custColor(p,x.c)}"></i> ${esc(cl(x.c))} <span class="badge">${{WS:'Wholesales',B2B:'B2B',B2C:'B2C'}[chGroup(x.c)]}</span></td><td><b>${fmt(a.q)}</b></td><td>${fmt(a.q/nm_,2)}</td><td>${usd(a.rev,0)}</td><td>${usd(a.asp)}</td><td>${pct(a.q/A.q,0)}</td><td>${usd(a.reb)}</td><td>${usd(a.net)}</td><td class="${cls(a.cu)}"><b>${sgn(a.cu)}</b></td><td class="${cls(a.contrib)}">${sgn(a.contrib,0)}</td><td>${pct(a.margin,1)}</td></tr>`;}).join('')}
      <tr style="font-weight:700"><td></td><td style="text-align:left">TỔNG</td><td>${fmt(A.q)}</td><td>${fmt(A.q/nm_,2)}</td><td>${usd(A.rev,0)}</td><td>${usd(A.asp)}</td><td>100%</td><td>${usd(A.reb)}</td><td>${usd(A.net)}</td><td class="${cls(A.cu)}">${sgn(A.cu)}</td><td class="${cls(A.contrib)}">${sgn(A.contrib,0)}</td><td>${pct(A.margin,1)}</td></tr>
     </tbody></table></div></div>`;
   $('#page').onclick=e=>{const t=e.target.closest('[data-s]'); if(t){S3.sort=t.dataset.s; TIPS=[]; renderCompare();}};
 }
 function side3(){ return `<div class="ctl"><h4>So sánh</h4>${prodPicker('p3',S3.p)}
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><div><div class="fl">Từ</div><select id="s3f">${ML.map((m,i)=>`<option value="${i}" ${i===S3.from?'selected':''}>${m}/26</option>`).join('')}</select></div><div><div class="fl">Đến</div><select id="s3t">${ML.map((m,i)=>`<option value="${i}" ${i===S3.to?'selected':''}>${m}/26</option>`).join('')}</select></div></div>
-  <div class="fl">Nhóm khách</div><div class="seg" id="s3g">${[['','Tất cả'],['Xuất','Xuất'],['NKD','NKD']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S3.g===v}">${l}</button>`).join('')}</div></div>`; }
+  <div class="fl">Kênh bán (tích chọn 1 hoặc nhiều)</div>${chBox('s3chs',S3.chs)}</div>`; }
 function side3Events(){ bindPicker('p3',k=>S3.p=k);
   const rng=()=>{let a=+$('#s3f').value,b=+$('#s3t').value; if(a>b)[a,b]=[b,a]; S3.from=a;S3.to=b; route();}; $('#s3f').onchange=rng; $('#s3t').onchange=rng;
-  $('#s3g').onclick=e=>{const b=e.target.closest('button'); if(b){S3.g=b.dataset.v; route();}}; }
+  $('#s3chs').onclick=e=>{const b=e.target.closest('[data-ch]'); if(!b) return; const k=b.dataset.ch; if(S3.chs.has(k)){ if(S3.chs.size>1) S3.chs.delete(k); } else S3.chs.add(k); route();}; }
 
 // =====================================================================
 // PAGE 4 · TỐI ƯU PHÂN BỔ
@@ -994,10 +994,10 @@ function side4Events(){ bindPicker('p4',k=>initAlloc(k));
 // =====================================================================
 // PAGE · TỔNG QUAN 6 THÁNG · MÃ CẦN QUAN TÂM (gộp Tổng quan + Bảng giá)
 // =====================================================================
-const S6={open:new Set(),g:'',st:'',minQ:20,sort:'impact',q:'',flash:null};
+const S6={chs:new Set(['WS','B2B','B2C']),open:new Set(),g:'',st:'',minQ:20,sort:'impact',q:'',flash:null};
 const chLabOf=c=>grp(c)==='Xuất'?'Xuất khẩu':(CH_LAB[CUST[c]?.ch]||'NKD');
 const whoOf=c=>c==='BEST BUY COMPANY'?'BB':c==='PRINT MACHINERY DIGITAL PTE LTD'?'PMD':'NKD';
-function rowOk(s){ const g=S6.g; if(!g) return true; if(g==='XK') return grp(s.c)==='Xuất'; if(g==='NKD') return grp(s.c)!=='Xuất'; return chLabOf(s.c)===g; }
+function rowOk(s){ return chOk(S6.chs,s.c); }
 function mkNode(rows){ const mo=M.map((_,i)=>{const r=rows.filter(z=>z.mi===i);return r.length?agg(r):null;}), tot=agg(rows);
   const n={lv:'SKU',rows,mo,tot,q:tot.q,fca:mo.map(a=>a?a.gross:null),reb:mo.map(a=>a?a.reb:null),price:mo.map(a=>a?a.asp:null),profM:mo.map(a=>a?a.cu:null),qM:mo.map(a=>a?a.q:null),net:tot.net,avgP:tot.asp,prof:tot.cu};
   const idx=n.profM.map((v,i)=>v!=null&&n.fca[i]!=null?i:-1).filter(i=>i>=0); n.li=idx[idx.length-1];
@@ -1049,20 +1049,20 @@ function ovRow(n,kind,label,sub,id,open,depth){
 }
 function ovKids(n){
   const cs=Object.entries(byKey(n.rows,r=>r.c)).map(([c,r])=>{const k=mkNode(r); k.c=c; k.p=n.p; return k;}).sort((a,b)=>b.q-a.q);
-  return [['XK','XUẤT KHẨU · BB, PMD',cs.filter(k=>grp(k.c)==='Xuất')],['NKD','NỘI ĐỊA (NKD) · Dealer, Shopee…',cs.filter(k=>grp(k.c)!=='Xuất')]].filter(g=>g[2].length).map(([g,t,arr])=>{
+  return [['XK','WHOLESALES · BB, PMD',cs.filter(k=>chGroup(k.c)==='WS')],['NKD','B2B · ĐẠI LÝ',cs.filter(k=>chGroup(k.c)==='B2B')],['B2C','B2C · SHOPEE, SHOWROOM, KHÁCH LẺ',cs.filter(k=>chGroup(k.c)==='B2C')]].filter(g=>g[2].length).map(([g,t,arr])=>{
     const a=agg(arr.flatMap(k=>k.rows)), cnt={bad:0,mid:0,good:0}; arr.forEach(k=>k.ts&&cnt[k.ts]++);
     return `<tr class="grp grp-${g}"><td class="c0"><div style="padding-left:42px">${t} <span style="font-weight:500;opacity:.75">· ${arr.length} khách</span></div></td><td class="c1"></td><td class="c2 num">${fmt(a.q)}</td>
       <td colspan="31" style="text-align:left"><span class="gsum">Lãi BQ <b class="${cls(a.cu)}">${sgn(a.cu)}</b>/máy · tổng ${sgn(a.contrib,0)} · <i class="sd bad"></i>${cnt.bad} xấu · <i class="sd mid"></i>${cnt.mid} bình thường · <i class="sd good"></i>${cnt.good} tốt</span></td></tr>`
-      +arr.map(k=>ovRow(k,'CUST',`<b>${esc(cl(k.c))}</b>`,`<span class="who ${whoOf(k.c)}">${esc(whoOf(k.c)==='NKD'?chLabOf(k.c).split(' /')[0]:whoOf(k.c))}</span>`,n.p+'::'+k.c,false,1)).join(''); }).join('');
+      +arr.map(k=>ovRow(k,'CUST',`<b>${esc(cl(k.c))}</b>`,`<span class="who ${whoOf(k.c)}">${esc(whoOf(k.c)==='NKD'?chLabOf(k.c).split(' /')[0]:whoOf(k.c))}</span><div class="chn">${{WS:'Wholesales',B2B:'B2B',B2C:'B2C'}[chGroup(k.c)]}</div>`,n.p+'::'+k.c,false,1)).join(''); }).join('');
 }
 function renderOverview(){
   const L=ovList(), all=L.flatMap(n=>n.rows), T0=agg(all), sorted=ovSort(L.filter(n=>!S6.st||n.ts===S6.st));
   const cnt={bad:[],mid:[],good:[]}; L.forEach(n=>n.ts&&cnt[n.ts].push(n)); const sq=a=>a.reduce((s,n)=>s+n.q,0);
   const watch=ovSort(L.filter(n=>n.impact>0)).slice(0,10);
-  const chM=[['Tất cả',all,'var(--text)'],['Xuất khẩu',all.filter(s=>grp(s.c)==='Xuất'),'var(--bb)'],['NKD',all.filter(s=>grp(s.c)!=='Xuất'),'var(--nkd)']].filter(x=>x[1].length);
+  const chM=[['Tất cả',all,'var(--text)'],['Wholesales',all.filter(s=>chGroup(s.c)==='WS'),'#2563EB'],['B2B',all.filter(s=>chGroup(s.c)==='B2B'),'#C08A00'],['B2C',all.filter(s=>chGroup(s.c)==='B2C'),'#16A34A']].filter(x=>x[1].length);
   const mser=chM.map(([nm,r,c])=>({n:nm,c,w:nm==='Tất cả'?3:2,v:M.map((_,i)=>{const z=r.filter(s=>s.mi===i);return z.length?agg(z).cu:null;}),f:v=>sgn(v)+'/máy'}));
   const mh=ML.map(m=>`<th>${m}/26</th>`).join('')+'<th>Xu hướng</th>';
-  const gTxt=S6.g==='XK'?' · XUẤT KHẨU':S6.g==='NKD'?' · NKD':S6.g?' · '+S6.g.toUpperCase():'';
+  const gTxt=S6.chs.size<3?' · '+CHG.filter(g=>S6.chs.has(g[0])).map(g=>g[1].toUpperCase()).join(' + '):'';
   $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">TỔNG QUAN · ${ML[0]}–${ML[5]}/2026 · TẤT CẢ SKU ≥ ${S6.minQ} MÁY${gTxt}</div><h1>Mã nào cần quan tâm?</h1>
     <p class="sub">Màu theo lãi/máy: <i class="sd bad"></i>Xấu = lỗ 6 tháng · <i class="sd mid"></i>Bình thường = có lãi 6 tháng nhưng tháng gần nhất lỗ hoặc thấp hơn BQ các tháng trước · <i class="sd good"></i>Tốt = có lãi, giữ hoặc tăng. Lãi/máy = Giá bán − Net FCA (Gross FCA − Rebate), bình quân theo SL. BB/PMD theo PO bundle, NKD theo bảng giá tháng bán.</p></div></div>
    <div class="grid kpis">
@@ -1074,7 +1074,7 @@ function renderOverview(){
    </div>
    <div class="grid" style="grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin-bottom:14px">
      <div class="card"><h3 style="margin:0 0 2px">Bản đồ mã: SL bán × lãi/máy</h3><p class="hint" style="margin:0 0 6px">Mỗi chấm là 1 mã. Góc phải-dưới = bán nhiều mà lỗ → ưu tiên đàm phán FCA. Có tên = top ảnh hưởng. Bấm chấm để mở mã trong bảng.</p>${scatter(L)}</div>
-     <div class="card"><h3 style="margin:0 0 2px">Lãi BQ/máy theo tháng</h3><p class="hint" style="margin:0 0 6px">Xuất khẩu vs NKD, bình quân theo SL.</p>${lineChart(mser,{W:520,H:300,zero:true,fmtY:v=>sgn(v,0)})}
+     <div class="card"><h3 style="margin:0 0 2px">Lãi BQ/máy theo tháng</h3><p class="hint" style="margin:0 0 6px">Wholesales vs B2B vs B2C, bình quân theo SL.</p>${lineChart(mser,{W:520,H:300,zero:true,fmtY:v=>sgn(v,0)})}
        <div class="legend" style="margin-top:4px">${mser.map(s=>`<span>${sw(s.c,1)}${s.n}</span>`).join('')}</div></div>
    </div>
    <div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 2px">Top ${watch.length} mã cần quan tâm</h3><p class="hint" style="margin:0 0 8px">Xếp theo ảnh hưởng $: mã lỗ = tổng tiền lỗ 6 tháng; tháng gần nhất lỗ = tiền lỗ tháng đó; lãi đang giảm = phần lãi/máy giảm × SL tháng gần nhất. Cột “Vì sao” so tháng gần nhất với bình quân các tháng trước: đỏ = bất lợi, xanh = có lợi. Lưu ý BB/PMD tính theo PO bundle, nên FCA/giá bán có thể đổi do cấu hình bundle khác nhau.</p>
@@ -1104,14 +1104,12 @@ function ov6Events(){
 }
 function side6(){ const chs=['Dealer','Shopee / Showroom','Khách lẻ / Service','Marketing / KOL'];
   return `<div class="ctl"><h4>Lọc tổng quan</h4>
-  <div class="fl">Nhóm khách</div><div class="seg" id="o6g">${[['','Tất cả'],['XK','Xuất khẩu'],['NKD','NKD']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S6.g===v}">${l}</button>`).join('')}</div>
-  <div class="fl">Kênh NKD</div><select id="o6ch"><option value="">Tất cả kênh</option>${chs.map(c=>`<option ${S6.g===c?'selected':''}>${c}</option>`).join('')}</select>
+  <div class="fl">Kênh bán (tích chọn 1 hoặc nhiều)</div>${chBox('o6chs',S6.chs)}
   <div class="fl">Xu hướng</div><div class="seg" id="o6t">${[['','Tất cả'],['bad','Xấu'],['mid','Bình thường'],['good','Tốt']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S6.st===v}">${l}</button>`).join('')}</div>
   <div class="fl">SL tối thiểu (6 tháng)</div><div class="seg" id="o6m">${[1,20,50,100].map(v=>`<button type="button" data-v="${v}" aria-pressed="${S6.minQ===v}">${v===1?'Tất cả':'≥ '+v}</button>`).join('')}</div>
   <div class="fl">Sắp xếp bảng</div><select id="o6s">${[['impact','Cần quan tâm nhất'],['prof','Lãi/máy thấp → cao'],['contrib','Tổng lãi thấp → cao'],['q','SL bán nhiều nhất']].map(([v,l])=>`<option value="${v}" ${S6.sort===v?'selected':''}>${l}</option>`).join('')}</select></div>`; }
 function side6Events(){
-  $('#o6g').onclick=e=>{const b=e.target.closest('button'); if(b){S6.g=b.dataset.v; route();}};
-  $('#o6ch').onchange=e=>{S6.g=e.target.value; route();};
+  $('#o6chs').onclick=e=>{const b=e.target.closest('[data-ch]'); if(!b) return; const k=b.dataset.ch; if(S6.chs.has(k)){ if(S6.chs.size>1) S6.chs.delete(k); } else S6.chs.add(k); route();};
   $('#o6t').onclick=e=>{const b=e.target.closest('button'); if(b){S6.st=b.dataset.v; route();}};
   $('#o6m').onclick=e=>{const b=e.target.closest('button'); if(b){S6.minQ=+b.dataset.v; route();}};
   $('#o6s').onchange=e=>{S6.sort=e.target.value; route();};
