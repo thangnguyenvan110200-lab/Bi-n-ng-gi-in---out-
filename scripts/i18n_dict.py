@@ -1,5 +1,6 @@
 # VI -> EN phrase dictionary for the dashboard (applied longest-first on rendered text)
 D = [
+("Gốc Nikon: bảng giá Nikon theo tháng","Nikon original: Nikon price list by month"),("Gốc Nikon: rebate chuẩn theo bảng giá Nikon","Nikon original: list rebate from the Nikon price list"),("Rebate thực tế bình quân / máy trên các đơn đã bán (khớp tab Top 10).","Actual average rebate per unit on orders sold (matches the Top 10 tab)."),("Rebate bảng giá","List rebate"),("Gốc Nikon","Nikon original"),("Thực tế","Actual"),
 ("Bấm để chỉ xem cấu hình này","Click to show only this configuration"),("Cấu hình thực tế","Actual configuration"),
 ("Số thực tế trên đơn, bình quân theo SL (khớp tab Top 10)","Actual order values, unit-weighted (matches the Top 10 tab)"),("rê chuột để xem bảng giá Nikon","hover to see the Nikon price list"),
 ("Thực tế trên đơn, bình quân theo SL (khớp tab Top 10).","Actual order values, unit-weighted (matches the Top 10 tab)."),("Nét đứt xám = bảng giá Nikon","Grey dashed = Nikon price list"),("để tham chiếu","for reference"),

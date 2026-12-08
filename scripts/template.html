@@ -753,8 +753,10 @@ function prodPanels(ctx){ const {rows,skus,p,pl,mo,A,AL,CU0,CCOL,B}=ctx;
   const REF='#9CA3AF', has=a=>a&&a.nq>0;
   const Gl=XM.map(m=>pl[m]?.[0]??null), Nl=XM.map(m=>pl[m]?.[2]??null), Rl=XM.map(m=>pl[m]?.[1]??null);
   const Ga=moX.map(a=>has(a)?a.gross:null), Na=moX.map(a=>has(a)?a.net:null), Ra=moX.map(a=>has(a)?a.reb:null);
-  const c1=bigChart(XL,[{n:'Gross FCA thực tế',c:INK,v:Ga,lab:'all',below:false},{n:'Net FCA thực tế',c:YEL,v:Na,lab:'all',below:true},{n:'Gross FCA bảng giá Nikon',c:REF,v:Gl,dash:1,w:1.6,lab:'none'},{n:'Net FCA bảng giá Nikon',c:'#D4B85A',v:Nl,dash:1,w:1.6,lab:'none'}],{fy:v=>usd(v,0),keys:XM,tip:i=>has(moX[i])?`<hr><div class=row><span>Rebate thực tế</span><b>${usd(moX[i].reb)}</b></div><div class=row><span>SL có giá</span><span>${fmt(moX[i].nq)} máy</span></div>`:''});
-  const c2=bigChart(XL,[{n:'Rebate chuẩn (bảng giá Nikon)',c:REF,v:Rl,dash:1,w:1.8,lab:'none',below:false}],{bars:[{n:'Rebate thực tế bình quân / máy',c:INK,v:Ra,lc:'var(--surface)'}],fy:v=>usd(v,0),keys:XM});
+  const NK=S2.src==='nk';
+  const c1=bigChart(XL,NK?[{n:'Gross FCA bảng giá Nikon',c:INK,v:Gl,lab:'all',below:false},{n:'Net FCA bảng giá Nikon',c:YEL,v:Nl,lab:'all',below:true}]:[{n:'Gross FCA thực tế',c:INK,v:Ga,lab:'all',below:false},{n:'Net FCA thực tế',c:YEL,v:Na,lab:'all',below:true}],{fy:v=>usd(v,0),keys:XM,tip:i=>NK?(Rl[i]!=null?`<hr><div class=row><span>Rebate bảng giá</span><b>${usd(Rl[i])}</b></div>`:''):has(moX[i])?`<hr><div class=row><span>Rebate thực tế</span><b>${usd(moX[i].reb)}</b></div><div class=row><span>SL có giá</span><span>${fmt(moX[i].nq)} máy</span></div>`:''});
+  const c2=bigChart(XL,[],{bars:[NK?{n:'Rebate chuẩn (bảng giá Nikon)',c:'#6B7280',v:Rl,lc:'#fff'}:{n:'Rebate thực tế bình quân / máy',c:INK,v:Ra,lc:'var(--surface)'}],fy:v=>usd(v,0),keys:XM});
+  const srcSeg=id=>`<div class="seg2" id="${id}">${[['act','Thực tế'],['nk','Gốc Nikon']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${(S2.src||'act')===v}">${l}</button>`).join('')}</div>`;
   // 3 · SL bán theo tháng
   const byS=S2.sl==='sku';
   const stacks=byS?skus.map((s,i)=>({n:s,sku:s,c:skuCol[i],lc:skuLc(skuCol[i]),v:XM.map(m=>rows.filter(r=>r.m===m&&r.p===s).reduce((a,r)=>a+r.q,0))}))
@@ -781,8 +783,8 @@ function prodPanels(ctx){ const {rows,skus,p,pl,mo,A,AL,CU0,CCOL,B}=ctx;
     <div class="seg2" id="p2top"><button type="button" data-v="all" aria-pressed="${!S2.cf}">Tất cả</button><button type="button" data-v="top3" aria-pressed="${!!isTop3}">Top 3</button></div></div>
     <div class="cchips">${CU0.map(x=>{const on=!S2.cf||S2.cf.has(x.c); return `<button type="button" class="cchip" data-cc="${esc(x.c)}" aria-pressed="${on}"><i style="background:${CCOL[x.c]}"></i>${esc(cl(x.c))} <b>${fmt(x.q)}</b></button>`;}).join('')}</div></div>
   <div class="pgrid">
-    <div class="card pc"><h3 class="ct">Biến động giá FCA &amp; Net FCA (USD)</h3><p class="cs">Thực tế trên đơn, bình quân theo SL (khớp tab Top 10). Khoảng cách 2 đường = rebate. Nét đứt xám = bảng giá Nikon${skus.length>1?' mã '+esc(p):''} để tham chiếu.</p>${c1}${legendBig([['Gross FCA thực tế',INK,1],['Net FCA thực tế',YEL,1],['Bảng giá Nikon (tham chiếu)',REF,1]])}</div>
-    <div class="card pc"><h3 class="ct">Biến động rebate (USD/unit)</h3><p class="cs">Cột = rebate thực tế bình quân / máy trên các đơn đã bán (khớp tab Top 10) · nét đứt xám = rebate chuẩn theo bảng giá Nikon.</p>${c2}${legendBig([['Rebate thực tế bình quân / máy',INK],['Rebate chuẩn (bảng giá Nikon)',REF,1]])}</div>
+    <div class="card pc"><div class="ch"><h3 class="ct">Biến động giá FCA &amp; Net FCA (USD)</h3>${srcSeg('p2src1')}</div><p class="cs">${NK?`Gốc Nikon: bảng giá Nikon theo tháng${skus.length>1?' · mã '+esc(p):''}.`:'Thực tế trên đơn, bình quân theo SL (khớp tab Top 10).'} Khoảng cách 2 đường = rebate.</p>${c1}${legendBig(NK?[['Gross FCA bảng giá Nikon',INK,1],['Net FCA bảng giá Nikon',YEL,1]]:[['Gross FCA thực tế',INK,1],['Net FCA thực tế',YEL,1]])}</div>
+    <div class="card pc"><div class="ch"><h3 class="ct">Biến động rebate (USD/unit)</h3>${srcSeg('p2src2')}</div><p class="cs">${NK?`Gốc Nikon: rebate chuẩn theo bảng giá Nikon${skus.length>1?' · mã '+esc(p):''}.`:'Rebate thực tế bình quân / máy trên các đơn đã bán (khớp tab Top 10).'}</p>${c2}${legendBig([NK?['Rebate chuẩn (bảng giá Nikon)','#6B7280']:['Rebate thực tế bình quân / máy',INK]])}</div>
   </div>
   <div class="pgrid">
     <div class="card pc"><div class="ch"><h3 class="ct">Số lượng bán theo tháng</h3><div class="seg2" id="p2sl">${[['sku','Theo SKU'],['cust','Theo khách hàng']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${(S2.sl||'cust')===v}">${l}</button>`).join('')}</div></div>
@@ -835,6 +837,7 @@ function prodPanelEvents(){
     S2.c=cf?cf.key:''; route(); S2.cf=new Set([c.ck]); route(); window.scrollTo({top:0,behavior:'smooth'}); });
   document.querySelectorAll('.pdet [data-tog]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const k=b.dataset.tog; S2.open.has(k)?S2.open.delete(k):S2.open.add(k); keepY(route); });
   $('#pdOpen').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const B=NODE[S2.b]; if(b.dataset.v==='open') walk(B,n=>{ if(n.kids.length) S2.open.add(n.id); }); else S2.open=new Set([B.id]); keepY(route); };
+  ['#p2src1','#p2src2'].forEach(id=>$(id).onclick=e=>{const b=e.target.closest('button'); if(b){S2.src=b.dataset.v; keepY(route);}});
   $('#p2pv').onclick=e=>{const b=e.target.closest('button'); if(b){S2.pv=b.dataset.v; keepY(route);}};
   $('#p2sl').onclick=e=>{const b=e.target.closest('button'); if(b){S2.sl=b.dataset.v; keepY(route);}};
   $('#p2top').onclick=e=>{const b=e.target.closest('button'); if(!b) return; S2.cf=b.dataset.v==='all'?null:new Set(S2.allC.slice(0,3)); keepY(route);};
