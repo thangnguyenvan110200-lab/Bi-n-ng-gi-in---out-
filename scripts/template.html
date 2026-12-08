@@ -722,7 +722,7 @@ function prodPanels(ctx){ const {rows,skus,p,pl,mo,A,AL,CU0,CCOL}=ctx;
                  :custs.map(x=>({n:x.n,key:x.c,c:x.col,lc:x.lc,v:XM.map(m=>x.r.filter(r=>r.m===m).reduce((a,r)=>a+r.q,0))}));
   const c3=stackChart(XL,stacks);
   // 4 · Giá bán / Net FCA theo đại lý
-  const showC=custs.slice(0,6);
+  const showC=S2.pv==='all'?custs:custs.slice(0,5);
   const ser=[]; showC.forEach(x=>{ const m6=M.map((_,i)=>{const z=x.r.filter(r=>r.mi===i); return z.length?agg(z):null;});
     ser.push({n:x.n+' · giá bán',c:x.col,v:m6.map(a=>a?a.asp:null),lab:x.a.q>=10||showC.length<=2?'max+last':'none',pfill:x.col,below:false});
     ser.push({n:x.n+' · Net FCA',c:x.col,v:m6.map(a=>a?a.net:null),dash:1,w:2.2,lab:'none',pfill:'var(--surface)'}); });
@@ -745,13 +745,14 @@ function prodPanels(ctx){ const {rows,skus,p,pl,mo,A,AL,CU0,CCOL}=ctx;
   <div class="pgrid">
     <div class="card pc"><div class="ch"><h3 class="ct">Số lượng bán theo tháng</h3><div class="seg2" id="p2sl">${[['sku','Theo SKU'],['cust','Theo khách hàng']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${(S2.sl||'cust')===v}">${l}</button>`).join('')}</div></div>
       <p class="cs">Cột chồng theo ${byS?'mã SKU':'khách hàng'} · số trên đầu cột = tổng tháng.</p>${c3}${legendBig(stacks.filter(s=>s.v.some(Boolean)).map(s=>[s.n,s.c]))}</div>
-    <div class="card pc"><div class="ch"><h3 class="ct">Giá bán / Net FCA theo tháng &amp; đại lý</h3></div>
-      <p class="cs">${custs.length>6?`Đang vẽ 6/${custs.length} khách mua nhiều nhất — chọn khách ở thanh lọc phía trên để xem khách khác.`:'Mỗi màu là một khách hàng (cùng màu ở mọi biểu đồ &amp; bảng).'}</p>
+    <div class="card pc"><div class="ch"><h3 class="ct">Giá bán / Net FCA theo tháng &amp; đại lý</h3><div class="seg2" id="p2pv">${[['top5','Top 5'],['all','Toàn bộ']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${(S2.pv||'top5')===v}">${l}</button>`).join('')}</div></div>
+      <p class="cs">Đang vẽ ${showC.length}/${custs.length} khách${S2.pv==='all'?'':' mua nhiều nhất'} · mỗi màu là một khách (cùng màu ở mọi biểu đồ &amp; bảng).</p>
+      <div class="lg2" style="justify-content:flex-start;margin:2px 0 0">${showC.map(x=>`<span><i style="background:${x.col}"></i>${esc(x.n)}</span>`).join('')}</div>
       ${c4}<p class="cs" style="margin-top:2px">Nét liền + chấm tròn = giá bán bình quân (ASP) · nét đứt + hình thoi = Net FCA bình quân · khoảng cách giữa hai đường là lãi/máy. </p></div>
   </div>
   <div class="pgrid3">
-    <div class="card pc"><h3 class="ct">Lịch sử giá FCA</h3><div class="tbl-wrap"><table class="t num tbig"><thead><tr><th>Tháng</th><th style="text-align:left">SKU</th><th>FCA</th><th>Rebate</th><th>Net FCA</th><th>Δ FCA</th><th>Δ %</th></tr></thead><tbody>
-      ${fr.filter(x=>x.g!=null).map(x=>`<tr><td>${mLab(x.m)}/${x.m.slice(2,4)}</td><td style="text-align:left"><i class="cdot" style="background:${skuCol[x.j]}"></i> ${esc(x.s)}</td><td>${usd(x.g)}</td><td>${usd(x.r)}</td><td><b>${usd(x.n)}</b></td><td class="${x.d?x.d>0?'neg':'pos':''}">${x.d==null?'–':sgn(x.d)}</td><td class="${x.d?x.d>0?'neg':'pos':''}">${x.dp==null?'–':pct(x.dp)}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Không có bảng giá</td></tr>'}</tbody></table></div></div>
+    <div class="card pc"><h3 class="ct">Lịch sử giá FCA</h3><div class="tbl-wrap" style="max-height:470px"><table class="t num tbig"><thead><tr><th>Tháng</th><th style="text-align:left">SKU</th><th>FCA</th><th>Rebate</th><th>Net FCA</th><th>Δ FCA</th><th title="Lãi/lỗ thực tế của mã trong tháng = (giá bán − Net FCA thực tế) × SL bán">Lãi / lỗ</th></tr></thead><tbody>
+      ${fr.filter(x=>x.g!=null).map(x=>`<tr><td>${mLab(x.m)}/${x.m.slice(2,4)}</td><td style="text-align:left"><i class="cdot" style="background:${skuCol[x.j]}"></i> ${esc(x.s)}</td><td>${usd(x.g)}</td><td>${usd(x.r)}</td><td><b>${usd(x.n)}</b></td><td class="${x.d?x.d>0?'neg':'pos':''}">${x.d==null?'–':sgn(x.d)}</td><td class="${x.a&&x.a.contrib!=null?cls(x.a.contrib):'muted'}" data-t="${tid(x.a?`<b class=h>${esc(x.s)} · ${mLab(x.m)}/${x.m.slice(2,4)}</b><div class=row><span>SL bán</span><b>${fmt(x.a.q)}</b></div><div class=row><span>Giá bán BQ</span><span>${usd(x.a.asp)}</span></div><div class=row><span>Net FCA thực tế</span><span>${usd(x.a.net)}</span></div><div class=row><span>Lãi/máy</span><b class="${cls(x.a.cu)}">${sgn(x.a.cu)}</b></div>`:'Không bán trong tháng')}"><b>${x.a&&x.a.contrib!=null?sgn(x.a.contrib,0):'–'}</b></td></tr>`).join('')||'<tr><td colspan="7" class="muted">Không có bảng giá</td></tr>'}</tbody></table></div></div>
     <div class="card pc"><h3 class="ct">Kế hoạch phân bổ</h3><div class="tbl-wrap"><table class="t num tbig"><thead><tr><th>Tháng</th><th>Tồn kho</th><th>KH phân bổ</th><th>SL bán${S2.cf?'*':''}</th><th>Chênh lệch</th></tr></thead><tbody>${planRows}</tbody></table></div><p class="cs">Chênh lệch = KH phân bổ − SL bán (xanh = còn dư, đỏ = bán vượt kế hoạch).${S2.cf?' *SL bán chỉ tính các khách đang chọn; tồn kho &amp; kế hoạch là của cả mã.':''}</p></div>
     <div class="card pc"><h3 class="ct">Bán hàng theo khách hàng</h3><div class="tbl-wrap"><table class="t num tbig"><thead><tr><th style="text-align:left">Khách hàng</th><th>SL bán</th><th>ASP</th><th>Tỷ trọng</th><th>Rebate TB</th><th>Net FCA TB</th><th>Lãi/máy</th><th>Lãi tổng</th></tr></thead><tbody>
       ${custs.map(x=>`<tr data-cc="${esc(x.c)}" style="cursor:pointer" title="Bấm để chỉ xem khách này"><td style="text-align:left;white-space:nowrap"><i class="cdot" style="background:${x.col}"></i> ${esc(x.n)}</td><td><b>${fmt(x.a.q)}</b></td><td>${usd(x.a.asp,2)}</td><td>${pct(A.q?x.a.q/A.q:null)}</td><td>${usd(x.a.reb,2)}</td><td>${usd(x.a.net,2)}</td><td class="${cls(x.a.cu)}"><b>${sgn(x.a.cu)}</b></td><td class="${cls(x.a.contrib)}">${sgn(x.a.contrib,0)}</td></tr>`).join('')}</tbody></table></div></div>
@@ -761,21 +762,22 @@ function prodDetail({B,C}){
   if(S2.dk!==S2.b){ S2.dk=S2.b; S2.open=new Set([B.id]); }
   const pool=(C?C.kids:B.kids), ids=new Set(pool.filter(c=>!S2.cf||S2.cf.has(c.ck)).map(c=>c.id));
   const keys=['m','ck','cust','st','q','only','open','sel','pcols'], sv={}; keys.forEach(k=>sv[k]=S1[k]);
-  Object.assign(S1,{m:'',ck:'',cust:'',st:'',q:'',only:ids,open:S2.open,sel:null,pcols:true});
+  Object.assign(S1,{m:'',ck:'',cust:'',st:'',q:'',only:ids,open:S2.open,sel:null,pcols:false});
   let body=''; try{ body=t10Row(B,0)+(S2.open.has(B.id)?t10Kids(B,1):''); } finally { keys.forEach(k=>S1[k]=sv[k]); }
   const mh=ML.map(m=>`<th>${m}/26</th>`).join('')+'<th>Xu hướng</th>';
   return `<div class="card pc pdet"><div class="ch"><h3 class="ct">Chi tiết cấu hình · ${esc(B.syn?B.code:B.model+' ('+B.code+')')}</h3>
      <div class="seg2" id="pdOpen"><button type="button" data-v="open">Mở hết</button><button type="button" data-v="close">Thu gọn</button></div></div>
-    <p class="cs">${C?`Cấu hình <b>${esc(C.name)}</b> · `:`${cfgsOf(B).length} cấu hình · `}${ids.size} dòng khách/bundle${S2.cf?' · theo khách đang lọc':''}. Bấm ▸ để thả xuống: body → cấu hình theo khách → thành phần kit. Màu ô tên = xu hướng lãi/máy (đỏ xấu · vàng bình thường · xanh tốt). Cột cuối: lãi/lỗ mỗi máy từng tháng = Giá bán − (FCA − Rebate).</p>
+    <p class="cs">${C?`Cấu hình <b>${esc(C.name)}</b> · `:`${cfgsOf(B).length} cấu hình · `}${ids.size} dòng khách/bundle${S2.cf?' · theo khách đang lọc':''}. Bấm ▸ để thả xuống: body → cấu hình theo khách → thành phần kit. Màu ô tên = xu hướng lãi/máy (đỏ xấu · vàng bình thường · xanh tốt).</p>
     <div class="t10x" style="max-height:640px"><table>
-     <thead><tr class="g"><th colspan="3" class="c0 gh">PHÂN CẤP SẢN PHẨM</th><th colspan="7" class="gh">GROSS FCA (USD)</th><th colspan="7" class="gh">REBATE (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Net Cost</th><th colspan="7" class="gh">GIÁ BÁN (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Price</th><th rowspan="2" class="gh3">AVG<br>Net Profit</th><th colspan="7" class="gh">LÃI / LỖ MỖI MÁY THEO THÁNG (USD)</th></tr>
-       <tr><th class="c0" style="text-align:left">Mã body / Cấu hình / Thành phần</th><th class="c1">Khách hàng / Vai trò</th><th class="c2">SL bán</th>${mh}${mh}${mh}${mh}</tr></thead>
+     <thead><tr class="g"><th colspan="3" class="c0 gh">PHÂN CẤP SẢN PHẨM</th><th colspan="7" class="gh">GROSS FCA (USD)</th><th colspan="7" class="gh">REBATE (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Net Cost</th><th colspan="7" class="gh">GIÁ BÁN (USD)</th><th rowspan="2" class="avgc gh2">AVG<br>Price</th><th rowspan="2" class="gh3">AVG<br>Net Profit</th></tr>
+       <tr><th class="c0" style="text-align:left">Mã body / Cấu hình / Thành phần</th><th class="c1">Khách hàng / Vai trò</th><th class="c2">SL bán</th>${mh}${mh}${mh}</tr></thead>
      <tbody>${body}</tbody></table></div></div>`;
 }
 const keepY=f=>{const y=window.scrollY; f(); window.scrollTo(0,y);};
 function prodPanelEvents(){
   document.querySelectorAll('.pdet [data-tog]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const k=b.dataset.tog; S2.open.has(k)?S2.open.delete(k):S2.open.add(k); keepY(route); });
   $('#pdOpen').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const B=NODE[S2.b]; if(b.dataset.v==='open') walk(B,n=>{ if(n.kids.length) S2.open.add(n.id); }); else S2.open=new Set([B.id]); keepY(route); };
+  $('#p2pv').onclick=e=>{const b=e.target.closest('button'); if(b){S2.pv=b.dataset.v; keepY(route);}};
   $('#p2sl').onclick=e=>{const b=e.target.closest('button'); if(b){S2.sl=b.dataset.v; keepY(route);}};
   $('#p2top').onclick=e=>{const b=e.target.closest('button'); if(!b) return; S2.cf=b.dataset.v==='all'?null:new Set(S2.allC.slice(0,3)); keepY(route);};
   document.querySelectorAll('.cchip[data-cc]').forEach(b=>b.onclick=()=>{ const c=b.dataset.cc; const f=S2.cf?new Set(S2.cf):new Set(S2.allC); f.has(c)?f.delete(c):f.add(c); S2.cf=f.size===0||f.size===S2.allC.length?null:f; keepY(route); });
