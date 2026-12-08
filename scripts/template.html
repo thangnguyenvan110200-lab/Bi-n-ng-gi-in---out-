@@ -369,7 +369,6 @@ aside.side{position:sticky!important;top:0;height:auto!important;width:auto!impo
 <aside class="side" id="side" aria-label="Điều hướng">
   <div class="brand"><img src="__LOGO__" alt="Nikon"><div><b>Nikon Việt Nam</b><small>Giá nhập · Giá bán · Phân bổ</small></div></div>
   <nav class="nav" aria-label="Trang">
-    <a href="#overview" data-p="overview"><span class="i">▦</span>Tổng quan 6 tháng</a>
     <a href="#top10" data-p="top10"><span class="i">▤</span>Top 10 / Toàn bộ mã</a>
     <a href="#product" data-p="product"><span class="i">◎</span>Dashboard sản phẩm</a>
     <a href="#compare" data-p="compare"><span class="i">⇄</span>So sánh khách hàng</a>
@@ -1134,7 +1133,7 @@ function side6Events(){
 // =====================================================================
 // router & shell
 // =====================================================================
-const PAGES={overview:[renderOverview,side6,side6Events,ov6Events],top10:[renderTop10,side1,side1Events,top10Events],product:[renderProduct,side2,side2Events],compare:[renderCompare,side3,side3Events],
+const PAGES={top10:[renderTop10,side1,side1Events,top10Events],product:[renderProduct,side2,side2Events],compare:[renderCompare,side3,side3Events],
   alloc:[()=>{if(S4.p==null)initAlloc(PN[D.scen.p]?D.scen.p:PROD[0]);renderAlloc();},side4,side4Events]};
 function groupCtl(){ document.querySelectorAll('#sideCtl .ctl').forEach(ctl=>{ const kids=[...ctl.children], out=[];
   for(let i=0;i<kids.length;i++){ const el=kids[i]; if(el.tagName==='H4') continue;
@@ -1143,7 +1142,7 @@ function groupCtl(){ document.querySelectorAll('#sideCtl .ctl').forEach(ctl=>{ c
   ctl.replaceChildren(...out); }); }
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',document.getElementById('side').offsetHeight+'px')).observe(document.getElementById('side'));
 function route(){
-  let p=location.hash.slice(1); if(!PAGES[p]) p='overview'; const P=PAGES[p]; TIPS=[];
+  let p=location.hash.slice(1); if(!PAGES[p]) p='top10'; const P=PAGES[p]; TIPS=[];
   document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.p===p?'page':'false'));
   $('#page').onclick=null; $('#page').onkeydown=null; $('#page').oninput=null;
   P[0](); $('#sideCtl').innerHTML=P[1](); groupCtl(); P[2]&&P[2](); P[3]&&P[3]();
