@@ -271,6 +271,12 @@ table.watch tr.ts-bad td:first-child{box-shadow:inset 4px 0 0 var(--crit)} table
 .pbar .seg{width:auto;flex:none}
 .pf{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--text-2);font-weight:600;flex:1 1 240px;min-width:0} .pf select{width:100%;height:34px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:0 9px;font:inherit;font-size:13px;font-weight:500} .pbar .seg{height:34px} .pbar .seg button{white-space:nowrap;padding:0 12px}
 .pf:last-child{flex:2 1 320px}
+.psearch{position:relative;flex:1 1 260px} .psearch input{width:100%;height:34px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:0 10px;font:inherit;font-size:13px;font-weight:500}
+.pres{position:absolute;top:100%;left:0;margin-top:4px;width:min(560px,92vw);max-height:60vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:30;padding:4px}
+.pres button{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:0;background:transparent;color:var(--text);padding:6px 8px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:500}
+.pres button:hover,.pres button:focus{background:var(--surface-2)} .pres button small{margin-left:auto;color:var(--text-2);white-space:nowrap}
+.pres .pr-b{margin-top:4px;border-top:1px solid var(--line);border-radius:0 0 8px 8px} .pres .pr-b:first-child{border-top:0;margin-top:0} .pres .pr-c{padding-left:22px}
+.pres .pr-more{font-size:11px;color:var(--text-2);padding:4px 22px}
 .pchips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:thin}
 .pchip{flex:none;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
 .pchip small{color:var(--text-2)} .pchip[aria-current="true"]{background:var(--text);color:var(--bg);border-color:var(--text)} .pchip[aria-current="true"] small,.pchip[aria-current="true"] small span{color:inherit}
@@ -640,10 +646,25 @@ function side2(){ return ''; }
 function prodBar(){ const B=NODE[S2.b], cs=[...B.kids].sort((a,b)=>b.q-a.q);
   return `<div class="pbar" role="region" aria-label="Lọc sản phẩm">
   <div class="pbar-r"><div class="seg" id="p2s">${[['all','Toàn bộ'],['top10','Top 10']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S2.scope===v}">${l}</button>`).join('')}</div>
+   <div class="pf psearch"><span>Tìm mã / cấu hình</span><input type="search" id="p2q" placeholder="VD: Z 30, Z8, 180-600, VOK110…" autocomplete="off" aria-label="Tìm mã body hoặc cấu hình"><div class="pres" id="p2r" role="listbox" hidden></div></div>
    <label class="pf"><span>Mã body</span><select id="p2b">${s2Bodies().map(b=>`<option value="${b.id}" ${b.id===S2.b?'selected':''}>${esc(bodyLab(b))} · ${fmt(b.q)} máy</option>`).join('')}</select></label>
    <label class="pf"><span>Cấu hình thực tế</span><select id="p2c"><option value="">Tất cả cấu hình · ${fmt(B.q)} máy</option>${cs.map(c=>`<option value="${c.id}" ${c.id===S2.c?'selected':''}>${esc(c.who)} · ${esc(nodeName(c).slice(0,48))} · ${fmt(c.q)}</option>`).join('')}</select></label></div>
   <div class="pchips"><button type="button" class="pchip" data-cfg="" aria-current="${!S2.c}"><b>Tất cả</b> <small>${fmt(B.q)}</small></button>${cs.map(c=>`<button type="button" class="pchip" data-cfg="${c.id}" aria-current="${c.id===S2.c}" title="${esc(c.who+' · '+nodeName(c))}"><i class="sd ${c.ts||'mid'}"></i><span class="who ${c.xk?c.grp:'NKD'}" style="padding:0 5px">${esc(c.who)}</span> ${esc(nodeName(c).slice(0,34))} <small>${fmt(c.q)} · <span class="${cls(c.prof)}">${sgn(c.prof)}</span></small></button>`).join('')}</div></div>`; }
+const nz=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
+function p2Search(q){ const k=nz(q), out=[]; if(!k) return out;
+  s2Bodies().forEach(b=>{ const bt=nz(b.code+' '+b.model+' '+(b.syn?'':b.label)), bm=bt.includes(k);
+    const cs=b.kids.filter(c=>bm||nz(c.label+' '+c.who).includes(k)).sort((x,y)=>y.q-x.q);
+    if(bm||cs.length) out.push({b,cs,bm}); });
+  return out.sort((x,y)=>(y.bm-x.bm)||(x.b.syn-y.b.syn)||(y.b.q-x.b.q)).slice(0,12); }
+function p2Render(q){ const r=$('#p2r'), res=p2Search(q); if(!q.trim()){r.hidden=true; return;}
+  r.innerHTML=res.length?res.map(({b,cs})=>`<button type="button" class="pr-b" data-pb="${b.id}"><b>${esc(bodyLab(b))}</b><small>${fmt(b.q)} máy · ${b.kids.length} cấu hình</small></button>`+cs.slice(0,res.length===1?99:8).map(c=>`<button type="button" class="pr-c" data-pb="${b.id}" data-pc="${c.id}"><i class="sd ${c.ts||'mid'}"></i><span class="who ${c.xk?c.grp:'NKD'}" style="padding:0 5px">${esc(c.who)}</span> ${esc(nodeName(c).slice(0,46))}<small>${fmt(c.q)} · <span class="${cls(c.prof)}">${sgn(c.prof)}</span></small></button>`).join('')+(res.length>1&&cs.length>8?`<div class="pr-more">+${cs.length-8} cấu hình khác — chọn body để xem hết</div>`:'')).join(''):'<div class="pr-more">Không thấy mã/cấu hình nào khớp</div>';
+  r.hidden=false; }
 function side2Events(){
+  const q=$('#p2q'); q.oninput=()=>p2Render(q.value); q.onfocus=()=>p2Render(q.value);
+  q.onkeydown=e=>{ if(e.key==='Escape'){q.value='';p2Render('');} if(e.key==='Enter'){const f=$('#p2r [data-pb]'); if(f) pick(f);} };
+  const pick=b=>{ S2.b=b.dataset.pb; S2.c=b.dataset.pc||''; if(NODE[S2.b].syn) S2.scope='all'; route(); };
+  $('#p2r').onmousedown=e=>{ const b=e.target.closest('[data-pb]'); if(!b) return; e.preventDefault(); pick(b); };
+  q.onblur=()=>setTimeout(()=>{const r=$('#p2r'); if(r) r.hidden=true;},150);
   $('#p2s').onclick=e=>{const b=e.target.closest('button'); if(!b) return; S2.scope=b.dataset.v; if(!s2Bodies().some(x=>x.id===S2.b)){S2.b=s2Bodies()[0].id; S2.c='';} route();};
   $('#p2b').onchange=e=>{S2.b=e.target.value; S2.c=''; route();};
   $('#p2c').onchange=e=>{S2.c=e.target.value; route();};
