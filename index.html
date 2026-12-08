@@ -389,7 +389,7 @@ const ST_LAB={bad:'Xấu',mid:'Bình thường',good:'Tốt'};
   const ACCN={JMA905D:'FTZ II',VFB1280:'EN-EL15C'};
   const accTxt=sig=>{ if(!sig) return ''; const t=(sig.includes('|')?sig.slice(sig.indexOf('|')+1):'').split(/[|+]/).map(x=>x.trim().match(/^([A-Z0-9]+)\s*x\s*(\d+)/)).filter(Boolean);
     return t.map(([,c,q])=>' + '+(ACCN[c.slice(0,7)]||(PN[c]||c).replace(/^(Digital Camera|NIKKOR)\s*/i,'').slice(0,26))+' ×'+q).join(''); };
-  const rows=D.sales.filter(s=>s.tk==null).map(s=>{ let g=s.g,rb=s.rb,n=s.n; if(n==null){const v=plN(s.p,s.m); if(v){g=v[0];rb=v[1];n=v[2];}} return {...s,g,rb,n,mi:MI[s.m]}; });
+  const rows=D.sales.map((s,i)=>({...s,si:i})).filter(s=>s.tk==null).map(s=>{ let g=s.g,rb=s.rb,n=s.n; if(n==null){const v=plN(s.p,s.m); if(v){g=v[0];rb=v[1];n=v[2];}} return {...s,g,rb,n,mi:MI[s.m]}; });
   const byP={}; rows.forEach(r=>(byP[r.p]=byP[r.p]||[]).push(r));
   const mkVals=(n,rs)=>{ const mo=M.map((_,i)=>{const z=rs.filter(r=>r.mi===i); return z.length?agg(z):null;}), t=agg(rs);
     Object.assign(n,{q:t.q,qm:mo.map(a=>a?a.q:null),fca:mo.map(a=>a?a.gross:null),reb:mo.map(a=>a?a.reb:null),price:mo.map(a=>a?a.asp:null),netM:mo.map(a=>a?a.net:null),profM:mo.map(a=>a?a.cu:null),net:t.net,avgP:t.asp,prof:t.cu}); };
@@ -400,7 +400,7 @@ const ST_LAB={bad:'Xấu',mid:'Bình thường',good:'Tốt'};
     const g={}; rs.forEach(r=>{const k=r.c+'¦'+(r.sig?accTxt(r.sig):'§'); (g[k]=g[k]||[]).push(r);});
     Object.entries(g).sort((a,b)=>b[1].reduce((s,r)=>s+r.q,0)-a[1].reduce((s,r)=>s+r.q,0)).forEach(([k,cr])=>{ const c0=cr[0].c, po=cr.some(r=>r.sig), who=c0==='BEST BUY COMPANY'?'BB':c0==='PRINT MACHINERY DIGITAL PTE LTD'?'PMD':cl(c0);
       const c={lv:'COMBO',syn:true,id:'s'+(uid++),kids:[],parent:b,who,grp:whoCls(who),label:`${p} | ${nm}${po?accTxt(cr.find(r=>r.sig).sig):''}${!po&&grp(c0)!=='Xuất'?' (NKD - theo SKU)':''}`,st:cr.some(r=>r.bst==='REVIEW')?'REVIEW':''};
-      mkVals(c,cr); b.kids.push(c); });
+      c.si=cr.map(r=>r.si); mkVals(c,cr); b.kids.push(c); });
     T.push(b); walk(b,n=>NODE[n.id]=n); });
 }
 T.forEach(b=>walk(b,n=>{n.ts=trendStatus(n); if(n.lv==='COMBO'){n.xk=n.grp!=='NKD'; n.ch=n.xk?'Xuất khẩu':chOf(n.who); n.ck=n.who==='BB'?'BEST BUY COMPANY':n.who==='PMD'?'PRINT MACHINERY DIGITAL PTE LTD':KEY_BY_LABEL[(n.who||'').toLowerCase()]||n.who; n.qm=n.qm||M.map(()=>null);} }));
@@ -547,9 +547,9 @@ function side1Events(){
 // =====================================================================
 // shared sales model (pages 2–4)
 // =====================================================================
-const SALES=D.sales.map(s=>{ let n=s.n,g=s.g,rb=s.rb,nsrc='PO bundle';
+const SALES=D.sales.map((s,si)=>{ let n=s.n,g=s.g,rb=s.rb,nsrc='PO bundle';
   if(n==null){ const pl=D.plist[s.p]||{}; let k=s.m; if(!pl[k]){const ks=Object.keys(pl).sort(); k=ks.filter(x=>x<=s.m).pop()||ks[0];} const v=k&&pl[k]; if(v){g=v[0];rb=v[1];n=v[2];nsrc='Bảng giá '+mLab(k);} }
-  return {...s,g,rb,n,nsrc,mi:MI[s.m],sig:s.sig?s.sig.replace(/([A-Z]{3}\d{3}[A-Z])[A-Z]\b/g,'$1'):s.sig}; });
+  return {...s,si,g,rb,n,nsrc,mi:MI[s.m],sig:s.sig?s.sig.replace(/([A-Z]{3}\d{3}[A-Z])[A-Z]\b/g,'$1'):s.sig}; });
 const PQ={}; SALES.forEach(s=>PQ[s.p]=(PQ[s.p]||0)+s.q);
 const PROD=Object.keys(PN).sort((a,b)=>(PQ[b]||0)-(PQ[a]||0));
 function agg(rows){ let q=0,rev=0,nq=0,nc=0,rbc=0,gq=0,revN=0; rows.forEach(r=>{q+=r.q;rev+=r.rev; if(r.n!=null){nq+=r.q;nc+=r.n*r.q;rbc+=(r.rb||0)*r.q;gq+=(r.g||0)*r.q;revN+=r.rev;}});
@@ -569,13 +569,21 @@ function custColor(p,k){ if(k==='BEST BUY COMPANY') return 'var(--bb)'; if(k==='
 // =====================================================================
 // PAGE 2 · DASHBOARD SẢN PHẨM
 // =====================================================================
-const S2={p:PN[D.scen.p]?D.scen.p:PROD[0]};
+const rowsOf=n=>n.lv==='COMBO'?(n.syn?n.si.map(i=>SALES[i]):SALES.filter(s=>s.tk===+n.id.slice(1))):n.kids.flatMap(rowsOf);
+const S2={scope:'all',b:(T.find(b=>b.kids.some(c=>rowsOf(c).some(s=>s.p===D.scen.p)))||T[0]).id,c:''};
+const s2Bodies=()=>T.filter(b=>(S2.scope==='all'||!b.syn)&&b.q>0);
+const bodyLab=b=>b.syn?`${b.code} · ${b.model}`:`${String(b.rank).padStart(2,'0')} · ${b.model} (${b.code})`;
 function renderProduct(){
-  const p=S2.p, rows=SALES.filter(s=>s.p===p), pl=D.plist[p]||{}, mo=M.map((m,i)=>agg(rows.filter(r=>r.mi===i))), A=agg(rows);
+  const B=NODE[S2.b], C=S2.c?NODE[S2.c]:null, sel=C||B, rows=rowsOf(sel);
+  const pq={}; rows.forEach(r=>pq[r.p]=(pq[r.p]||0)+r.q); const skus=Object.keys(pq).sort((a,b)=>pq[b]-pq[a]), p=skus[0]||B.code;
+  const sumD=(src,m,k)=>{let t=null; skus.forEach(x=>{const v=src[x]?.[m]?.[k]; if(v!=null) t=(t||0)+v;}); return t;};
+  const DM={},AL={}; [...new Set(skus.flatMap(x=>[...Object.keys(D.demand[x]||{}),...Object.keys(D.alloc[x]||{})]))].forEach(m=>{DM[m]={tot:sumD(D.demand,m,'tot'),nkd:sumD(D.demand,m,'nkd'),exp:sumD(D.demand,m,'exp')}; AL[m]={soh:sumD(D.alloc,m,'soh'),plan:sumD(D.alloc,m,'plan')};});
+  const CO={}; let ci=0; const cc=k=>k==='BEST BUY COMPANY'?'var(--bb)':k==='PRINT MACHINERY DIGITAL PTE LTD'?'var(--pmd)':(CO[k]=CO[k]||(ci<6?pal(2+ci++):'var(--text-3)'));
+  const pl=D.plist[p]||{}, mo=M.map((m,i)=>agg(rows.filter(r=>r.mi===i))), A=agg(rows);
   const lastM=[...M].reverse().find(m=>pl[m]), lastS=[...mo.keys()].reverse().find(i=>mo[i].q>0);
   const plG=M.map(m=>pl[m]?.[0]??null), plR=M.map(m=>pl[m]?.[1]??null), plN=M.map(m=>pl[m]?.[2]??null);
   const asp=mo.map(a=>a.q?a.asp:null), netA=mo.map(a=>a.q?a.net:null), rebA=mo.map(a=>a.q?a.reb:null);
-  const dem=D.demand[p]||{}, al=D.alloc[p]||{};
+  const dem=DM, al=AL;
   const fcaRows=M.map(m=>({m,v:pl[m]?.[0]})).filter(x=>x.v!=null);
   const gq=g=>mo.map((_,i)=>rows.filter(r=>r.mi===i&&grp(r.c)===g).reduce((a,r)=>a+r.q,0));
   const qX=gq('Xuất'), qN=gq('NKD');
@@ -583,7 +591,7 @@ function renderProduct(){
   const vv=custList.flatMap(x=>[x.a.asp,x.a.net]).filter(v=>v!=null); const lo=Math.min(...vv)*0.985, hi=Math.max(...vv)*1.015, P=v=>((v-lo)/((hi-lo)||1)*100).toFixed(2)+'%';
   const bundles=rows.filter(r=>r.src==='PO').sort((a,b)=>b.m.localeCompare(a.m)||a.c.localeCompare(b.c));
   const allMonths=[...new Set([...M,...Object.keys(dem),...Object.keys(al)])].sort();
-  $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">DASHBOARD SẢN PHẨM · GIÁ NHẬP • BÁN HÀNG • PHÂN BỔ</div><h1>${esc(p)}</h1><p class="sub">${esc(PN[p])}</p></div></div>
+  $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">DASHBOARD SẢN PHẨM · ${B.syn?'NGOÀI TOP 10':'TOP 10 · HẠNG '+B.rank} · GIÁ NHẬP • BÁN HÀNG • PHÂN BỔ</div><h1>${esc(B.syn?B.code:B.model+' · '+B.code)}</h1><p class="sub">${C?`Cấu hình: <b>${esc(C.who)}</b> · ${esc(nodeName(C))}`:`Tất cả ${B.kids.length} cấu hình${B.syn?' · '+esc(B.model):''}`}${skus.length>1?` · gồm ${skus.length} mã: ${skus.map(esc).join(', ')}`:''}. Đường bảng giá Nikon lấy theo mã ${esc(p)}.</p></div></div>
    <div class="grid kpis">
     <div class="card kpi hl"><div class="l">FCA gần nhất${lastM?' ('+mLab(lastM)+')':''}</div><div class="v num">${usd(lastM?pl[lastM][0]:null)}</div><div class="s">giá Nikon theo bảng giá</div></div>
     <div class="card kpi"><div class="l">Net FCA gần nhất</div><div class="v num">${usd(lastM?pl[lastM][2]:null)}</div><div class="s">rebate ${usd(lastM?pl[lastM][1]:null)}</div></div>
@@ -602,7 +610,7 @@ function renderProduct(){
       <div class="legend"><span>${sw('var(--pmd)')}Bán Xuất (BB+PMD)</span><span>${sw('var(--nkd)')}Bán NKD</span><span>${sw('var(--accent)',1)}KH phân bổ</span><span>${sw('var(--text-2)',1)}Nhu cầu</span></div></div>
    </div>
    <div class="card" style="margin-bottom:14px"><h3>Giá bán ra theo khách hàng</h3><p class="hint">Chấm màu = giá bán bình quân · vạch tím = Net FCA của khách đó · đoạn nối xanh/đỏ = lãi/lỗ mỗi máy.</p>
-    ${custList.map(x=>{const a=x.a,c=custColor(p,x.c);return `<div style="display:grid;grid-template-columns:180px minmax(0,1fr) 160px;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)" data-t="${tid(`<b class=h>${esc(cl(x.c))}</b><div class=row><span>SL</span><b>${fmt(a.q)}</b></div><div class=row><span>Giá bán BQ</span><b>${usd(a.asp)}</b></div><div class=row><span>Rebate</span><span>${usd(a.reb)}</span></div><div class=row><span>Net FCA</span><span>${usd(a.net)}</span></div><hr><div class=row><span>Lãi/máy</span><b class="${cls(a.cu)}">${sgn(a.cu)}</b></div>`)}">
+    ${custList.map(x=>{const a=x.a,c=cc(x.c);return `<div style="display:grid;grid-template-columns:180px minmax(0,1fr) 160px;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)" data-t="${tid(`<b class=h>${esc(cl(x.c))}</b><div class=row><span>SL</span><b>${fmt(a.q)}</b></div><div class=row><span>Giá bán BQ</span><b>${usd(a.asp)}</b></div><div class=row><span>Rebate</span><span>${usd(a.reb)}</span></div><div class=row><span>Net FCA</span><span>${usd(a.net)}</span></div><hr><div class=row><span>Lãi/máy</span><b class="${cls(a.cu)}">${sgn(a.cu)}</b></div>`)}">
       <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><i class="cdot" style="background:${c}"></i> ${esc(cl(x.c))} <small class="muted">${fmt(a.q)} máy</small></span>
       <span style="position:relative;height:24px">${a.net!=null?`<span style="position:absolute;left:${P(Math.min(a.net,a.asp))};width:calc(${P(Math.max(a.net,a.asp))} - ${P(Math.min(a.net,a.asp))});top:11px;height:3px;background:${a.cu>=0?'var(--good)':'var(--crit)'}"></span><span style="position:absolute;left:${P(a.net)};top:3px;width:3px;height:18px;margin-left:-1px;background:var(--m-net);border-radius:2px"></span>`:''}<span style="position:absolute;left:${P(a.asp)};top:5px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:${c};border:2px solid var(--surface);box-shadow:0 0 0 1px ${c}"></span></span>
       <span class="num" style="text-align:right;font-size:12px"><b>${usd(a.asp)}</b> · <span class="${cls(a.cu)}">${sgn(a.cu)}</span></span></div>`;}).join('')}
@@ -620,8 +628,17 @@ function renderProduct(){
    </div>`;
   $('#goCompare').onclick=()=>{S3.p=p;};
 }
-function side2(){ return `<div class="ctl"><h4>Sản phẩm</h4>${prodPicker('p2',S2.p)}</div>`; }
-function side2Events(){ bindPicker('p2',k=>S2.p=k); }
+function side2(){ const B=NODE[S2.b], cs=[...B.kids].sort((a,b)=>b.q-a.q);
+  return `<div class="ctl"><h4>Sản phẩm</h4>
+  <div class="fl">Phạm vi</div><div class="seg" id="p2s">${[['all','Toàn bộ'],['top10','Top 10']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S2.scope===v}">${l}</button>`).join('')}</div>
+  <div class="fl">Mã body</div><select id="p2b">${s2Bodies().map(b=>`<option value="${b.id}" ${b.id===S2.b?'selected':''}>${esc(bodyLab(b))} · ${fmt(b.q)} máy</option>`).join('')}</select>
+  <div class="fl">Cấu hình thực tế (theo khách)</div><select id="p2c"><option value="">Tất cả cấu hình · ${fmt(B.q)} máy</option>${cs.map(c=>`<option value="${c.id}" ${c.id===S2.c?'selected':''}>${esc(c.who)} · ${esc(nodeName(c).slice(0,40))} · ${fmt(c.q)}</option>`).join('')}</select>
+  <div class="plist" style="max-height:340px;margin-top:6px">${cs.map(c=>`<button type="button" data-cfg="${c.id}" aria-current="${c.id===S2.c}"><span><span class="who ${c.xk?c.grp:'NKD'}" style="padding:0 5px">${esc(c.who)}</span> ${esc(nodeName(c).slice(0,30))}</span><small><i class="sd ${c.ts||'mid'}"></i>${fmt(c.q)} · ${sgn(c.prof)}</small></button>`).join('')}</div></div>`; }
+function side2Events(){
+  $('#p2s').onclick=e=>{const b=e.target.closest('button'); if(!b) return; S2.scope=b.dataset.v; if(!s2Bodies().some(x=>x.id===S2.b)){S2.b=s2Bodies()[0].id; S2.c='';} route();};
+  $('#p2b').onchange=e=>{S2.b=e.target.value; S2.c=''; route();};
+  $('#p2c').onchange=e=>{S2.c=e.target.value; route();};
+  document.querySelectorAll('#sideCtl [data-cfg]').forEach(b=>b.onclick=()=>{S2.c=S2.c===b.dataset.cfg?'':b.dataset.cfg; route(); drawer(false);}); }
 
 // =====================================================================
 // PAGE 3 · SO SÁNH KHÁCH HÀNG
