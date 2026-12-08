@@ -303,6 +303,31 @@ table.watch tr.ts-bad td:first-child{box-shadow:inset 4px 0 0 var(--crit)} table
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{aside.side,.fab{display:none}.app{grid-template-columns:1fr}}
+/* ===== top header layout (thay sidebar) ===== */
+.app{display:flex!important;flex-direction:column}
+aside.side{position:sticky!important;top:0;height:auto!important;width:auto!important;transform:none!important;overflow:visible;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px 20px;border-right:0;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.brand img{width:34px;height:34px;border-radius:8px} .brand small{display:none}
+.nav{flex-direction:row;flex:1 1 auto;overflow-x:auto;gap:2px;scrollbar-width:none} .nav::-webkit-scrollbar{display:none}
+.nav a{padding:7px 12px;white-space:nowrap;border-radius:10px;font-size:13.5px} .nav a .i{width:auto}
+.sfoot{margin:0;flex-direction:row;align-items:center;gap:10px;border:0;padding:0;font-size:10.5px;line-height:1.3}
+.sfoot #dataInfo{max-width:240px;text-align:right}
+#sideCtl{flex:1 0 100%} #sideCtl:empty{display:none}
+.ctl{flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;padding:8px 12px;border-radius:12px}
+.ctl .fi{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ctl .fi-list{display:none}
+.ctl .fl{margin:0;white-space:nowrap}
+.side .ctl select,.side .ctl input{width:auto;min-width:170px;max-width:340px}
+.side .ctl input[type=search]{min-width:200px}
+.side .ctl .seg{width:auto;height:34px} .side .ctl .seg button{white-space:nowrap;padding:0 11px;flex:none}
+#s1m{display:flex!important;grid-template-columns:none!important}
+#s1m button{padding:0 9px!important;flex:none!important}
+@media (max-width:1440px){.sfoot #dataInfo{display:none} .sfoot .btn{padding:6px 10px} .nav a{padding:7px 9px}}
+.brand{order:0}.nav{order:1}.sfoot{order:2}#sideCtl{order:3}
+.wrap{max-width:1920px!important;padding:18px 24px 60px!important}
+.pbar{top:var(--hh,0px)}
+.fab,.scrim{display:none!important}
+@media (max-width:980px){ aside.side{padding:8px 12px} .sfoot #dataInfo{display:none} .ctl{flex-wrap:nowrap;overflow-x:auto} .ctl .fi{flex:none} }
+@media print{aside.side{display:none}}
 </style>
 </head>
 <body>
@@ -917,11 +942,17 @@ function side6Events(){
 // =====================================================================
 const PAGES={overview:[renderOverview,side6,side6Events,ov6Events],top10:[renderTop10,side1,side1Events,top10Events],product:[renderProduct,side2,side2Events],compare:[renderCompare,side3,side3Events],
   alloc:[()=>{if(S4.p==null)initAlloc(PN[D.scen.p]?D.scen.p:PROD[0]);renderAlloc();},side4,side4Events]};
+function groupCtl(){ document.querySelectorAll('#sideCtl .ctl').forEach(ctl=>{ const kids=[...ctl.children], out=[];
+  for(let i=0;i<kids.length;i++){ const el=kids[i]; if(el.tagName==='H4') continue;
+    if(el.classList.contains('fl')&&kids[i+1]){ const w=document.createElement('div'); w.className='fi'; w.append(el,kids[i+1]); i++; if(w.querySelector('.plist')||w.querySelector('datalist')&&false) w.classList.add('fi-list'); out.push(w); }
+    else { const w=document.createElement('div'); w.className='fi'+(el.classList.contains('plist')?' fi-list':''); w.append(el); out.push(w); } }
+  ctl.replaceChildren(...out); }); }
+new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',document.getElementById('side').offsetHeight+'px')).observe(document.getElementById('side'));
 function route(){
   let p=location.hash.slice(1); if(!PAGES[p]) p='overview'; const P=PAGES[p]; TIPS=[];
   document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.p===p?'page':'false'));
   $('#page').onclick=null; $('#page').onkeydown=null; $('#page').oninput=null;
-  P[0](); $('#sideCtl').innerHTML=P[1](); P[2]&&P[2](); P[3]&&P[3]();
+  P[0](); $('#sideCtl').innerHTML=P[1](); groupCtl(); P[2]&&P[2](); P[3]&&P[3]();
   $('#dataInfo').innerHTML=`Dữ liệu ${ML[0]}–${ML[5]}/2026 · ${fmt(SALES.reduce((s,r)=>s+r.q,0))} máy · ${Object.keys(PN).length} SKU<br>Nguồn: Nikon_Allocation_System (.xlsm)`;
 }
 const side=$('#side'),scrim=$('#scrim');
