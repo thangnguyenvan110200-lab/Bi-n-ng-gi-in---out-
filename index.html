@@ -266,6 +266,14 @@ table.watch tr.ts-bad td:first-child{box-shadow:inset 4px 0 0 var(--crit)} table
 .t10x tr.lv-SKU td{font-weight:600;cursor:pointer} .t10x tr.lv-CUST td{background:var(--surface)}
 .t10x td.dim{opacity:.3} .t10x td.msel{background:color-mix(in srgb,var(--accent) 12%,var(--surface))!important;font-weight:700} .t10x th.msel{background:var(--accent)!important;color:#fff!important}
 #s1m{display:grid!important;grid-template-columns:repeat(4,1fr);gap:2px;height:auto!important} #s1m button{padding:5px 0}
+.pbar{position:sticky;top:0;z-index:20;margin:-6px 0 14px;padding:10px 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pbar-r{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.pbar .seg{width:auto;flex:none}
+.pf{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--text-2);font-weight:600;flex:1 1 240px;min-width:0} .pf select{width:100%;height:34px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:0 9px;font:inherit;font-size:13px;font-weight:500} .pbar .seg{height:34px} .pbar .seg button{white-space:nowrap;padding:0 12px}
+.pf:last-child{flex:2 1 320px}
+.pchips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:thin}
+.pchip{flex:none;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+.pchip small{color:var(--text-2)} .pchip[aria-current="true"]{background:var(--text);color:var(--bg);border-color:var(--text)} .pchip[aria-current="true"] small,.pchip[aria-current="true"] small span{color:inherit}
 .fab,.scrim{display:none}
 @media (max-width:1280px){.t10{grid-template-columns:1fr}.detail{position:static;max-height:none}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:980px){
@@ -591,7 +599,7 @@ function renderProduct(){
   const vv=custList.flatMap(x=>[x.a.asp,x.a.net]).filter(v=>v!=null); const lo=Math.min(...vv)*0.985, hi=Math.max(...vv)*1.015, P=v=>((v-lo)/((hi-lo)||1)*100).toFixed(2)+'%';
   const bundles=rows.filter(r=>r.src==='PO').sort((a,b)=>b.m.localeCompare(a.m)||a.c.localeCompare(b.c));
   const allMonths=[...new Set([...M,...Object.keys(dem),...Object.keys(al)])].sort();
-  $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">DASHBOARD SẢN PHẨM · ${B.syn?'NGOÀI TOP 10':'TOP 10 · HẠNG '+B.rank} · GIÁ NHẬP • BÁN HÀNG • PHÂN BỔ</div><h1>${esc(B.syn?B.code:B.model+' · '+B.code)}</h1><p class="sub">${C?`Cấu hình: <b>${esc(C.who)}</b> · ${esc(nodeName(C))}`:`Tất cả ${B.kids.length} cấu hình${B.syn?' · '+esc(B.model):''}`}${skus.length>1?` · gồm ${skus.length} mã: ${skus.map(esc).join(', ')}`:''}. Đường bảng giá Nikon lấy theo mã ${esc(p)}.</p></div></div>
+  $('#page').innerHTML=prodBar()+`<div class="ph"><div><div class="eyebrow">DASHBOARD SẢN PHẨM · ${B.syn?'NGOÀI TOP 10':'TOP 10 · HẠNG '+B.rank} · GIÁ NHẬP • BÁN HÀNG • PHÂN BỔ</div><h1>${esc(B.syn?B.code:B.model+' · '+B.code)}</h1><p class="sub">${C?`Cấu hình: <b>${esc(C.who)}</b> · ${esc(nodeName(C))}`:`Tất cả ${B.kids.length} cấu hình${B.syn?' · '+esc(B.model):''}`}${skus.length>1?` · gồm ${skus.length} mã: ${skus.map(esc).join(', ')}`:''}. Đường bảng giá Nikon lấy theo mã ${esc(p)}.</p></div></div>
    <div class="grid kpis">
     <div class="card kpi hl"><div class="l">FCA gần nhất${lastM?' ('+mLab(lastM)+')':''}</div><div class="v num">${usd(lastM?pl[lastM][0]:null)}</div><div class="s">giá Nikon theo bảng giá</div></div>
     <div class="card kpi"><div class="l">Net FCA gần nhất</div><div class="v num">${usd(lastM?pl[lastM][2]:null)}</div><div class="s">rebate ${usd(lastM?pl[lastM][1]:null)}</div></div>
@@ -628,17 +636,19 @@ function renderProduct(){
    </div>`;
   $('#goCompare').onclick=()=>{S3.p=p;};
 }
-function side2(){ const B=NODE[S2.b], cs=[...B.kids].sort((a,b)=>b.q-a.q);
-  return `<div class="ctl"><h4>Sản phẩm</h4>
-  <div class="fl">Phạm vi</div><div class="seg" id="p2s">${[['all','Toàn bộ'],['top10','Top 10']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S2.scope===v}">${l}</button>`).join('')}</div>
-  <div class="fl">Mã body</div><select id="p2b">${s2Bodies().map(b=>`<option value="${b.id}" ${b.id===S2.b?'selected':''}>${esc(bodyLab(b))} · ${fmt(b.q)} máy</option>`).join('')}</select>
-  <div class="fl">Cấu hình thực tế (theo khách)</div><select id="p2c"><option value="">Tất cả cấu hình · ${fmt(B.q)} máy</option>${cs.map(c=>`<option value="${c.id}" ${c.id===S2.c?'selected':''}>${esc(c.who)} · ${esc(nodeName(c).slice(0,40))} · ${fmt(c.q)}</option>`).join('')}</select>
-  <div class="plist" style="max-height:340px;margin-top:6px">${cs.map(c=>`<button type="button" data-cfg="${c.id}" aria-current="${c.id===S2.c}"><span><span class="who ${c.xk?c.grp:'NKD'}" style="padding:0 5px">${esc(c.who)}</span> ${esc(nodeName(c).slice(0,30))}</span><small><i class="sd ${c.ts||'mid'}"></i>${fmt(c.q)} · ${sgn(c.prof)}</small></button>`).join('')}</div></div>`; }
+function side2(){ return ''; }
+function prodBar(){ const B=NODE[S2.b], cs=[...B.kids].sort((a,b)=>b.q-a.q);
+  return `<div class="pbar" role="region" aria-label="Lọc sản phẩm">
+  <div class="pbar-r"><div class="seg" id="p2s">${[['all','Toàn bộ'],['top10','Top 10']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S2.scope===v}">${l}</button>`).join('')}</div>
+   <label class="pf"><span>Mã body</span><select id="p2b">${s2Bodies().map(b=>`<option value="${b.id}" ${b.id===S2.b?'selected':''}>${esc(bodyLab(b))} · ${fmt(b.q)} máy</option>`).join('')}</select></label>
+   <label class="pf"><span>Cấu hình thực tế</span><select id="p2c"><option value="">Tất cả cấu hình · ${fmt(B.q)} máy</option>${cs.map(c=>`<option value="${c.id}" ${c.id===S2.c?'selected':''}>${esc(c.who)} · ${esc(nodeName(c).slice(0,48))} · ${fmt(c.q)}</option>`).join('')}</select></label></div>
+  <div class="pchips"><button type="button" class="pchip" data-cfg="" aria-current="${!S2.c}"><b>Tất cả</b> <small>${fmt(B.q)}</small></button>${cs.map(c=>`<button type="button" class="pchip" data-cfg="${c.id}" aria-current="${c.id===S2.c}" title="${esc(c.who+' · '+nodeName(c))}"><i class="sd ${c.ts||'mid'}"></i><span class="who ${c.xk?c.grp:'NKD'}" style="padding:0 5px">${esc(c.who)}</span> ${esc(nodeName(c).slice(0,34))} <small>${fmt(c.q)} · <span class="${cls(c.prof)}">${sgn(c.prof)}</span></small></button>`).join('')}</div></div>`; }
 function side2Events(){
   $('#p2s').onclick=e=>{const b=e.target.closest('button'); if(!b) return; S2.scope=b.dataset.v; if(!s2Bodies().some(x=>x.id===S2.b)){S2.b=s2Bodies()[0].id; S2.c='';} route();};
   $('#p2b').onchange=e=>{S2.b=e.target.value; S2.c=''; route();};
   $('#p2c').onchange=e=>{S2.c=e.target.value; route();};
-  document.querySelectorAll('#sideCtl [data-cfg]').forEach(b=>b.onclick=()=>{S2.c=S2.c===b.dataset.cfg?'':b.dataset.cfg; route(); drawer(false);}); }
+  document.querySelectorAll('.pbar [data-cfg]').forEach(b=>b.onclick=()=>{S2.c=b.dataset.cfg; route();});
+  document.querySelector('.pchip[aria-current="true"]')?.scrollIntoView({block:'nearest',inline:'center'}); }
 
 // =====================================================================
 // PAGE 3 · SO SÁNH KHÁCH HÀNG
