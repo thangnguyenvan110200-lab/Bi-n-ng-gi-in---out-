@@ -348,6 +348,7 @@ aside.side{position:sticky!important;top:0;height:auto!important;width:auto!impo
 .tbig{font-size:13.5px} .tcomp{font-size:12.5px} .tcomp td.cfgc{text-align:left;min-width:118px;white-space:normal;cursor:pointer} .tcomp td.cfgc>div{display:flex;gap:6px;align-items:flex-start} .tcomp td.cfgc .cdot{margin-top:3px;flex:none} .tcomp td.cfgc small{display:block;color:var(--text-3);font-size:10.5px} .tcomp td,.tcomp th{padding:8px 5px!important} .tcomp th{font-size:10px!important;letter-spacing:.02em!important} .tbig th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-2)} .tbig td,.tbig th{padding:9px 10px}
 .span3{grid-column:1/-1} .span2{grid-column:span 2} .pdet .ch-btn{display:none} .tbig th.sep,.tbig td.sep{border-left:2px solid var(--line)}
 .cfbar{padding:12px 18px;margin-bottom:16px}
+.recb{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;color:var(--rc);background:color-mix(in srgb,var(--rc) 13%,var(--surface));border:1.5px solid var(--rc)} [data-recf]{cursor:pointer} [data-recf]:hover{outline:2px solid var(--line)}
 .chbox{display:flex;gap:6px;flex-wrap:wrap}
 .chk{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
 .chk i{width:16px;height:16px;border-radius:4px;border:2px solid var(--text-3);display:inline-grid;place-items:center;flex:none}
@@ -894,50 +895,96 @@ function side2Events(){
 // PAGE 3 · SO SÁNH KHÁCH HÀNG
 // =====================================================================
 const S3={p:PN[D.scen.p]?D.scen.p:PROD[0],from:0,to:5,g:'',sort:'q',chs:new Set(['WS','B2B','B2C'])};
-function renderCompare(){
-  const p=S3.p, rows=SALES.filter(s=>s.p===p&&s.mi>=S3.from&&s.mi<=S3.to&&chOk(S3.chs,s.c)), A=agg(rows), nm_=S3.to-S3.from+1;
-  const list=Object.entries(byKey(rows,r=>r.c)).map(([c,r])=>({c,r,a:agg(r)}));
-  const key={cu:x=>x.a.cu??-1e9,q:x=>x.a.q,contrib:x=>x.a.contrib??-1e9,asp:x=>x.a.asp??0}[S3.sort];
-  list.sort((x,y)=>key(y)-key(x));
-  const best=list.filter(x=>x.a.cu!=null).sort((a,b)=>b.a.cu-a.a.cu), vol=[...list].sort((a,b)=>b.a.q-a.a.q), top6=vol.slice(0,6);
-  const plN=M.map(m=>D.plist[p]?.[m]?.[2]??null), mxCu=Math.max(1,...list.map(x=>Math.abs(x.a.cu||0)));
-  const ins=best.length>1?`Mỗi máy giao cho <b>${esc(cl(best[0].c))}</b> lãi <b class="pos">${sgn(best[0].a.cu)}</b>, nhiều hơn <b>${esc(cl(best[best.length-1].c))}</b> <b>${usd(best[0].a.cu-best[best.length-1].a.cu)}</b>/máy. Khách mua nhiều nhất là <b>${esc(cl(vol[0].c))}</b> (${pct(vol[0].a.q/A.q,0)} SL, lãi ${sgn(vol[0].a.cu)}/máy).`:'';
-  const th=(k,l)=>`<th data-s="${k}" style="cursor:pointer">${l}${S3.sort===k?' ▼':''}</th>`;
-  $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">SO SÁNH KHÁCH HÀNG · KẾT QUẢ KINH DOANH (USD)</div><h1>${esc(p)}</h1><p class="sub">${esc(PN[p])} · ${ML[S3.from]}–${ML[S3.to]}/2026${S3.g?' · '+S3.g:''}</p></div></div>
-   <div class="grid kpis">
-    <div class="card kpi hl"><div class="l">Tổng SL bán</div><div class="v num">${fmt(A.q)}</div><div class="s">${fmt(A.q/nm_,1)} máy/tháng</div></div>
-    <div class="card kpi"><div class="l">Tổng doanh thu</div><div class="v num">${kusd(A.rev)}</div><div class="s">${usd(A.rev,0)}</div></div>
-    <div class="card kpi"><div class="l">Giá bán bình quân</div><div class="v num">${usd(A.asp)}</div><div class="s">Net FCA BQ ${usd(A.net)}</div></div>
-    <div class="card kpi"><div class="l">Lãi đóng góp</div><div class="v num ${cls(A.contrib)}">${sgn(A.contrib,0)}</div><div class="s">${sgn(A.cu)}/máy · biên ${pct(A.margin,2)}</div></div>
-    <div class="card kpi"><div class="l">Số khách hàng</div><div class="v num">${list.length}</div><div class="s">${CHG.map(g=>list.filter(x=>chGroup(x.c)===g[0]).length+' '+g[1]).join(' · ')}</div></div>
-   </div>
-   ${ins?`<div class="card" style="margin-bottom:14px;display:flex;gap:12px;align-items:center"><span class="rank" style="margin:0">★</span><p style="margin:0">${ins}</p></div>`:''}
-   <div class="grid two" style="margin-bottom:14px">
-    <div class="card"><h3>Khách nào lời nhất?</h3><p class="hint">Lãi/máy = Giá bán − Net FCA. Thanh càng dày khách mua càng nhiều.</p>
-     ${best.map((x,i)=>{const a=x.a,w=Math.max(6,Math.min(22,4+Math.sqrt(a.q)*1.4));return `<div style="display:grid;grid-template-columns:24px 160px minmax(0,1fr) 80px;gap:8px;align-items:center;padding:5px 2px;border-bottom:1px solid var(--line)" data-t="${tid(`<b class=h>${esc(cl(x.c))}</b><div class=row><span>SL</span><b>${fmt(a.q)}</b></div><div class=row><span>Giá bán</span><span>${usd(a.asp)}</span></div><div class=row><span>Rebate</span><span>${usd(a.reb)}</span></div><div class=row><span>Net FCA</span><span>${usd(a.net)}</span></div><div class=row><span>Lãi đóng góp</span><b class="${cls(a.contrib)}">${sgn(a.contrib,0)}</b></div>`)}">
-       <span class="rk ${i===0&&a.cu>0?'top':''}">${i+1}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><i class="cdot" style="background:${custColor(p,x.c)}"></i> ${esc(cl(x.c))} <small class="muted">${fmt(a.q)}</small></span>
-       <span style="display:flex;align-items:center"><span style="height:${w}px;width:${Math.abs(a.cu||0)/mxCu*100}%;min-width:2px;border-radius:0 5px 5px 0;background:${(a.cu||0)>=0?'var(--good)':'var(--crit)'}"></span></span><b class="num ${cls(a.cu)}" style="text-align:right">${sgn(a.cu)}</b></div>`;}).join('')||'<div class="empty">Không có dữ liệu</div>'}</div>
-    <div class="card"><h3>Giá bán theo tháng · top ${top6.length} khách theo SL</h3><p class="hint">Nét đứt tím = Net FCA bảng giá. Nét chấm = nối qua tháng không mua.</p>
-     ${lineChart([...top6.map(x=>({n:cl(x.c),c:custColor(p,x.c),v:M.map((_,i)=>{const r=x.r.filter(z=>z.mi===i);return r.length?agg(r).asp:null;})})),{n:'Net FCA (bảng giá)',c:'var(--m-net)',v:plN,dash:1,w:1.6,r:2.5}],{H:260})}
-     <div class="legend">${top6.map(x=>`<span>${sw(custColor(p,x.c))}${esc(cl(x.c))}</span>`).join('')}<span>${sw('var(--m-net)',1)}Net FCA</span></div></div>
-   </div>
-   <div class="card"><h3>Hiệu quả kinh doanh theo khách hàng</h3><p class="hint">Bấm tiêu đề có ▼ để sắp xếp. Net FCA của NKD lấy theo bảng giá tháng bán (FCA − rebate mặc định); BB/PMD theo PO bundle.</p>
-    <div class="tbl-wrap"><table class="t num"><thead><tr><th>#</th><th style="text-align:left">Khách hàng</th>${th('q','SL bán')}<th>SL TB/tháng</th><th>Doanh thu</th>${th('asp','Giá bán')}<th>Tỷ trọng</th><th>Rebate</th><th>Net FCA</th>${th('cu','Lãi/máy')}${th('contrib','Lãi đóng góp')}<th>Biên</th></tr></thead><tbody>
-     ${list.map((x,i)=>{const a=x.a;return `<tr><td><span class="rk ${i===0?'top':''}">${i+1}</span></td><td style="text-align:left"><i class="cdot" style="background:${custColor(p,x.c)}"></i> ${esc(cl(x.c))} <span class="badge">${{WS:'Wholesales',B2B:'B2B',B2C:'B2C'}[chGroup(x.c)]}</span></td><td><b>${fmt(a.q)}</b></td><td>${fmt(a.q/nm_,2)}</td><td>${usd(a.rev,0)}</td><td>${usd(a.asp)}</td><td>${pct(a.q/A.q,0)}</td><td>${usd(a.reb)}</td><td>${usd(a.net)}</td><td class="${cls(a.cu)}"><b>${sgn(a.cu)}</b></td><td class="${cls(a.contrib)}">${sgn(a.contrib,0)}</td><td>${pct(a.margin,1)}</td></tr>`;}).join('')}
-     <tr style="font-weight:700"><td></td><td style="text-align:left">TỔNG</td><td>${fmt(A.q)}</td><td>${fmt(A.q/nm_,2)}</td><td>${usd(A.rev,0)}</td><td>${usd(A.asp)}</td><td>100%</td><td>${usd(A.reb)}</td><td>${usd(A.net)}</td><td class="${cls(A.cu)}">${sgn(A.cu)}</td><td class="${cls(A.contrib)}">${sgn(A.contrib,0)}</td><td>${pct(A.margin,1)}</td></tr>
-    </tbody></table></div></div>`;
-  $('#page').onclick=e=>{const t=e.target.closest('[data-s]'); if(t){S3.sort=t.dataset.s; TIPS=[]; renderCompare();}};
+// =====================================================================
+// SO SÁNH KHÁCH HÀNG · dùng chung bộ lọc & dữ liệu với Dashboard sản phẩm
+// =====================================================================
+const S5={minQ:10,minAct:3,pv:'top5',sort:'rec'};
+const REC={pri:['Ưu tiên','#16A34A',0],con:['Cân nhắc','#C08A00',1],lim:['Hạn chế','#DC2626',2]};
+function cmpData(){
+  if(!s2Bodies().some(b=>b.id===S2.b)){ const f=s2Bodies()[0]; if(f){ S2.b=f.id; S2.g=''; S2.c=''; S2.sku=''; } }
+  if(S2.c){ const c0=cfgsOf(NODE[S2.b]).find(x=>x.key===S2.c); if(!c0||cfgV(c0).q===0) S2.c=''; }
+  const B=NODE[S2.b], C=S2.c?cfgsOf(B).find(x=>x.key===S2.c):null, G=s2Grp();
+  if(G&&S2.sku&&!G.skus.includes(S2.sku)) S2.sku='';
+  const rows0=C?C.rows:G?rowsOf(B).filter(r=>G.skus.includes(r.p)):rowsOf(B);
+  const rows=chRows(rows0).filter(r=>!S2.sku||r.p===S2.sku), A=agg(rows);
+  const RM=M.slice(-3), act=M.filter(m=>rows.some(r=>r.m===m));            // 3 tháng gần nhất của kỳ
+  const RW=act.slice(-3);                                                   // 3 tháng gần nhất có bán của mã
+  const CU=Object.entries(byKey(rows,r=>r.c)).map(([c,rs])=>{ const a=agg(rs), rr=rs.filter(r=>RW.includes(r.m)), ar=rr.length?agg(rr):null, n=mkNode(rs);
+    const months=new Set(rs.map(r=>r.m)).size, cuR=ar&&ar.nq?ar.cu:null, cuX=cuR??a.cu;
+    let rec='con'; if((cuX!=null&&cuX<0)||(a.cu!=null&&a.cu<0&&(cuR==null||cuR<0))) rec='lim';
+    else if(cuR!=null&&cuR>0&&(A.cu==null||cuR>=A.cu)&&a.q>=S5.minQ&&months>=S5.minAct) rec='pri';
+    return {c,n:cl(c),rs,a,ar,cuR,months,ts:n.ts,qm:a.q/6,low:a.q<S5.minQ,rec,ch:chGroup(c)}; });
+  let k=0; CU.sort((a,b)=>b.a.q-a.a.q).forEach(x=>{ x.col=x.c==='PRINT MACHINERY DIGITAL PTE LTD'?YEL:x.c==='BEST BUY COMPANY'?INK:(k<CPAL.length?CPAL[k++]:'#9CA3AF'); });
+  return {B,C,G,rows,A,CU,RW};
 }
-function side3(){ return `<div class="ctl"><h4>So sánh</h4>${prodPicker('p3',S3.p)}
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><div><div class="fl">Từ</div><select id="s3f">${ML.map((m,i)=>`<option value="${i}" ${i===S3.from?'selected':''}>${m}/26</option>`).join('')}</select></div><div><div class="fl">Đến</div><select id="s3t">${ML.map((m,i)=>`<option value="${i}" ${i===S3.to?'selected':''}>${m}/26</option>`).join('')}</select></div></div>
-  <div class="fl">Kênh bán (tích chọn 1 hoặc nhiều)</div>${chBox('s3chs',S3.chs)}</div>`; }
-function side3Events(){ bindPicker('p3',k=>S3.p=k);
-  const rng=()=>{let a=+$('#s3f').value,b=+$('#s3t').value; if(a>b)[a,b]=[b,a]; S3.from=a;S3.to=b; route();}; $('#s3f').onchange=rng; $('#s3t').onchange=rng;
-  $('#s3chs').onclick=e=>{const b=e.target.closest('[data-ch]'); if(!b) return; const k=b.dataset.ch; if(S3.chs.has(k)){ if(S3.chs.size>1) S3.chs.delete(k); } else S3.chs.add(k); route();}; }
+function cmpScatter(CU,A){
+  const pts=CU.filter(x=>(x.cuR??x.a.cu)!=null); if(!pts.length) return '<div class="empty">Không có dữ liệu</div>';
+  const W=760,H=360,pl=70,pr=24,pt=24,pb=44, mx=Math.sqrt(Math.max(...pts.map(x=>x.qm),1)); let lo=Math.min(0,...pts.map(x=>x.cuR??x.a.cu)), hi=Math.max(0,...pts.map(x=>x.cuR??x.a.cu)); const pd=(hi-lo||10)*.12; lo-=pd; hi+=pd;
+  const tk=niceTicks(lo,hi,6); lo=tk[0]; hi=tk[tk.length-1];
+  const x=q=>pl+Math.sqrt(q)/mx*(W-pl-pr), y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb); let g='';
+  g+=`<rect x="${pl}" y="${y(0)}" width="${W-pl-pr}" height="${Math.max(0,H-pb-y(0))}" fill="var(--crit)" opacity=".06"/>`;
+  if(A.cu!=null) g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(A.cu)}" y2="${y(A.cu)}" stroke="#16A34A" stroke-dasharray="6 5" stroke-width="1.5"/><text x="${W-pr-4}" y="${y(A.cu)-6}" text-anchor="end" class="ax" style="fill:#16A34A;font-weight:700">BQ ${sgn(A.cu)}/máy</text>`;
+  tk.forEach(v=>g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${Math.abs(v)<1e-9?'var(--text-2)':'var(--grid)'}"/><text x="${pl-10}" y="${y(v)+4}" text-anchor="end" class="ax">${sgn(v,0)}</text>`);
+  [1,2,5,10,20,50,100,200].filter(q=>Math.sqrt(q)<=mx*1.02).forEach(q=>g+=`<line x1="${x(q)}" x2="${x(q)}" y1="${pt}" y2="${H-pb}" stroke="var(--grid)"/><text x="${x(q)}" y="${H-pb+16}" text-anchor="middle" class="ax">${q}</text>`);
+  g+=`<text x="${(pl+W-pr)/2}" y="${H-8}" text-anchor="middle" class="ax">Sức mua · SL trung bình / tháng →</text><text x="${W-pr-6}" y="${H-pb-8}" text-anchor="end" class="ax" style="fill:var(--crit-text);font-weight:700">Vùng lỗ</text>`;
+  const placed=[]; [...pts].sort((a,b)=>a.a.q-b.a.q).forEach(p=>{ const v=p.cuR??p.a.cu, cx=x(p.qm), cy=y(v), r=Math.max(7,Math.min(18,4+Math.sqrt(p.a.q)*0.8));
+    g+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${REC[p.rec][1]}" fill-opacity="${p.low?.35:.85}" stroke="${p.col}" stroke-width="3" style="cursor:pointer" data-cc2="${esc(p.c)}" data-t="${tid(`<b class=h>${esc(p.n)}</b><div class=row><span>Đề xuất</span><b style="color:${REC[p.rec][1]}">${REC[p.rec][0]}${p.low?' · ít dữ liệu':''}</b></div><div class=row><span>Lãi/máy gần nhất</span><b class="${cls(p.cuR)}">${p.cuR==null?'–':sgn(p.cuR)}</b></div><div class=row><span>Lãi/máy 6 tháng</span><span>${sgn(p.a.cu)}</span></div><div class=row><span>SL 6 tháng</span><span>${fmt(p.a.q)} máy · ${p.months}/6 tháng</span></div>`)}"/>`;
+    let ty=cy-r-6; const w=p.n.length*7; for(let k=0;k<5&&placed.some(q=>Math.abs(q.x-cx)<(w+q.w)/2&&Math.abs(q.y-ty)<15);k++) ty-=15; placed.push({x:cx,y:ty,w});
+    g+=`<text x="${Math.min(W-pr-w/2,Math.max(pl+w/2,cx))}" y="${ty}" text-anchor="middle" class="vl" style="font-size:12.5px">${esc(p.n)}</text>`; });
+  return `<svg class="bigc" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Sức mua và lãi/máy theo khách">${g}</svg>`;
+}
+function renderCompare(){
+  const {B,C,G,rows,A,CU,RW}=cmpData();
+  const ord={rec:(a,b)=>REC[a.rec][2]-REC[b.rec][2]||(a.low-b.low)||((b.cuR??b.a.cu??-1e9)-(a.cuR??a.a.cu??-1e9)),cu:(a,b)=>(b.cuR??-1e9)-(a.cuR??-1e9),q:(a,b)=>b.a.q-a.a.q,contrib:(a,b)=>(b.a.contrib??-1e12)-(a.a.contrib??-1e12)};
+  const L=[...CU].sort(ord[S5.sort]||ord.rec), cnt=k=>CU.filter(x=>x.rec===k).length;
+  const pri=L.filter(x=>x.rec==='pri'), big=[...CU].sort((a,b)=>b.a.q-a.a.q).slice(0,2), lim=L.filter(x=>x.rec==='lim'&&!x.low);
+  const ins=[]; if(pri.length) ins.push(`Ưu tiên giao cho <b>${pri.slice(0,3).map(x=>esc(x.n)).join(', ')}</b> (lãi/máy gần nhất ${pri.slice(0,3).map(x=>sgn(x.cuR)).join(' / ')}, tổng sức mua ~${fmt(pri.reduce((s,x)=>s+x.qm,0),0)} máy/tháng).`);
+  if(big.length) ins.push(`Phần lớn hàng đang qua <b>${big.map(x=>esc(x.n)).join(', ')}</b> (${pct(A.q?big.reduce((s,x)=>s+x.a.q,0)/A.q:null,0)} SL), lãi/máy gần nhất ${big.map(x=>x.cuR==null?'–':sgn(x.cuR)).join(' / ')}.`);
+  if(lim.length) ins.push(`Hạn chế / cần đàm phán lại FCA–rebate với <b>${lim.slice(0,3).map(x=>esc(x.n)).join(', ')}</b> (đang lỗ).`);
+  const showC=(S5.pv==='all'?CU:CU.slice(0,5));
+  const ser=showC.map(x=>({n:x.n,c:x.col,v:M.map((_,i)=>{const z=x.rs.filter(r=>r.mi===i); const a=z.length?agg(z):null; return a&&a.nq?a.cu:null;}),lab:x.a.q>=S5.minQ||showC.length<=2?'last':'none',pfill:x.col,below:false}));
+  const cL=bigChart(ML.map(l=>l+'/26'),ser,{zero:true,fy:v=>sgn(v,0),fl:v=>sgn(v,0),keys:M});
+  const rl=RW.length?RW.map(m=>mLab(m)).join('–'):'–';
+  $('#page').innerHTML=prodBar()+`<div class="ph"><div><div class="eyebrow">SO SÁNH KHÁCH HÀNG · ${B.syn?'NGOÀI TOP 10':'TOP 10 · HẠNG '+B.rank} · NÊN GIAO HÀNG CHO AI</div><h1>${esc(B.syn?B.code:B.model+' · '+B.code)}</h1>
+     <p class="sub">${C?`Cấu hình: <b>${esc(C.code)} | ${esc(C.name)}</b> — so các khách mua đúng cấu hình này.`:G?`Sản phẩm: <b>${esc(G.lab)}</b> — lãi tính trên mỗi body bán ra, gộp mọi cấu hình.`:`Tất cả cấu hình — lãi tính trên mỗi body bán ra, gộp mọi cấu hình khách đã mua.`} Số thực tế trên đơn (cùng nguồn Dashboard sản phẩm). “Gần nhất” = ${rl}.</p></div></div>
+   <div class="grid kpis">
+    <div class="card kpi hl"><div class="l">Khách đã mua</div><div class="v num">${CU.length}</div><div class="s">${CHG.map(g=>CU.filter(x=>x.ch===g[0]).length+' '+g[1]).join(' · ')}</div></div>
+    <div class="card kpi"><div class="l">SL · lãi/máy bình quân</div><div class="v num">${fmt(A.q)} · <span class="${cls(A.cu)}">${sgn(A.cu)}</span></div><div class="s">mốc so sánh · lãi tổng ${sgn(A.contrib,0)}</div></div>
+    <div class="card kpi" data-recf="pri" role="button" tabindex="0"><div class="l"><i class="sd good"></i>Ưu tiên</div><div class="v num">${cnt('pri')}</div><div class="s">${fmt(CU.filter(x=>x.rec==='pri').reduce((s,x)=>s+x.qm,0),0)} máy/tháng sức mua</div></div>
+    <div class="card kpi" data-recf="con" role="button" tabindex="0"><div class="l"><i class="sd mid"></i>Cân nhắc</div><div class="v num">${cnt('con')}</div><div class="s">${CU.filter(x=>x.rec==='con'&&x.low).length} khách ít dữ liệu</div></div>
+    <div class="card kpi" data-recf="lim" role="button" tabindex="0"><div class="l"><i class="sd bad"></i>Hạn chế</div><div class="v num">${cnt('lim')}</div><div class="s">lỗ ${usd(-CU.filter(x=>x.rec==='lim').reduce((s,x)=>s+Math.min(0,x.a.contrib||0),0),0)}</div></div>
+   </div>
+   ${ins.length?`<div class="card" style="display:flex;gap:12px;align-items:flex-start;margin-bottom:16px"><span class="star">★</span><div style="line-height:1.7">${ins.join('<br>')}</div><button type="button" class="btn" id="goAlloc" style="margin-left:auto;white-space:nowrap">Mô phỏng phân bổ →</button></div>`:''}
+   <div class="pgrid">
+     <div class="card pc"><h3 class="ct">Bản đồ khách hàng</h3><p class="cs">Trục ngang = sức mua (SL TB/tháng) · trục dọc = lãi/máy gần nhất · màu = đề xuất (xanh ưu tiên · vàng cân nhắc · đỏ hạn chế) · viền = màu khách · chấm nhạt = ít dữ liệu. Nét đứt xanh = lãi/máy bình quân.</p>${cmpScatter(CU,A)}</div>
+     <div class="card pc"><div class="ch"><h3 class="ct">Lãi / máy theo tháng theo khách</h3><div class="seg2" id="c5pv">${[['top5','Top 5'],['all','Toàn bộ']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S5.pv===v}">${l}</button>`).join('')}</div></div>
+       <p class="cs">Đang vẽ ${showC.length}/${CU.length} khách${S5.pv==='all'?'':' mua nhiều nhất'} · cùng màu khách như Dashboard sản phẩm.</p>${cL}${legendBig(showC.map(x=>[x.n,x.col,1]))}</div>
+   </div>
+   <div class="card pc"><div class="ch"><h3 class="ct">Nên ưu tiên giao cho ai?</h3>
+       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="cs" style="margin:0">Sắp xếp <select id="c5s">${[['rec','Theo đề xuất'],['cu','Lãi/máy gần nhất'],['q','SL nhiều nhất'],['contrib','Lãi đóng góp']].map(([v,l])=>`<option value="${v}" ${S5.sort===v?'selected':''}>${l}</option>`).join('')}</select></label>
+       <label class="cs" style="margin:0">SL tối thiểu <select id="c5q">${[5,10,20,50].map(v=>`<option ${S5.minQ===v?'selected':''}>${v}</option>`).join('')}</select></label>
+       <label class="cs" style="margin:0">Số tháng mua ≥ <select id="c5a">${[1,2,3,4].map(v=>`<option ${S5.minAct===v?'selected':''}>${v}</option>`).join('')}</select></label></div></div>
+     <p class="cs">Ưu tiên = lãi/máy gần nhất dương và ≥ bình quân, SL ≥ ${S5.minQ}, mua ≥ ${S5.minAct}/6 tháng · Hạn chế = đang lỗ · còn lại Cân nhắc. Bấm tên khách để mở Dashboard sản phẩm lọc theo khách đó.</p>
+     <div class="tbl-wrap"><table class="t num tbig"><thead><tr><th>#</th><th style="text-align:left">Khách hàng</th><th style="text-align:left">Kênh</th><th>Đề xuất</th><th>Lãi/máy gần nhất</th><th>Lãi/máy 6T</th><th>Sức mua (máy/tháng)</th><th>Tháng có mua</th><th>Xu hướng</th><th>SL 6T</th><th>Giá bán BQ</th><th>Net FCA BQ</th><th>Lãi đóng góp</th></tr></thead><tbody>
+     ${L.filter(x=>!S5.rf||x.rec===S5.rf).map((x,i)=>`<tr><td>${i+1}</td><td style="text-align:left;white-space:nowrap"><i class="cdot" style="background:${x.col}"></i> <u class="lnk" data-cc2="${esc(x.c)}">${esc(x.n)}</u>${x.low?' <span class="badge">ít dữ liệu</span>':''}</td><td style="text-align:left">${CHG.find(g=>g[0]===x.ch)[1]}</td>
+       <td><span class="recb" style="--rc:${REC[x.rec][1]}">${REC[x.rec][0]}</span></td><td class="${cls(x.cuR)}"><b>${x.cuR==null?'–':sgn(x.cuR)}</b></td><td class="${cls(x.a.cu)}">${sgn(x.a.cu)}</td><td>${fmt(x.qm,1)}</td><td>${x.months}/6</td>
+       <td>${spark([{v:M.map((_,i)=>{const z=x.rs.filter(r=>r.mi===i); const a=z.length?agg(z):null; return a&&a.nq?a.cu:null;}),c:x.ts==='bad'?'var(--crit)':x.ts==='good'?'var(--good)':'#c99a00'}],{w:70,h:22})}</td>
+       <td>${fmt(x.a.q)}</td><td>${usd(x.a.aspN??x.a.asp)}</td><td>${usd(x.a.net)}</td><td class="${cls(x.a.contrib)}"><b>${sgn(x.a.contrib,0)}</b></td></tr>`).join('')||'<tr><td colspan="13" class="muted">Không có khách</td></tr>'}</tbody></table></div>
+     ${S5.rf?`<button type="button" class="fpill" id="c5rf">Đang lọc: ${REC[S5.rf][0]} ✕</button>`:''}</div>`;
+}
+function cmpEvents(){
+  side2Events();
+  $('#p2chs').onclick=e=>{const b=e.target.closest('[data-ch]'); if(!b) return; const k=b.dataset.ch; if(S2.chs.has(k)){ if(S2.chs.size>1) S2.chs.delete(k); } else S2.chs.add(k); keepY(route);};
+  $('#c5pv').onclick=e=>{const b=e.target.closest('button'); if(b){S5.pv=b.dataset.v; keepY(route);}};
+  $('#c5s').onchange=e=>{S5.sort=e.target.value; keepY(route);};
+  $('#c5q').onchange=e=>{S5.minQ=+e.target.value; keepY(route);};
+  $('#c5a').onchange=e=>{S5.minAct=+e.target.value; keepY(route);};
+  document.querySelectorAll('[data-recf]').forEach(el=>el.onclick=()=>{ S5.rf=S5.rf===el.dataset.recf?'':el.dataset.recf; keepY(route); });
+  $('#c5rf')&&($('#c5rf').onclick=()=>{S5.rf=''; keepY(route);});
+  document.querySelectorAll('#page [data-cc2]').forEach(el=>el.onclick=()=>{ S2.ck=S2.b+'|'+S2.g+'|'+S2.c; S2.cf=new Set([el.dataset.cc2]); location.hash='#product'; });
+  const ga=$('#goAlloc'); if(ga) ga.onclick=()=>{ const rs=cmpData().rows, q={}; rs.forEach(r=>q[r.p]=(q[r.p]||0)+r.q); const p=Object.keys(q).sort((a,b)=>q[b]-q[a])[0]; if(p){ initAlloc(p); location.hash='#alloc'; } };
+}
 
-// =====================================================================
-// PAGE 4 · TỐI ƯU PHÂN BỔ
-// =====================================================================
 const S4={p:null,month:D.scen.month,avail:0,gross:0,rows:[]};
 function lastFor(p,c){ const r=SALES.filter(s=>s.p===p&&s.c===c).sort((a,b)=>b.m.localeCompare(a.m)); if(!r.length) return null; const rr=r.filter(x=>x.m===r[0].m); const a=agg(rr); return {price:a.asp,reb:a.reb,acc:rr[0].acc||0}; }
 const PQc=(p,c)=>SALES.filter(s=>s.p===p&&s.c===c).reduce((a,s)=>a+s.q,0);
@@ -1133,7 +1180,7 @@ function side6Events(){
 // =====================================================================
 // router & shell
 // =====================================================================
-const PAGES={top10:[renderTop10,side1,side1Events,top10Events],product:[renderProduct,side2,side2Events],compare:[renderCompare,side3,side3Events],
+const PAGES={top10:[renderTop10,side1,side1Events,top10Events],product:[renderProduct,side2,side2Events],compare:[renderCompare,side2,cmpEvents],
   alloc:[()=>{if(S4.p==null)initAlloc(PN[D.scen.p]?D.scen.p:PROD[0]);renderAlloc();},side4,side4Events]};
 function groupCtl(){ document.querySelectorAll('#sideCtl .ctl').forEach(ctl=>{ const kids=[...ctl.children], out=[];
   for(let i=0;i<kids.length;i++){ const el=kids[i]; if(el.tagName==='H4') continue;
