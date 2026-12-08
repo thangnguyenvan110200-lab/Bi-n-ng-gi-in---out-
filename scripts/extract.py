@@ -109,7 +109,7 @@ for i, r in enumerate(top):
     for x in sales:
         if x['p'] not in codes or x['c'] != key: continue
         ok = (x['sig'] is None) if skusale else (x['sig'] is not None and _acc(x['sig']) == sig)
-        if ok: qm[MONTHS.index(x['m'])] += x['q']
+        if ok: qm[MONTHS.index(x['m'])] += x['q']; x['tk'] = i
     if sum(qm) != (r['q'] or 0): print('qty mismatch', r['label'][:60], r['who'], r['q'], qm, file=sys.stderr)
     r['qm'] = [q or None for q in qm]
 
