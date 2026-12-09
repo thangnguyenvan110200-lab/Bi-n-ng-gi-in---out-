@@ -1,5 +1,6 @@
 # VI -> EN phrase dictionary for the dashboard (applied longest-first on rendered text)
 D = [
+("Sửa cột “Có sẵn” để thử số máy khác.","Edit “Available” to try other quantities."),
 ("Theo file Allocation Plan: Tổng có để bán (TotalPlanQty) = Tồn đầu kỳ + Hàng mới. Chênh lệch = Tổng có để bán − SL bán trong tháng (xanh = còn dư, đỏ = bán nhiều hơn số có theo kế hoạch — thường do hàng tháng trước về/xuất hoá đơn trễ).","Per the Allocation Plan file: Total available (TotalPlanQty) = Opening stock + New allocation. Gap = Total available − units sold in the month (green = surplus, red = sold more than planned — usually prior-month goods arriving/invoiced late)."),
 ("SL bán chỉ tính các SKU có trong file phân bổ","Units sold count only SKUs in the allocation file"),("không tính","excluding"),
 ("Có sẵn mặc định = Tổng có để bán trong file Allocation Plan (TotalPlanQty = tồn đầu kỳ + hàng mới; Allocation_Inputs nếu có).","Default available = total available in the Allocation Plan file (TotalPlanQty = opening stock + new allocation; Allocation_Inputs if present)."),
