@@ -356,6 +356,7 @@ aside.side{position:sticky!important;top:0;height:auto!important;width:auto!impo
 #aiT input{width:84px;height:30px;border:1px solid var(--line);border-radius:8px;padding:0 6px;text-align:right;font:inherit;font-size:13px;background:var(--surface);color:var(--text)}
 .star{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#F5C400;color:#191919;font-weight:900;flex:none}
 
+.dtag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;border:1.5px solid var(--c);white-space:nowrap}.dbest{background:#F0FDF4}#d7B input{width:62px}#d7B input.edited{border-color:#2563EB}.dsub>td{background:#FAFAFA;padding:6px 10px 12px 28px!important}.dsub input{width:80px}.caret{color:var(--muted);display:inline-block;width:12px}
 .skr{cursor:pointer}.skr:hover td{background:#F8FAFC}.skr[aria-selected="true"] td{background:#FFF8D6}.skr[aria-selected="true"] td:first-child{box-shadow:inset 3px 0 #F5C400}#skT input{width:80px}.amix{white-space:nowrap}.amix small{color:var(--muted)}
 .recb{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;color:var(--rc);background:color-mix(in srgb,var(--rc) 13%,var(--surface));border:1.5px solid var(--rc)} [data-recf]{cursor:pointer} [data-recf]:hover{outline:2px solid var(--line)}
 .chbox{display:flex;gap:6px;flex-wrap:wrap}
@@ -383,6 +384,7 @@ aside.side{position:sticky!important;top:0;height:auto!important;width:auto!impo
     <a href="#product" data-p="product"><span class="i">◎</span>Dashboard sản phẩm</a>
     <a href="#compare" data-p="compare"><span class="i">⇄</span>So sánh khách hàng</a>
     <a href="#alloc" data-p="alloc"><span class="i">⚖</span>Tối ưu phân bổ</a>
+    <a href="#dec" data-p="dec"><span class="i">▣</span>Allocation T12 &amp; hàng Thái</a>
   </nav>
   <div id="sideCtl"></div>
   <div class="sfoot"><div id="dataInfo"></div><div><div class="seg langseg" id="langSeg" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-l="vi">VI</button><button type="button" data-l="en">EN</button></div></div></div>
@@ -1145,6 +1147,93 @@ function initAlloc(p){ S2.sku=p; S4.month=null; }
 
 
 // =====================================================================
+// PAGE · ALLOCATION T12 & HÀNG TỒN THÁI LAN
+// =====================================================================
+const S7={tm:5,ov:{},sp:{},open:new Set()};
+const DKEY={PMD:'PRINT MACHINERY DIGITAL PTE LTD',BB:'BEST BUY COMPANY'}, DGS=['PMD','BB','NKD'], DCOL={PMD:YEL,BB:INK,NKD:'#2563EB'};
+const dIn=(k,c)=>k==='NKD'?(CUST[c]?.grp==='NKD'):c===DKEY[k];
+function dEcon(p,k,fca){
+  const rs=SALES.filter(r=>r.p===p&&dIn(k,r.c)); const o=S7.ov[p+'|'+k]||{};
+  const ms=[...new Set(rs.map(r=>r.m))].sort(), RW=ms.slice(-3), rr=rs.filter(r=>RW.includes(r.m)), wc=rr.filter(r=>r.n!=null);
+  const byM={}; rs.forEach(r=>byM[r.m]=(byM[r.m]||0)+r.q); const cap=Math.max(0,...Object.values(byM)), q6=rs.reduce((t,r)=>t+r.q,0);
+  const pl=D.plist[p]||{}, plm=Object.keys(pl).sort().pop(), PLr=plm?pl[plm][1]:0;
+  let price=null,reb=PLr||0,acc=0,src='';
+  if(wc.length){ const q=wc.reduce((t,r)=>t+r.q,0); price=wc.reduce((t,r)=>t+r.rev,0)/q; reb=wc.reduce((t,r)=>t+(r.rb||0)*r.q,0)/q; acc=wc.reduce((t,r)=>t+(r.acc||0)*r.q,0)/q; src=`${RW.map(mLab).join(', ')} · ${fmt(q)} máy`; }
+  else if(rr.length){ const q=rr.reduce((t,r)=>t+r.q,0); price=rr.reduce((t,r)=>t+r.rev,0)/q; src=`${RW.map(mLab).join(', ')} · ${fmt(q)} máy · rebate theo bảng giá`; }
+  if(o.price!=null) price=o.price; if(o.reb!=null) reb=o.reb;
+  const net=fca+acc-reb, cu=price!=null?price-net:null;
+  return {k,price,reb,acc,net,cu,cap,q6,src,has:price!=null,edited:o.price!=null||o.reb!=null};
+}
+function dSuggest(qty,E,cur){ // 1) khách lãi/máy > 0, cao trước, tối đa sức mua 1 tháng cao nhất · 2) khách chưa có giá giữ SL như cách chia hiện tại · 3) còn lại: khách lãi cao nhất còn sức mua, rồi theo cách chia hiện tại
+  const out={PMD:0,BB:0,NKD:0}; let left=qty; const give=(k,m)=>{ m=Math.max(0,Math.min(left,m)); out[k]+=m; left-=m; };
+  const kn=E.filter(e=>e.cu!=null).sort((a,b)=>b.cu-a.cu);
+  kn.filter(e=>e.cu>0).forEach(e=>give(e.k,e.cap||0));
+  E.filter(e=>e.cu==null).forEach(e=>give(e.k,cur[e.k]||0));
+  kn.filter(e=>e.cu<=0).forEach(e=>give(e.k,(e.cap||0)));
+  if(left>0){ const ct=DGS.reduce((t,k)=>t+(cur[k]||0),0); DGS.forEach(k=>give(k,ct?Math.round(left*(cur[k]||0)/ct):0)); if(left>0) give(kn[0]?.k||DGS.find(k=>cur[k])||'PMD',left); }
+  return out; }
+const dProf=(sp,E)=>DGS.reduce((t,k)=>{const e=E.find(x=>x.k===k); return t+(+sp[k]||0)*(e&&e.cu!=null?e.cu:0);},0);
+function renderDec(){
+  const X=D.dec; if(!X){ $('#page').innerHTML='<div class="empty">Chưa có dữ liệu</div>'; return; }
+  const tm=(+S7.tm||0)/100;
+  // A: allocation tháng 12
+  const A=X.rows.map(r=>{ const E=DGS.map(k=>dEcon(r.p,k,r.fca||0)); const bc=r.by_customer||{}; const prof=DGS.reduce((t,k)=>{const e=E.find(x=>x.k===k); return t+((bc[k]?.qty)||0)*(e.cu??0);},0);
+    const miss=DGS.filter(k=>(bc[k]?.qty)&&E.find(x=>x.k===k).cu==null); return {...r,E,prof,un:(r.alloc||0)-(r.assigned_qty||0),miss}; });
+  const tA={po:0,al:0,amt:0,prof:0,mv:0}; A.forEach(r=>{tA.po+=r.po;tA.al+=r.alloc;tA.amt+=DGS.reduce((t,k)=>t+(r.by_customer?.[k]?.amount||0),0);tA.prof+=r.prof;tA.mv+=r.missing_value;});
+  // B: hàng Thái
+  const B=X.thailand_stock.rows.map(r=>{ const E=DGS.map(k=>dEcon(r.p,k,r.fca)); const cur={PMD:0,BB:0,NKD:0}; Object.entries(r.by_customer).forEach(([k,v])=>cur[k]=v.qty);
+    const sp=S7.sp[r.p]||cur, sug=dSuggest(r.qty,E,cur), pc=dProf(sp,E), ps=dProf(sug,E); return {...r,E,cur,sp,sug,pc,ps,edited:!!S7.sp[r.p]}; });
+  const tB={amt:0,pc:0,ps:0}; B.forEach(r=>{tB.amt+=r.qty*r.fca;tB.pc+=r.pc;tB.ps+=r.ps;});
+  const T=X.if_confirmed;
+  const cuC=(e)=>e.cu==null?'<span class="muted">chưa bán</span>':`<b class="${cls(e.cu)}">${sgn(e.cu)}</b>`;
+  const spl=(o)=>DGS.filter(k=>o[k]).map(k=>`<span class="dtag" style="--c:${DCOL[k]}">${k} ${fmt(o[k])}</span>`).join(' ')||'–';
+  const tipE=(r,e)=>tid(`<b class=h>${esc(r.name)} · ${e.k}</b>${e.has?`<div class=row><span>Giá bán TB</span><b>${usd(e.price)}</b></div><div class=row><span>FCA</span><span>${usd(r.fca||0)}</span></div><div class=row><span>+ Phụ kiện kèm</span><span>${usd(e.acc)}</span></div><div class=row><span>− Rebate</span><span>${usd(e.reb)}</span></div><div class=row><span>Giá vốn (hòa vốn)</span><b>${usd(e.net)}</b></div><div class=row><span>Lãi/máy</span><b class="${cls(e.cu)}">${sgn(e.cu)}</b></div><div class=row><span>Nguồn</span><span>${esc(e.src)}</span></div>`:'<div>Khách chưa mua mã này trong 6 tháng</div>'}`);
+  $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">THÁNG 12/2026 · PO VHE · NIKON CẤP · HÀNG TỒN THÁI LAN</div><h1>Allocation T12 &amp; hàng Thái Lan</h1>
+   <p class="sub">Lãi/máy = giá bán bình quân 3 tháng gần nhất của từng khách cho mã đó − (FCA + phụ kiện kèm − rebate). Khách: PMD, BB, NKD (tất cả khách trong nước). Rê chuột vào ô lãi để xem cách tính.</p></div></div>
+   <div class="grid kpis">
+    <div class="card kpi"><div class="l">Hãng cấp T12 · chắc chắn có</div><div class="v num">${kusd(X.totals.secured)}</div><div class="s">lãi dự kiến <b class="${cls(tA.prof)}">${sgn(tA.prof,0)}</b></div></div>
+    <div class="card kpi"><div class="l">Thiếu so với PO</div><div class="v num neg">${kusd(X.totals.missing)}</div><div class="s">PO ${fmt(tA.po)} · hãng cấp ${fmt(tA.al)}</div></div>
+    <div class="card kpi"><div class="l">Hàng Thái Lan</div><div class="v num">${kusd(tB.amt)}</div><div class="s">lãi theo cách chia hiện tại <b class="${cls(tB.pc)}">${sgn(tB.pc,0)}</b></div></div>
+    <div class="card kpi hl"><div class="l">Tổng nếu chốt cả hai</div><div class="v num">${kusd(T.total)}</div><div class="s">lãi dự kiến <b>${sgn(tA.prof+tB.pc,0)}</b></div></div>
+    <div class="card kpi"><div class="l">Lãi thêm nếu chia hàng Thái theo đề xuất</div><div class="v num ${cls(tB.ps-tB.pc)}">${sgn(tB.ps-tB.pc,0)}</div><div class="s">đề xuất ${sgn(tB.ps,0)} so với ${sgn(tB.pc,0)}</div></div>
+   </div>
+   <div class="card pc"><h3 class="ct">Hàng tồn Thái Lan · chia cho ai lời hơn</h3>
+    <p class="cs">Đề xuất = ưu tiên khách có lãi/máy cao nhất, mỗi khách không quá sức mua cao nhất 1 tháng trong 6 tháng qua; khách chưa từng mua mã đó (chưa có giá) giữ nguyên số đang chia; phần còn lại theo cách chia hiện tại. Sửa ô SL để thử cách chia khác. Bấm một dòng để xem giá hòa vốn và giá nên chào.</p>
+    <div style="display:flex;gap:10px;align-items:center;margin:0 0 10px"><label class="pf" style="flex:none;flex-direction:row;align-items:center;gap:8px"><span>Biên lãi mục tiêu</span><input type="number" id="d7tm" value="${S7.tm}" step="0.5" style="width:70px"> %</label><button class="btn" type="button" id="d7all">${S7.open.size?'Thu gọn tất cả':'Mở tất cả'}</button><button class="btn" type="button" id="d7rs">Khôi phục số liệu gốc</button></div>
+    <div class="tbl-wrap"><table class="t num tbig" id="d7B"><thead><tr><th style="text-align:left">Sản phẩm</th><th>SL</th><th>FCA</th><th>Lãi/máy PMD</th><th>Lãi/máy BB</th><th>Lãi/máy NKD</th><th>SL PMD</th><th>SL BB</th><th>SL NKD</th><th>Lãi (cách chia này)</th><th style="text-align:left">Đề xuất</th><th>Lãi đề xuất</th><th>Lãi thêm</th></tr></thead><tbody>
+    ${B.map(r=>{ const best=[...r.E].filter(e=>e.cu!=null).sort((a,b)=>b.cu-a.cu)[0], op=S7.open.has(r.p), sm=DGS.reduce((t,k)=>t+(+r.sp[k]||0),0);
+      return `<tr class="drow" data-dp="${esc(r.p)}" style="cursor:pointer"><td style="text-align:left"><span class="caret">${op?'▾':'▸'}</span> <b>${esc(r.name)}</b><div class="muted" style="font-size:11px">${esc(r.p||'')}</div></td><td>${fmt(r.qty)}${sm!==r.qty?`<div class="neg" style="font-size:11px">đang chia ${fmt(sm)}</div>`:''}</td><td>${usd(r.fca)}</td>
+      ${r.E.map(e=>`<td data-t="${tipE(r,e)}" ${best&&e.k===best.k?'class="dbest"':''}>${cuC(e)}</td>`).join('')}
+      ${DGS.map(k=>`<td><input type="number" min="0" data-sp="${esc(r.p)}" data-k="${k}" value="${+r.sp[k]||0}" class="${r.edited?'edited':''}"></td>`).join('')}
+      <td class="${cls(r.pc)}"><b>${sgn(r.pc,0)}</b></td><td style="text-align:left">${spl(r.sug)}</td><td class="${cls(r.ps)}">${sgn(r.ps,0)}</td><td class="${cls(r.ps-r.pc)}"><b>${Math.round(r.ps-r.pc)?sgn(r.ps-r.pc,0):'–'}</b></td></tr>
+      ${op?`<tr class="dsub"><td colspan="13"><table class="t num"><thead><tr><th style="text-align:left">Khách</th><th>Giá bán TB</th><th>Rebate</th><th>Phụ kiện kèm</th><th>Giá hòa vốn</th><th>Giá để lãi ${fmt(S7.tm,1)}%</th><th>Lãi/máy</th><th>Sức mua (max/tháng)</th><th>Đã mua 6T</th><th style="text-align:left">Nguồn</th></tr></thead><tbody>
+        ${r.E.map(e=>`<tr><td style="text-align:left"><span class="dtag" style="--c:${DCOL[e.k]}">${e.k}</span></td><td><input type="number" step="1" data-op="${esc(r.p)}" data-k="${e.k}" data-f="price" value="${e.price!=null?Math.round(e.price):''}" placeholder="nhập giá"></td><td><input type="number" step="1" data-op="${esc(r.p)}" data-k="${e.k}" data-f="reb" value="${Math.round(e.reb)}"></td><td>${usd(e.acc)}</td><td><b>${usd(e.net)}</b></td><td><b>${usd(e.net/(1-tm))}</b>${e.price!=null?`<div style="font-size:11px" class="${e.price>=e.net/(1-tm)?'pos':'neg'}">${e.price>=e.net/(1-tm)?'giá hiện tại đạt':'giá hiện tại chưa đạt'}</div>`:''}</td><td>${cuC(e)}${e.price?`<div class="muted" style="font-size:11px">${pct(e.cu/e.price,1)}</div>`:''}</td><td>${fmt(e.cap)}</td><td>${fmt(e.q6)}</td><td style="text-align:left" class="muted">${esc(e.src||'chưa bán mã này')}${e.edited?' · <b>đã sửa</b>':''}</td></tr>`).join('')}</tbody></table></td></tr>`:''}`; }).join('')}</tbody>
+    <tfoot><tr><td style="text-align:left"><b>Tổng</b></td><td>${fmt(B.reduce((t,r)=>t+r.qty,0))}</td><td>${kusd(tB.amt)}</td><td colspan="3"></td>${DGS.map(k=>`<td><b>${fmt(B.reduce((t,r)=>t+(+r.sp[k]||0),0))}</b></td>`).join('')}<td class="${cls(tB.pc)}"><b>${sgn(tB.pc,0)}</b></td><td></td><td class="${cls(tB.ps)}"><b>${sgn(tB.ps,0)}</b></td><td class="${cls(tB.ps-tB.pc)}"><b>${sgn(tB.ps-tB.pc,0)}</b></td></tr></tfoot></table></div>
+    <p class="cs" style="margin-top:8px">Giá trị hàng theo FCA: PMD ${usd(X.thailand_stock.totals.PMD,0)} · BB ${usd(X.thailand_stock.totals.BB,0)} · tổng ${usd(X.thailand_stock.totals.total,0)} (theo cách chia anh gửi). Cột ETS chưa có ngày.</p></div>
+   <div class="card pc"><h3 class="ct">Allocation tháng 12 · PO VHE và hàng Nikon cấp</h3>
+    <p class="cs">Đơn giá = Amount ÷ Qty trong bảng anh gửi. Lãi dự kiến tính theo lãi/máy thực tế của từng khách cho mã đó.</p>
+    <div class="tbl-wrap"><table class="t num tbig"><thead><tr><th style="text-align:left">Sản phẩm</th><th>PO VHE</th><th>Nikon cấp</th><th>Thiếu / thừa</th><th>Đơn giá</th><th>PMD</th><th>BB</th><th>NKD</th><th>Chưa chia</th><th>Giá trị đã có</th><th>Lãi dự kiến</th><th>Giá trị thiếu</th></tr></thead><tbody>
+    ${A.map(r=>{ const g=r.alloc-r.po, cell=k=>{ const v=r.by_customer?.[k]; if(!v) return '<td class="muted">–</td>'; const e=r.E.find(x=>x.k===k); return `<td data-t="${tipE(r,e)}"><b>${fmt(v.qty)}</b><div style="font-size:11px">${e.cu==null?'<span class="muted">chưa bán</span>':`<span class="${cls(e.cu)}">${sgn(e.cu)}/máy</span>`}</div></td>`; };
+      const amt=DGS.reduce((t,k)=>t+(r.by_customer?.[k]?.amount||0),0);
+      return `<tr><td style="text-align:left"><b>${esc(r.name)}</b><div class="muted" style="font-size:11px">${esc(r.p)}</div></td><td>${fmt(r.po)}</td><td>${fmt(r.alloc)}</td><td class="${g<0?'neg':g>0?'pos':''}"><b>${g>0?'+':''}${fmt(g)}</b></td><td>${usd(r.fca)}</td>${DGS.map(cell).join('')}
+       <td class="${r.un>0?'neg':''}">${r.un>0?`<b>${fmt(r.un)}</b>`:'–'}</td><td>${amt?usd(amt,0):'–'}</td><td class="${cls(r.prof)}">${r.prof?sgn(r.prof,0):'–'}${r.miss.length?`<div class="muted" style="font-size:11px">${r.miss.join(', ')} chưa có giá</div>`:''}</td><td class="${r.missing_value>0?'neg':r.missing_value<0?'pos':''}">${r.missing_value?usd(-r.missing_value,0):'–'}</td></tr>`; }).join('')}</tbody>
+    <tfoot><tr><td style="text-align:left"><b>Tổng</b></td><td>${fmt(tA.po)}</td><td>${fmt(tA.al)}</td><td class="neg"><b>${fmt(tA.al-tA.po)}</b></td><td></td>${DGS.map(k=>`<td><b>${usd(X.totals[k],0)}</b></td>`).join('')}<td></td><td><b>${usd(tA.amt,0)}</b></td><td class="${cls(tA.prof)}"><b>${sgn(tA.prof,0)}</b></td><td class="neg"><b>${usd(-tA.mv,0)}</b></td></tr></tfoot></table></div>
+    <div class="card" style="display:flex;gap:12px;margin-top:12px;box-shadow:none;border:1px solid var(--line)"><span class="star">★</span><div style="line-height:1.7">
+     ${A.filter(r=>r.un>0).map(r=>`<b>${esc(r.name)}</b>: hãng cấp ${fmt(r.alloc)} nhưng mới chia ${fmt(r.assigned_qty)} → còn <b>${fmt(r.un)}</b> chưa có khách (${usd(r.un*(r.fca||0),0)}).`).join('<br>')}
+     ${A.filter(r=>r.alloc>r.po).map(r=>`<br><b>${esc(r.name)}</b>: hãng cấp dư ${fmt(r.alloc-r.po)} so với PO (${usd(-r.missing_value,0)} đang được trừ vào tổng thiếu; nếu chỉ tính phần thiếu thật thì là ${usd(A.reduce((t,x)=>t+Math.max(0,x.missing_value),0),0)}).`).join('')}</div></div></div>`;
+}
+function decEvents(){
+  const pg=$('#page');
+  pg.onclick=e=>{ if(e.target.closest('input')) return; const r=e.target.closest('.drow'); if(r){ const p=r.dataset.dp; S7.open.has(p)?S7.open.delete(p):S7.open.add(p); keepY(route); return; } };
+  $('#d7all').onclick=e=>{ e.stopPropagation(); if(S7.open.size) S7.open.clear(); else D.dec.thailand_stock.rows.forEach(r=>S7.open.add(r.p)); keepY(route); };
+  $('#d7rs').onclick=e=>{ e.stopPropagation(); S7.ov={}; S7.sp={}; keepY(route); };
+  $('#d7tm').onchange=e=>{ S7.tm=+e.target.value||0; keepY(route); };
+  pg.onchange=e=>{ const t=e.target;
+    if(t.dataset.sp){ const r=D.dec.thailand_stock.rows.find(x=>x.p===t.dataset.sp); const cur=S7.sp[r.p]||Object.fromEntries(DGS.map(k=>[k,r.by_customer[k]?.qty||0])); S7.sp[r.p]={...cur,[t.dataset.k]:Math.max(0,+t.value||0)}; keepY(route); }
+    else if(t.dataset.op){ const key=t.dataset.op+'|'+t.dataset.k; S7.ov[key]={...(S7.ov[key]||{}),[t.dataset.f]:t.value===''?null:+t.value}; keepY(route); } };
+}
+
+// =====================================================================
 // PAGE · TỔNG QUAN 6 THÁNG · MÃ CẦN QUAN TÂM (gộp Tổng quan + Bảng giá)
 // =====================================================================
 const S6={chs:new Set(['WS','B2B','B2C']),open:new Set(),g:'',st:'',minQ:20,sort:'impact',q:'',flash:null};
@@ -1271,7 +1360,7 @@ function side6Events(){
 // router & shell
 // =====================================================================
 const PAGES={top10:[renderTop10,side1,side1Events,top10Events],product:[renderProduct,side2,side2Events],compare:[renderCompare,side2,cmpEvents],
-  alloc:[renderAlloc,side2,allocEvents]};
+  alloc:[renderAlloc,side2,allocEvents],dec:[renderDec,side2,decEvents]};
 function groupCtl(){ document.querySelectorAll('#sideCtl .ctl').forEach(ctl=>{ const kids=[...ctl.children], out=[];
   for(let i=0;i<kids.length;i++){ const el=kids[i]; if(el.tagName==='H4') continue;
     if(el.classList.contains('fl')&&kids[i+1]){ const w=document.createElement('div'); w.className='fi'; w.append(el,kids[i+1]); i++; if(w.querySelector('.plist')||w.querySelector('datalist')&&false) w.classList.add('fi-list'); out.push(w); }

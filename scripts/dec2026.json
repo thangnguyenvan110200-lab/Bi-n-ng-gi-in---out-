@@ -1,0 +1,351 @@
+{
+ "month": "2026-12",
+ "source": "Bảng Demand VHE (PO) vs Allocate (Nikon) do Thắng gửi 09/12/2026",
+ "rows": [
+  {
+   "p": "VBK510NG",
+   "name": "D7500 BK SG 18-140 VR Kit",
+   "po": 200,
+   "alloc": 180,
+   "gap": -20,
+   "missing_value": 16260,
+   "by_customer": {
+    "PMD": {
+     "qty": 130,
+     "amount": 105690
+    },
+    "BB": {
+     "qty": 50,
+     "amount": 40650
+    }
+   },
+   "assigned_qty": 180,
+   "unit_price": 813.0,
+   "fca": 813.0
+  },
+  {
+   "p": "VOA170AG",
+   "name": "Digital Camera Z5II BK SG",
+   "po": 180,
+   "alloc": 40,
+   "gap": -140,
+   "missing_value": 185220,
+   "by_customer": {
+    "PMD": {
+     "qty": 40,
+     "amount": 52920
+    }
+   },
+   "assigned_qty": 40,
+   "unit_price": 1323.0,
+   "fca": 1323.0
+  },
+  {
+   "p": "VOK100XG",
+   "name": "Digital Camera Z8 BK SG 24-120f4 Kit",
+   "po": 150,
+   "alloc": 150,
+   "gap": 0,
+   "missing_value": 0,
+   "by_customer": {
+    "PMD": {
+     "qty": 150,
+     "amount": 497700
+    }
+   },
+   "assigned_qty": 150,
+   "fca": 3318.0
+  },
+  {
+   "p": "VOA120BG",
+   "name": "Z f BK SG",
+   "po": 55,
+   "alloc": 29,
+   "gap": -26,
+   "missing_value": 40014,
+   "by_customer": {
+    "NKD": {
+     "qty": 29,
+     "amount": 44631
+    }
+   },
+   "assigned_qty": 29,
+   "unit_price": 1539.0,
+   "fca": 1539.0
+  },
+  {
+   "p": "VOA123BG",
+   "name": "Z f SL SG",
+   "po": 65,
+   "alloc": 15,
+   "gap": -50,
+   "missing_value": 76950,
+   "by_customer": {
+    "NKD": {
+     "qty": 15,
+     "amount": 23085
+    }
+   },
+   "assigned_qty": 15,
+   "unit_price": 1539.0,
+   "fca": 1539.0
+  },
+  {
+   "p": "VOA130AG",
+   "name": "Digital Camera Z6III BK SG",
+   "po": 30,
+   "alloc": 40,
+   "gap": 10,
+   "missing_value": -16910,
+   "by_customer": {
+    "PMD": {
+     "qty": 40,
+     "amount": 67640
+    }
+   },
+   "assigned_qty": 40,
+   "unit_price": 1691.0,
+   "fca": 1691.0
+  },
+  {
+   "p": "VOK130ZG",
+   "name": "Digital Camera Z6III BK SG 24-120 BK KIT",
+   "po": 150,
+   "alloc": 150,
+   "gap": 0,
+   "missing_value": 0,
+   "by_customer": {
+    "PMD": {
+     "qty": 150,
+     "amount": 353700
+    }
+   },
+   "assigned_qty": 150,
+   "fca": 2358.0
+  },
+  {
+   "p": "VOK150UG",
+   "name": "Z50II BK SG 16-50 KIT",
+   "po": 27,
+   "alloc": 23,
+   "gap": -4,
+   "missing_value": 3784,
+   "by_customer": {
+    "NKD": {
+     "qty": 23,
+     "amount": 21758
+    }
+   },
+   "assigned_qty": 23,
+   "unit_price": 946.0,
+   "fca": 946.0
+  },
+  {
+   "p": "VOK110RG",
+   "name": "Z 30 BK SG 16-50 KIT",
+   "po": 30,
+   "alloc": 30,
+   "gap": 0,
+   "missing_value": 0,
+   "by_customer": {
+    "NKD": {
+     "qty": 30,
+     "amount": 19890
+    }
+   },
+   "assigned_qty": 30,
+   "fca": 663.0
+  },
+  {
+   "p": "VQA170GA",
+   "name": "P1100 BK SG",
+   "po": 200,
+   "alloc": 36,
+   "gap": -164,
+   "missing_value": 127264,
+   "by_customer": {
+    "PMD": {
+     "qty": 33,
+     "amount": 25608
+    }
+   },
+   "assigned_qty": 33,
+   "unit_price": 776.0,
+   "fca": 776.0
+  },
+  {
+   "p": "JMA905DC",
+   "name": "MOUNT ADAPTER FTZ II",
+   "po": 2000,
+   "alloc": 1500,
+   "gap": -500,
+   "missing_value": 20000,
+   "by_customer": {},
+   "assigned_qty": 0,
+   "unit_price": 40.0,
+   "fca": 40.0
+  },
+  {
+   "p": "JMA720DA",
+   "name": "NIKKOR Z 180-600mm f/5.6-6.3 VR",
+   "po": 150,
+   "alloc": 52,
+   "gap": -98,
+   "missing_value": 137886,
+   "by_customer": {
+    "PMD": {
+     "qty": 52,
+     "amount": 73164
+    }
+   },
+   "assigned_qty": 52,
+   "unit_price": 1407.0,
+   "fca": 1407.0
+  },
+  {
+   "p": "VFB12802",
+   "name": "EN-EL15c RECHARGEABLE BATTERY",
+   "po": 2000,
+   "alloc": 0,
+   "gap": -2000,
+   "missing_value": 64000,
+   "by_customer": {},
+   "assigned_qty": 0,
+   "unit_price": 32.0,
+   "fca": 32.0
+  }
+ ],
+ "customers_note": "BB, PMD, NKD là khách hàng. Amount = Qty × đơn giá. Tổng chắc chắn có (xanh) = $1,326,436 (PMD $1,176,422 + BB $40,650 + NKD $109,364). Giá trị thiếu so với demand (đỏ) = $654,468.",
+ "totals": {
+  "secured": 1326436,
+  "PMD": 1176422,
+  "BB": 40650,
+  "NKD": 109364,
+  "missing": 654468
+ },
+ "thailand_stock": {
+  "source": "Additional stocks from WH Thailand (Nikon) — Thắng gửi 09/12/2026; cột ETS chưa có ngày",
+  "rows": [
+   {
+    "p": "VOK100XG",
+    "name": "Digital Camera Z8 BK SG 24-120f4 Kit",
+    "qty": 100,
+    "fca": 3318,
+    "by_customer": {
+     "BB": {
+      "qty": 100,
+      "amount": 331800
+     }
+    }
+   },
+   {
+    "p": "JMA720DA",
+    "name": "NIKKOR Z 180-600mm f/5.6-6.3 VR",
+    "qty": 108,
+    "fca": 1407,
+    "by_customer": {
+     "PMD": {
+      "qty": 48,
+      "amount": 67536
+     },
+     "BB": {
+      "qty": 60,
+      "amount": 84420
+     }
+    }
+   },
+   {
+    "p": "VOK110RG",
+    "name": "Z 30 BK SG 16-50 KIT",
+    "qty": 320,
+    "fca": 663,
+    "by_customer": {
+     "PMD": {
+      "qty": 320,
+      "amount": 212160
+     }
+    }
+   },
+   {
+    "p": "VOK170YG",
+    "name": "Z5II BK SG 24-200 KIT",
+    "qty": 159,
+    "fca": 1845,
+    "by_customer": {
+     "PMD": {
+      "qty": 99,
+      "amount": 182655
+     },
+     "BB": {
+      "qty": 60,
+      "amount": 110700
+     }
+    }
+   },
+   {
+    "p": "VOK170XG",
+    "name": "Z5II BK SG 24-70 KIT",
+    "qty": 100,
+    "fca": 1685,
+    "by_customer": {
+     "PMD": {
+      "qty": 50,
+      "amount": 84250
+     },
+     "BB": {
+      "qty": 50,
+      "amount": 84250
+     }
+    }
+   },
+   {
+    "p": "VOA130AG",
+    "name": "Z6III BK SG",
+    "qty": 50,
+    "fca": 1691,
+    "by_customer": {
+     "PMD": {
+      "qty": 50,
+      "amount": 84550
+     }
+    }
+   },
+   {
+    "p": "JMA724DA",
+    "name": "NIKKOR Z 24-70mm f/2.8 S II",
+    "qty": 90,
+    "fca": 1945,
+    "by_customer": {
+     "PMD": {
+      "qty": 90,
+      "amount": 175050
+     }
+    }
+   },
+   {
+    "p": "VOK130ZG",
+    "name": "Digital Camera Z6III BK SG 24-120 BK KIT",
+    "qty": 100,
+    "fca": 2358,
+    "by_customer": {
+     "BB": {
+      "qty": 100,
+      "amount": 235800
+     }
+    }
+   }
+  ],
+  "totals": {
+   "PMD": 806201,
+   "BB": 846970,
+   "total": 1653171
+  },
+  "note_truncated": "Ghi chú bên phải bị cắt: 'Alloation phân… thiếu/thừa số… Stock. - price -… Cáp thêm giá t…'"
+ },
+ "if_confirmed": {
+  "PMD": 1982623,
+  "BB": 887620,
+  "NKD": 109364,
+  "total": 2979607
+ }
+}

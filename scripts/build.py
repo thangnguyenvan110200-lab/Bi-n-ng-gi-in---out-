@@ -3,7 +3,11 @@ Usage: python3 scripts/extract.py <file.xlsm> data.json && python3 scripts/build
 """
 import sys, pathlib, base64
 root = pathlib.Path(__file__).resolve().parent.parent
-d = pathlib.Path(sys.argv[1]).read_text(encoding='utf-8').replace('</', '<\\/')
+import json as _j
+_D = _j.loads(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'))
+_dec = root / 'scripts' / 'dec2026.json'
+if _dec.exists(): _D['dec'] = _j.loads(_dec.read_text(encoding='utf-8'))
+d = _j.dumps(_D, ensure_ascii=False).replace('</', '<\\/')
 logo = 'data:image/png;base64,' + base64.b64encode((root / 'assets' / 'nikon-logo.png').read_bytes()).decode()
 t = (root / 'scripts' / 'template.html').read_text(encoding='utf-8')
 import json, importlib.util
