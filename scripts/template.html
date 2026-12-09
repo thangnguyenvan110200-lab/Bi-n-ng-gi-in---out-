@@ -348,6 +348,14 @@ aside.side{position:sticky!important;top:0;height:auto!important;width:auto!impo
 .tbig{font-size:13.5px} .tcomp{font-size:12.5px} .tcomp td.cfgc{text-align:left;min-width:118px;white-space:normal;cursor:pointer} .tcomp td.cfgc>div{display:flex;gap:6px;align-items:flex-start} .tcomp td.cfgc .cdot{margin-top:3px;flex:none} .tcomp td.cfgc small{display:block;color:var(--text-3);font-size:10.5px} .tcomp td,.tcomp th{padding:8px 5px!important} .tcomp th{font-size:10px!important;letter-spacing:.02em!important} .tbig th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-2)} .tbig td,.tbig th{padding:9px 10px}
 .span3{grid-column:1/-1} .span2{grid-column:span 2} .pdet .ch-btn{display:none} .tbig th.sep,.tbig td.sep{border-left:2px solid var(--line)}
 .cfbar{padding:12px 18px;margin-bottom:16px}
+.abar{display:grid;grid-template-columns:170px minmax(0,1fr) 150px;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
+.abar .an{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600} .abar .at{position:relative;height:22px} .abar .at span{position:absolute;left:0;top:0;height:22px;border-radius:0 6px 6px 0} .abar .at .ad{top:5px;height:12px;border-radius:0 4px 4px 0} .abar .av{text-align:right;font-size:13px}
+.bigin{height:40px;width:150px;font-size:20px;font-weight:800;border:2px solid var(--ink);border-radius:10px;padding:0 10px;background:var(--surface);color:var(--text)}
+#a4m{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-weight:600;background:var(--surface);color:var(--text)}
+.addc{height:34px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;max-width:260px}
+#aiT input{width:84px;height:30px;border:1px solid var(--line);border-radius:8px;padding:0 6px;text-align:right;font:inherit;font-size:13px;background:var(--surface);color:var(--text)}
+.star{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#F5C400;color:#191919;font-weight:900;flex:none}
+
 .recb{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;color:var(--rc);background:color-mix(in srgb,var(--rc) 13%,var(--surface));border:1.5px solid var(--rc)} [data-recf]{cursor:pointer} [data-recf]:hover{outline:2px solid var(--line)}
 .chbox{display:flex;gap:6px;flex-wrap:wrap}
 .chk{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
@@ -985,73 +993,114 @@ function cmpEvents(){
   const ga=$('#goAlloc'); if(ga) ga.onclick=()=>{ const rs=cmpData().rows, q={}; rs.forEach(r=>q[r.p]=(q[r.p]||0)+r.q); const p=Object.keys(q).sort((a,b)=>q[b]-q[a])[0]; if(p){ initAlloc(p); location.hash='#alloc'; } };
 }
 
-const S4={p:null,month:D.scen.month,avail:0,gross:0,rows:[]};
-function lastFor(p,c){ const r=SALES.filter(s=>s.p===p&&s.c===c).sort((a,b)=>b.m.localeCompare(a.m)); if(!r.length) return null; const rr=r.filter(x=>x.m===r[0].m); const a=agg(rr); return {price:a.asp,reb:a.reb,acc:rr[0].acc||0}; }
-const PQc=(p,c)=>SALES.filter(s=>s.p===p&&s.c===c).reduce((a,s)=>a+s.q,0);
-function initAlloc(p){
-  S4.p=p; const pl=D.plist[p]||{}, lm=Object.keys(pl).sort().pop(); S4.gross=lm?pl[lm][0]:0; S4.month=D.scen.month;
-  const sc=D.scen.p===p?D.scen:null;
-  S4.avail=sc?sc.avail:(D.alloc[p]?.[S4.month]?.plan??100);
-  const cs=new Set([...(sc?sc.cust.map(c=>c.c):[]),'BEST BUY COMPANY','PRINT MACHINERY DIGITAL PTE LTD',...SALES.filter(s=>s.p===p).map(s=>s.c)]);
-  S4.rows=[...cs].map(c=>{ const s=sc&&sc.cust.find(x=>x.c===c), L=lastFor(p,c);
-    return {c,dem:s?s.dem:0,minq:s?.minq??0,price:+(s?.price??L?.price??0).toFixed(2),reb:+(s?.reb??L?.reb??(lm?pl[lm][1]:0)??0).toFixed(2),acc:+(L?.acc??0).toFixed(2)};})
-    .sort((a,b)=>b.dem-a.dem||PQc(p,b.c)-PQc(p,a.c));
+// =====================================================================
+// TỐI ƯU PHÂN BỔ · dùng chung bộ lọc & dữ liệu với Dashboard sản phẩm / So sánh khách hàng
+// =====================================================================
+const S4={key:'',p:null,month:null,avail:0,rows:[],touched:false,force:true};
+const ALM=p=>[...new Set([...Object.keys(D.alloc[p]||{}),...Object.keys(D.demand[p]||{}),...M])].filter(m=>m>=M[0]).sort();
+function allocCtx(){
+  const cd=cmpData(); const q={}; cd.rows.forEach(r=>q[r.p]=(q[r.p]||0)+r.q);
+  const skus=Object.keys(q).sort((a,b)=>q[b]-q[a]); const p=S2.sku&&q[S2.sku]?S2.sku:skus[0]||NODE[S2.b].code;
+  const rowsP=cd.rows.filter(r=>r.p===p), recMap={}, A=agg(rowsP), RW=M.filter(m=>rowsP.some(r=>r.m===m)).slice(-3);
+  Object.entries(byKey(rowsP,r=>r.c)).forEach(([c,rs])=>{ const a=agg(rs), rr=rs.filter(r=>RW.includes(r.m)), ar=rr.length?agg(rr):null, cuR=ar&&ar.nq?ar.cu:null, cuX=cuR??a.cu, months=new Set(rs.map(r=>r.m)).size;
+    let rec='con'; if((cuX!=null&&cuX<0)||(a.cu!=null&&a.cu<0&&(cuR==null||cuR<0))) rec='lim'; else if(cuR!=null&&cuR>0&&(A.cu==null||cuR>=A.cu)&&a.q>=S5.minQ&&months>=S5.minAct) rec='pri'; recMap[c]=rec; });
+  return {...cd,p,skus,rowsP,recMap};
 }
-function calc(rows,gross){ return rows.map(r=>{const net=gross+(+r.acc||0)-(+r.reb||0); return {...r,net,cu:(+r.price||0)-net,alloc:0};}); }
-function optimize(rows,avail,gross){ const R=calc(rows,gross); let left=avail; const ord=[...R].sort((a,b)=>b.cu-a.cu);
-  ord.forEach(r=>{const m=Math.max(0,Math.min(+r.minq||0,+r.dem||0,left)); r.alloc+=m; left-=m;});
+function allocDefaults(ctx,month){
+  const {p,rowsP,recMap}=ctx, pl=D.plist[p]||{}, plm=Object.keys(pl).filter(m=>m<=month).sort().pop()||Object.keys(pl).sort().pop(), PL=plm?pl[plm]:null;
+  const act=[...new Set(rowsP.map(r=>r.m))].sort(), RW=act.filter(m=>m<=month).slice(-3), sc=D.scen.p===p&&D.scen.month===month?D.scen:null;
+  const cs=new Set([...rowsP.map(r=>r.c),...(sc?sc.cust.filter(x=>x.dem>0).map(x=>x.c):[])].filter(c=>chOk(S2.chs,c)));
+  const rows=[...cs].map(c=>{ const rs=rowsP.filter(r=>r.c===c), rr=rs.filter(r=>RW.includes(r.m)), a=rr.length?agg(rr):rs.length?agg(rs):null, s=sc&&sc.cust.find(x=>x.c===c);
+    const gross=a&&a.nq?a.gross:PL?PL[0]:0, reb=s?.reb??(a&&a.nq?a.reb:PL?PL[1]:0), price=s?.price??(a&&a.nq?a.aspN:a?.asp??0);
+    return {c,src:a&&a.nq?(rr.length?'3T gần nhất':'6 tháng'):'bảng giá',recent:rr.reduce((t,r)=>t+r.q,0)/Math.max(1,RW.length),q6:rs.reduce((t,r)=>t+r.q,0),
+      gross:+(+gross).toFixed(2),reb:+(+reb).toFixed(2),price:+(+price).toFixed(2),minq:s?.minq??0,dem:s?s.dem:0,rec:recMap[c]||'con',ch:chGroup(c)}; });
+  // nhu cầu mặc định: Monthly PO (Xuất → Wholesales, NKD → B2B/B2C) chia theo tỷ trọng mua gần nhất; không có PO → SL TB/tháng gần nhất
+  const dm=D.demand[p]?.[month];
+  if(!sc){ const split=(tot,list)=>{ const w=list.reduce((t,r)=>t+(r.recent||r.q6/6),0); let left=Math.round(tot||0);
+      list.forEach((r,i)=>{ const v=i===list.length-1?left:Math.round((tot||0)*((r.recent||r.q6/6)/(w||1))); r.dem=Math.max(0,Math.min(left,v)); left-=r.dem; }); };
+    const ws=rows.filter(r=>r.ch==='WS'), dom=rows.filter(r=>r.ch!=='WS');
+    if(dm&&(dm.exp||dm.nkd)){ if(ws.length) split(dm.exp,ws); if(dom.length) split(dm.nkd,dom); }
+    else rows.forEach(r=>r.dem=Math.round(r.recent||r.q6/6)); }
+  const al=D.alloc[p]?.[month]; const avail=sc?sc.avail:al?((al.plan||0)+(al.soh||0)):Math.round(rows.reduce((t,r)=>t+r.dem,0));
+  return {rows:rows.sort((a,b)=>b.dem-a.dem||b.q6-a.q6),avail,PL,plm,dm,al,RW,sc};
+}
+const aNet=r=>(+r.gross||0)-(+r.reb||0), aCu=r=>(+r.price||0)-aNet(r);
+function aOpt(rows,avail){ const R=rows.map(r=>({...r,net:aNet(r),cu:aCu(r),alloc:0})); let left=avail; const ord=[...R].sort((a,b)=>b.cu-a.cu);
+  ord.forEach(r=>{ const m=Math.max(0,Math.min(+r.minq||0,+r.dem||0,left)); r.alloc+=m; left-=m; });
   ord.forEach(r=>{ if(r.cu<=0) return; const m=Math.max(0,Math.min((+r.dem||0)-r.alloc,left)); r.alloc+=m; left-=m; });
-  return R; }
-function proRata(rows,avail,gross){ const R=calc(rows,gross), tot=R.reduce((s,r)=>s+(+r.dem||0),0), give=Math.min(avail,tot);
-  R.forEach(r=>r.alloc=tot?Math.floor(give*(+r.dem||0)/tot):0); let left=give-R.reduce((s,r)=>s+r.alloc,0);
-  [...R].sort((a,b)=>(b.dem-b.alloc)-(a.dem-a.alloc)).forEach(r=>{if(left>0&&r.alloc<r.dem){r.alloc++;left--;}}); return R; }
-const sumR=R=>({dem:R.reduce((s,r)=>s+(+r.dem||0),0),alloc:R.reduce((s,r)=>s+r.alloc,0),rev:R.reduce((s,r)=>s+r.alloc*(+r.price||0),0),con:R.reduce((s,r)=>s+r.alloc*r.cu,0)});
+  if(S4.force) ord.forEach(r=>{ const m=Math.max(0,Math.min((+r.dem||0)-r.alloc,left)); r.alloc+=m; left-=m; }); return R; }
+function aShare(rows,avail,w){ const R=rows.map(r=>({...r,net:aNet(r),cu:aCu(r),alloc:0})), cap=r=>(+r.dem||0), tot=R.reduce((s,r)=>s+(w==='dem'?(+r.dem||0):(r.recent||0)),0);
+  const give=Math.min(avail,R.reduce((s,r)=>s+(+r.dem||0),0)); if(!tot) return R;
+  R.forEach(r=>r.alloc=Math.min(cap(r),Math.floor(give*(w==='dem'?(+r.dem||0):(r.recent||0))/tot))); let left=give-R.reduce((s,r)=>s+r.alloc,0);
+  [...R].sort((a,b)=>(w==='dem'?b.dem-b.alloc-(a.dem-a.alloc):(b.recent||0)-(a.recent||0))).forEach(r=>{ if(left>0&&r.alloc<cap(r)){ r.alloc++; left--; } }); return R; }
+const aSumX=0;
+const aSum=R=>({dem:R.reduce((s,r)=>s+(+r.dem||0),0),alloc:R.reduce((s,r)=>s+r.alloc,0),rev:R.reduce((s,r)=>s+r.alloc*(+r.price||0),0),con:R.reduce((s,r)=>s+r.alloc*r.cu,0)});
 function renderAlloc(){
-  const p=S4.p, R=optimize(S4.rows,+S4.avail||0,+S4.gross||0), O=sumR(R), PR=sumR(proRata(S4.rows,+S4.avail||0,+S4.gross||0));
-  const dm=D.demand[p]?.[S4.month], mx=Math.max(1,...R.map(r=>Math.max(+r.dem||0,r.alloc)));
-  const shown=R.filter(r=>(+r.dem||0)>0||r.alloc>0).sort((a,b)=>b.cu-a.cu);
-  $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">TỐI ƯU PHÂN BỔ HÀNG · CUNG • CẦU • HIỆU QUẢ</div><h1>${esc(p)} · ${mLab(S4.month)}/${S4.month.slice(0,4)}</h1><p class="sub">${esc(PN[p])}. Giao trước SL tối thiểu, phần còn lại ưu tiên khách có lãi/máy cao nhất; khách lỗ chỉ nhận SL tối thiểu. Sửa số ở bảng bên phải, kết quả tính lại ngay.</p></div></div>
+  const ctx=allocCtx(), {B,C,p,skus}=ctx, months=ALM(p);
+  if(!S4.month||!months.includes(S4.month)) S4.month=(D.scen.p===p&&months.includes(D.scen.month))?D.scen.month:[...months].reverse().find(m=>D.alloc[p]?.[m]?.plan)||months[months.length-1];
+  const key=[p,S4.month,chKey(),S2.c].join('|'), dfl=allocDefaults(ctx,S4.month);
+  if(S4.key!==key){ S4.key=key; S4.p=p; S4.rows=dfl.rows.map(r=>({...r})); S4.avail=dfl.avail; S4.touched=false; }
+  const R=aOpt(S4.rows,+S4.avail||0), O=aSum(R), PD=aSum(aShare(S4.rows,+S4.avail||0,'dem')), PS=aSum(aShare(S4.rows,+S4.avail||0,'recent'));
+  const CO={}; let k=0; [...S4.rows].sort((a,b)=>b.q6-a.q6).forEach(r=>{ CO[r.c]=r.c==='PRINT MACHINERY DIGITAL PTE LTD'?YEL:r.c==='BEST BUY COMPANY'?INK:(k<CPAL.length?CPAL[k++]:'#9CA3AF'); });
+  const gap=(+S4.avail||0)-O.dem, shown=[...R].filter(r=>(+r.dem||0)>0||r.alloc>0).sort((a,b)=>b.cu-a.cu), mx=Math.max(1,...shown.map(r=>Math.max(+r.dem||0,r.alloc)));
+  const cut=R.filter(r=>r.alloc<(+r.dem||0)).sort((a,b)=>a.cu-b.cu), full=R.filter(r=>(+r.dem||0)>0&&r.alloc>=(+r.dem||0)).sort((a,b)=>b.cu-a.cu);
+  const ins=[]; if(gap<0) ins.push(`Thiếu <b>${fmt(-gap)}</b> máy so với nhu cầu → cắt bớt ở ${cut.slice(0,3).map(r=>`<b>${esc(cl(r.c))}</b> (${sgn(r.cu)}/máy, giao ${fmt(r.alloc)}/${fmt(+r.dem)})`).join(', ')}.`);
+  else if(gap>0) ins.push(`Dư <b>${fmt(gap)}</b> máy so với nhu cầu — có thể chào thêm cho khách lãi cao: ${R.filter(r=>r.cu>0).sort((a,b)=>b.cu-a.cu).slice(0,3).map(r=>`<b>${esc(cl(r.c))}</b> (${sgn(r.cu)}/máy)`).join(', ')||'–'}.`);
+  if(full.length) ins.push(`Giao đủ cho ${full.slice(0,4).map(r=>`<b>${esc(cl(r.c))}</b>`).join(', ')}.`);
+  const lose=R.filter(r=>r.cu<0&&r.alloc>0); if(lose.length) ins.push(`Có ${fmt(lose.reduce((s,r)=>s+r.alloc,0))} máy giao ở mức lỗ (${lose.map(r=>`${esc(cl(r.c))} ${sgn(r.cu)}/máy`).join(', ')}) ${S4.force?'vì phải giao hết hàng':'do SL tối thiểu đã cam kết'} → cần đàm phán lại giá bán / FCA / rebate.`);
+  if(!S4.force&&O.alloc<Math.min(+S4.avail||0,O.dem)) ins.push(`Còn ${fmt(Math.min(+S4.avail||0,O.dem)-O.alloc)} máy chưa giao vì các khách còn lại đang lỗ — bật “Giao hết hàng có sẵn” nếu bắt buộc phải bán.`);
+  const recB=r=>`<span class="recb" style="--rc:${REC[r.rec][1]}">${REC[r.rec][0]}</span>`;
+  const scen=[['Tối ưu lãi (đề xuất)',O,true],['Chia theo nhu cầu',PD],['Giữ tỷ trọng mua gần nhất',PS]];
+  $('#page').innerHTML=prodBar()+`<div class="ph"><div><div class="eyebrow">TỐI ƯU PHÂN BỔ · ${B.syn?'NGOÀI TOP 10':'TOP 10 · HẠNG '+B.rank} · CUNG • CẦU • HIỆU QUẢ</div><h1>${esc(p)} · ${mLab(S4.month)}/${S4.month.slice(2,4)}</h1>
+     <p class="sub">${esc(PN[p]||'')}${C?` · cấu hình <b>${esc(C.name)}</b>`:''}. Phân bổ theo mã SKU (Nikon phân bổ theo mã)${skus.length>1?` — body này có ${skus.length} mã, đổi mã bằng nút SKU phía trên`:''}. Giá, FCA, rebate mặc định = số thực tế bình quân 3 tháng gần nhất của từng khách (cùng nguồn các tab khác).</p></div></div>
+   <div class="card cfbar" style="display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap">
+     <label class="pf" style="flex:none"><span>Tháng phân bổ</span><select id="a4m">${months.map(m=>`<option value="${m}" ${m===S4.month?'selected':''}>${mLab(m)}/${m.slice(2,4)}${D.alloc[p]?.[m]?` · KH ${fmt(D.alloc[p][m].plan||0)}`:''}</option>`).join('')}</select></label>
+     <label class="pf" style="flex:none"><span>Số máy có để phân bổ</span><input type="number" id="a4a" min="0" value="${S4.avail}" class="bigin"></label>
+     <div class="cs" style="margin:0 0 6px">Mặc định = ${dfl.sc?'Allocation_Inputs':dfl.al?`KH phân bổ ${fmt(dfl.al.plan||0)} + tồn ${fmt(dfl.al.soh||0)}`:'tổng nhu cầu'} · nhu cầu mặc định = ${dfl.sc?'Allocation_Inputs':dfl.dm&&(dfl.dm.exp||dfl.dm.nkd)?`Monthly PO (Xuất ${fmt(dfl.dm.exp||0)} · NKD ${fmt(dfl.dm.nkd||0)}) chia theo tỷ trọng mua gần nhất`:'SL TB/tháng gần nhất của từng khách'}.</div>
+     <label class="chk" aria-pressed="${S4.force}" style="--cc:#2563EB;height:40px" ><input type="checkbox" id="a4f" ${S4.force?'checked':''} style="display:none"><i></i><b>Giao hết hàng có sẵn</b><small>kể cả khách lỗ — ưu tiên khách lỗ ít nhất</small></label>
+     <button class="btn" type="button" id="a4reset" style="margin-left:auto">Khôi phục theo dữ liệu</button></div>
    <div class="grid kpis">
-    <div class="card kpi"><div class="l">SL có sẵn</div><div class="v num">${fmt(+S4.avail)}</div><div class="s">Gross FCA ${usd(+S4.gross)}</div></div>
-    <div class="card kpi"><div class="l">Nhu cầu dự kiến</div><div class="v num">${fmt(O.dem)}</div><div class="s">${dm?`Monthly PO: NKD ${fmt(dm.nkd)} · Xuất ${fmt(dm.exp)}`:'theo bảng nhập'}</div></div>
-    <div class="card kpi hl"><div class="l">SL đã phân bổ</div><div class="v num">${fmt(O.alloc)}</div><div class="s">đáp ứng ${pct(O.dem?O.alloc/O.dem:null,0)} · tồn còn ${fmt(+S4.avail-O.alloc)}</div></div>
-    <div class="card kpi"><div class="l">Doanh thu dự kiến</div><div class="v num">${kusd(O.rev)}</div><div class="s">${usd(O.rev,0)}</div></div>
-    <div class="card kpi"><div class="l">Lãi đóng góp dự kiến</div><div class="v num ${cls(O.con)}">${sgn(O.con,0)}</div><div class="s">tỷ suất ${pct(O.rev?O.con/O.rev:null,2)} · <b class="${cls(O.con-PR.con)}">${sgn(O.con-PR.con,0)}</b> so với chia đều</div></div>
+    <div class="card kpi"><div class="l">Có để phân bổ</div><div class="v num">${fmt(+S4.avail)}</div><div class="s">${dfl.PL?`bảng giá ${mLab(dfl.plm)}: Gross ${usd(dfl.PL[0])}`:'chưa có bảng giá'}</div></div>
+    <div class="card kpi"><div class="l">Tổng nhu cầu</div><div class="v num">${fmt(O.dem)}</div><div class="s">${R.filter(r=>+r.dem>0).length} khách có nhu cầu</div></div>
+    <div class="card kpi"><div class="l">${gap<0?'Thiếu':'Dư'}</div><div class="v num ${gap<0?'neg':'pos'}">${fmt(Math.abs(gap))}</div><div class="s">đáp ứng ${pct(O.dem?O.alloc/O.dem:null,0)} · đã giao ${fmt(O.alloc)}</div></div>
+    <div class="card kpi hl"><div class="l">Lãi dự kiến (tối ưu)</div><div class="v num ${cls(O.con)}">${sgn(O.con,0)}</div><div class="s">doanh thu ${kusd(O.rev)} · ${sgn(O.alloc?O.con/O.alloc:null)}/máy</div></div>
+    <div class="card kpi"><div class="l">Hơn chia theo nhu cầu</div><div class="v num ${cls(O.con-PD.con)}">${sgn(O.con-PD.con,0)}</div><div class="s">hơn giữ tỷ trọng: ${sgn(O.con-PS.con,0)}</div></div>
    </div>
-   <div class="grid" style="grid-template-columns:minmax(0,1fr);margin-bottom:14px">
-    <div class="card"><h3>Kết quả phân bổ</h3><p class="hint">Thanh nhạt = nhu cầu · thanh đậm = SL được giao · nhãn phải = giao/nhu cầu · lãi/máy.</p>
-      ${shown.length?shown.map(r=>`<div style="display:grid;grid-template-columns:160px minmax(0,1fr) 130px;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--line)" data-t="${tid(`<b class=h>${esc(cl(r.c))}</b><div class=row><span>Nhu cầu</span><b>${fmt(+r.dem)}</b></div><div class=row><span>Phân bổ</span><b>${fmt(r.alloc)}</b></div><div class=row><span>Giá bán</span><span>${usd(+r.price)}</span></div><div class=row><span>Net FCA</span><span>${usd(r.net)}</span></div><div class=row><span>Lãi/máy</span><b class="${cls(r.cu)}">${sgn(r.cu)}</b></div><div class=row><span>Lãi đóng góp</span><b>${sgn(r.cu*r.alloc,0)}</b></div>`)}">
-        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><i class="cdot" style="background:${custColor(p,r.c)}"></i> ${esc(cl(r.c))}</span>
-        <span style="position:relative;height:18px"><span style="position:absolute;left:0;top:0;height:18px;width:${(+r.dem||0)/mx*100}%;background:color-mix(in srgb,${custColor(p,r.c)} 22%,transparent);border-radius:0 5px 5px 0"></span><span style="position:absolute;left:0;top:3px;height:12px;width:${r.alloc/mx*100}%;background:${custColor(p,r.c)};border-radius:0 4px 4px 0"></span></span>
-        <span class="num" style="text-align:right;font-size:12px"><b>${fmt(r.alloc)}</b>/${fmt(+r.dem)} · <span class="${cls(r.cu)}">${sgn(r.cu)}</span></span></div>`).join(''):'<div class="empty">Nhập nhu cầu cho ít nhất một khách</div>'}
-      <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:12px">
-        <div class="ctl"><h4>Tối ưu (đề xuất)</h4><div class="num">Lãi đóng góp <b class="${cls(O.con)}">${sgn(O.con,0)}</b></div><div class="num muted">Doanh thu ${usd(O.rev,0)} · ${fmt(O.alloc)} máy</div></div>
-        <div class="ctl"><h4>Chia theo tỷ lệ nhu cầu</h4><div class="num">Lãi đóng góp <b class="${cls(PR.con)}">${sgn(PR.con,0)}</b></div><div class="num muted">Doanh thu ${usd(PR.rev,0)} · ${fmt(PR.alloc)} máy</div></div></div></div>
-    <div class="card ai"><h3>Kịch bản đầu vào</h3><p class="hint">Mặc định lấy từ Allocation_Inputs (cùng SKU) hoặc giá, rebate, phụ kiện của đơn gần nhất từng khách.</p>
-      <div class="tbl-wrap" style="max-height:460px"><table class="t num" id="aiT"><thead><tr><th style="text-align:left">Khách hàng</th><th>Nhu cầu</th><th>Min</th><th>Giá bán</th><th>Rebate</th><th>Phụ kiện</th><th>Net FCA</th><th>Lãi/máy</th><th></th></tr></thead><tbody>
-       ${R.map((r,i)=>`<tr><td style="text-align:left;white-space:nowrap"><i class="cdot" style="background:${custColor(p,r.c)}"></i> ${esc(cl(r.c))}</td>
-        <td><input type="number" min="0" data-i="${i}" data-k="dem" value="${r.dem}" aria-label="Nhu cầu ${esc(cl(r.c))}"></td><td><input type="number" min="0" data-i="${i}" data-k="minq" value="${r.minq}" aria-label="Min"></td>
-        <td><input type="number" min="0" step="0.01" data-i="${i}" data-k="price" value="${r.price}" aria-label="Giá bán"></td><td><input type="number" step="0.01" data-i="${i}" data-k="reb" value="${r.reb}" aria-label="Rebate"></td><td><input type="number" step="0.01" data-i="${i}" data-k="acc" value="${r.acc}" aria-label="Phụ kiện"></td>
-        <td>${usd(r.net)}</td><td class="${cls(r.cu)}"><b>${sgn(r.cu)}</b></td><td><button class="xbtn" type="button" data-del="${i}" aria-label="Bỏ khách">✕</button></td></tr>`).join('')}
-      </tbody></table></div>
-      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><select id="addC" style="height:34px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;max-width:240px"><option value="">+ Thêm khách hàng…</option>${Object.keys(CUST).filter(c=>!S4.rows.some(r=>r.c===c)).sort((a,b)=>cl(a).localeCompare(cl(b))).map(c=>`<option value="${esc(c)}">${esc(cl(c))}</option>`).join('')}</select>
-      <button class="btn" type="button" id="resetAI">Khôi phục mặc định</button></div>
-      <p class="hint" style="margin-top:10px">Net FCA = Gross FCA + phụ kiện tặng − rebate. Lãi/máy = Giá bán − Net FCA.</p></div>
-   </div>`;
-  const tb=$('#aiT');
-  tb.oninput=e=>{const t=e.target; if(t.dataset.i==null) return; S4.rows[+t.dataset.i][t.dataset.k]=t.value===''?0:+t.value; clearTimeout(S4.t);
-    S4.t=setTimeout(()=>{const pos=[t.dataset.i,t.dataset.k]; TIPS=[]; renderAlloc(); const el=document.querySelector(`#aiT input[data-i="${pos[0]}"][data-k="${pos[1]}"]`); if(el){el.focus();}},500);};
-  tb.onclick=e=>{const d=e.target.closest('[data-del]'); if(d){S4.rows.splice(+d.dataset.del,1); TIPS=[]; renderAlloc();}};
-  $('#addC').onchange=e=>{const c=e.target.value; if(!c) return; const L=lastFor(p,c), pl=D.plist[p]||{}, lm=Object.keys(pl).sort().pop(); S4.rows.push({c,dem:0,minq:0,price:+(L?.price??0).toFixed(2),reb:+(L?.reb??(lm?pl[lm][1]:0)).toFixed(2),acc:+(L?.acc??0).toFixed(2)}); TIPS=[]; renderAlloc();};
-  $('#resetAI').onclick=()=>{initAlloc(p); route();};
+   ${ins.length?`<div class="card" style="display:flex;gap:12px;margin-bottom:16px"><span class="star">★</span><div style="line-height:1.7">${ins.join('<br>')}</div></div>`:''}
+   <div class="pgrid">
+    <div class="card pc"><h3 class="ct">Kết quả phân bổ tối ưu</h3><p class="cs">Thanh nhạt = nhu cầu · thanh đậm = SL được giao · xếp theo lãi/máy. Giao trước SL tối thiểu, phần còn lại ưu tiên lãi/máy cao${S4.force?'; nếu còn hàng thì giao tiếp cho khách lỗ ít nhất':'; khách lỗ chỉ nhận SL tối thiểu'}.</p>
+      ${shown.length?shown.map(r=>`<div class="abar" data-t="${tid(`<b class=h>${esc(cl(r.c))}</b><div class=row><span>Nhu cầu / giao</span><b>${fmt(+r.dem)} / ${fmt(r.alloc)}</b></div><div class=row><span>Giá bán</span><span>${usd(+r.price)}</span></div><div class=row><span>Net FCA</span><span>${usd(r.net)}</span></div><div class=row><span>Lãi/máy</span><b class="${cls(r.cu)}">${sgn(r.cu)}</b></div><div class=row><span>Lãi dự kiến</span><b class="${cls(r.cu*r.alloc)}">${sgn(r.cu*r.alloc,0)}</b></div>`)}">
+        <span class="an"><i class="cdot" style="background:${CO[r.c]}"></i> ${esc(cl(r.c))}</span>
+        <span class="at"><span style="width:${(+r.dem||0)/mx*100}%;background:color-mix(in srgb,${CO[r.c]} 25%,transparent)"></span><span class="ad" style="width:${r.alloc/mx*100}%;background:${CO[r.c]}"></span></span>
+        <span class="num av"><b>${fmt(r.alloc)}</b>/${fmt(+r.dem)} · <span class="${cls(r.cu)}">${sgn(r.cu)}</span></span></div>`).join(''):'<div class="empty">Nhập nhu cầu cho ít nhất một khách</div>'}</div>
+    <div class="card pc"><h3 class="ct">So sánh phương án</h3><p class="cs">Cùng số máy có sẵn, cùng giá/FCA/rebate từng khách.</p>
+      <table class="t num tbig"><thead><tr><th style="text-align:left">Phương án</th><th>SL giao</th><th>Doanh thu</th><th>Lãi dự kiến</th><th>Lãi/máy</th><th>Kém tối ưu</th></tr></thead><tbody>
+      ${scen.map(([n,x,b])=>`<tr ${b?'style="font-weight:800"':''}><td style="text-align:left">${n}</td><td>${fmt(x.alloc)}</td><td>${usd(x.rev,0)}</td><td class="${cls(x.con)}">${sgn(x.con,0)}</td><td>${sgn(x.alloc?x.con/x.alloc:null)}</td><td class="${b?'':'neg'}">${b?'–':sgn(x.con-O.con,0)}</td></tr>`).join('')}</tbody></table>
+      <p class="cs" style="margin-top:10px">“Giữ tỷ trọng” = chia theo tỷ trọng SL mua TB/tháng gần nhất của từng khách, không vượt nhu cầu.</p></div>
+   </div>
+   <div class="card pc"><h3 class="ct">Kịch bản đầu vào · sửa trực tiếp</h3><p class="cs">Net FCA = Gross FCA − Rebate · Lãi/máy = Giá bán − Net FCA. Nguồn mặc định ghi ở cột “Nguồn”. Bấm tên khách để xem ở So sánh khách hàng.</p>
+    <div class="tbl-wrap"><table class="t num tbig" id="aiT"><thead><tr><th style="text-align:left">Khách hàng</th><th style="text-align:left">Kênh</th><th title="Theo lịch sử bán của mã này (cùng quy tắc tab So sánh khách hàng)">Đề xuất (lịch sử)</th><th>Mua TB/tháng</th><th>Nhu cầu</th><th>Tối thiểu</th><th>Giá bán</th><th>Gross FCA</th><th>Rebate</th><th>Net FCA</th><th>Lãi/máy</th><th>Giao</th><th style="text-align:left">Nguồn</th><th></th></tr></thead><tbody>
+     ${R.map((r,i)=>`<tr><td style="text-align:left;white-space:nowrap"><i class="cdot" style="background:${CO[r.c]}"></i> <u class="lnk" data-cc3="${esc(r.c)}">${esc(cl(r.c))}</u></td><td style="text-align:left">${CHG.find(g=>g[0]===r.ch)[1]}</td><td>${recB(r)}</td><td>${fmt(r.recent,1)}</td>
+       <td><input type="number" min="0" data-i="${i}" data-k="dem" value="${r.dem}"></td><td><input type="number" min="0" data-i="${i}" data-k="minq" value="${r.minq}"></td>
+       <td><input type="number" step="0.01" data-i="${i}" data-k="price" value="${r.price}"></td><td><input type="number" step="0.01" data-i="${i}" data-k="gross" value="${r.gross}"></td><td><input type="number" step="0.01" data-i="${i}" data-k="reb" value="${r.reb}"></td>
+       <td>${usd(r.net)}</td><td class="${cls(r.cu)}"><b>${sgn(r.cu)}</b></td><td><b>${fmt(r.alloc)}</b></td><td style="text-align:left" class="muted">${r.src}</td><td><button class="xbtn" type="button" data-del="${i}" aria-label="Bỏ khách">✕</button></td></tr>`).join('')}</tbody></table></div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><select id="addC" class="addc"><option value="">+ Thêm khách hàng…</option>${Object.keys(CUST).filter(c=>!S4.rows.some(r=>r.c===c)&&chOk(S2.chs,c)).sort((a,b)=>cl(a).localeCompare(cl(b))).map(c=>`<option value="${esc(c)}">${esc(cl(c))}</option>`).join('')}</select></div></div>`;
 }
-function side4(){ return `<div class="ctl"><h4>Kịch bản</h4>${prodPicker('p4',S4.p)}
-  <div class="fl">Tháng phân bổ</div><input value="${mLab(S4.month)}/${S4.month.slice(0,4)}" disabled>
-  <div class="fl">SL có sẵn</div><input type="number" id="s4a" min="0" value="${S4.avail}">
-  <div class="fl">Gross FCA / máy</div><input type="number" id="s4g" step="0.01" value="${S4.gross}"></div>`; }
-function side4Events(){ bindPicker('p4',k=>initAlloc(k));
-  $('#s4a').onchange=e=>{S4.avail=+e.target.value||0; TIPS=[]; renderAlloc();};
-  $('#s4g').onchange=e=>{S4.gross=+e.target.value||0; TIPS=[]; renderAlloc();}; }
+function allocEvents(){
+  side2Events();
+  $('#p2chs').onclick=e=>{const b=e.target.closest('[data-ch]'); if(!b) return; const k=b.dataset.ch; if(S2.chs.has(k)){ if(S2.chs.size>1) S2.chs.delete(k); } else S2.chs.add(k); keepY(route);};
+  $('#a4m').onchange=e=>{ S4.month=e.target.value; keepY(route); };
+  $('#a4a').onchange=e=>{ S4.avail=Math.max(0,+e.target.value||0); keepY(route); };
+  $('#a4f').closest('label').onclick=e=>{ e.preventDefault(); S4.force=!S4.force; keepY(route); };
+  $('#a4reset').onclick=()=>{ S4.key=''; keepY(route); };
+  const tb=$('#aiT');
+  tb.oninput=e=>{ const t=e.target; if(t.dataset.i==null) return; S4.rows[+t.dataset.i][t.dataset.k]=t.value===''?0:+t.value; clearTimeout(S4.t);
+    S4.t=setTimeout(()=>{ const pos=[t.dataset.i,t.dataset.k]; keepY(route); const el=document.querySelector(`#aiT input[data-i="${pos[0]}"][data-k="${pos[1]}"]`); if(el){ el.focus(); const v=el.value; el.value=''; el.value=v; } },600); };
+  tb.onclick=e=>{ const d=e.target.closest('[data-del]'); if(d){ S4.rows.splice(+d.dataset.del,1); keepY(route); return; } const l=e.target.closest('[data-cc3]'); if(l){ location.hash='#compare'; } };
+  $('#addC').onchange=e=>{ const c=e.target.value; if(!c) return; const p=S4.p, pl=D.plist[p]||{}, lm=Object.keys(pl).sort().pop(), PL=lm?pl[lm]:[0,0,0];
+    S4.rows.push({c,src:'bảng giá',recent:0,q6:0,gross:PL[0],reb:PL[1],price:0,minq:0,dem:0,rec:'con',ch:chGroup(c)}); keepY(route); };
+}
+function initAlloc(p){ S2.sku=p; S4.key=''; S4.month=null; }
 
 
 // =====================================================================
@@ -1181,7 +1230,7 @@ function side6Events(){
 // router & shell
 // =====================================================================
 const PAGES={top10:[renderTop10,side1,side1Events,top10Events],product:[renderProduct,side2,side2Events],compare:[renderCompare,side2,cmpEvents],
-  alloc:[()=>{if(S4.p==null)initAlloc(PN[D.scen.p]?D.scen.p:PROD[0]);renderAlloc();},side4,side4Events]};
+  alloc:[renderAlloc,side2,allocEvents]};
 function groupCtl(){ document.querySelectorAll('#sideCtl .ctl').forEach(ctl=>{ const kids=[...ctl.children], out=[];
   for(let i=0;i<kids.length;i++){ const el=kids[i]; if(el.tagName==='H4') continue;
     if(el.classList.contains('fl')&&kids[i+1]){ const w=document.createElement('div'); w.className='fi'; w.append(el,kids[i+1]); i++; if(w.querySelector('.plist')||w.querySelector('datalist')&&false) w.classList.add('fi-list'); out.push(w); }
