@@ -1,5 +1,11 @@
 # VI -> EN phrase dictionary for the dashboard (applied longest-first on rendered text)
 D = [
+("Nikon phân bổ theo mã SKU → mỗi SKU nhập số máy có sẵn ở bảng dưới, hệ thống tự chia cho khách có lãi/máy cao nhất. Bấm một dòng SKU để xem chi tiết.","Nikon allocates by SKU → enter available units per SKU in the table below; the tool splits them to the highest profit/unit customers. Click an SKU row for details."),
+("Sửa cột “Có sẵn” để thử số máy khác. Có sẵn mặc định = KH phân bổ + tồn (Allocation_Inputs nếu có). Nhu cầu mặc định = Monthly PO chia theo tỷ trọng mua gần nhất.","Edit “Available” to try other quantities. Default available = planned allocation + stock (Allocation_Inputs if present). Default demand = Monthly PO split by recent purchase mix."),
+("Net FCA = Gross FCA − Rebate · Lãi/máy = Giá bán − Net FCA (bình quân mọi cấu hình của mã). Cột “Cấu hình chính” = cấu hình khách mua nhiều nhất · tỷ trọng · lãi/máy của cấu hình đó (rê chuột xem đủ). Bấm tên khách để xem ở So sánh khách hàng.","Net FCA = Gross FCA − Rebate · Profit/unit = Price − Net FCA (average across all configurations of the SKU). “Main configuration” = the configuration the customer buys most · share · its profit/unit (hover for all). Click a customer to view it in Customer comparison."),
+("0 (tháng này chưa có KH phân bổ trong file — nhập số máy để thử)","0 (no planned allocation for this month in the file — enter units to try)"),
+("Nguồn hàng theo SKU","Supply by SKU"),("Khôi phục tất cả theo dữ liệu","Reset all from data"),("Khôi phục mã này","Reset this SKU"),("CHI TIẾT SKU","SKU DETAIL"),("Cấu hình chính","Main configuration"),
+("Giao (tối ưu)","Allocated (optimal)"),("Thiếu / dư","Short / surplus"),("Có sẵn","Available"),("Tên","Name"),
 ("Kết quả phân bổ tối ưu","Optimal allocation result"),("Lãi dự kiến (tối ưu)","Expected profit (optimal)"),("Lãi dự kiến","Expected profit"),("Tối ưu lãi (đề xuất)","Max profit (proposed)"),
 ("Chia theo nhu cầu","Pro-rata by demand"),("Giữ tỷ trọng mua gần nhất","Keep recent purchase mix"),("So sánh phương án","Scenario comparison"),("Phương án","Scenario"),("Kém tối ưu","Below optimal"),
 ("Cùng số máy có sẵn, cùng giá/FCA/rebate từng khách.","Same available units and the same price/FCA/rebate per customer."),("Có để phân bổ","Available to allocate"),("Số máy có để phân bổ","Units available to allocate"),
@@ -102,8 +108,8 @@ D = [
 ("Lãi/máy = Giá bán − Net FCA (Gross FCA − Rebate), bình quân theo SL. BB/PMD theo PO bundle, NKD theo bảng giá tháng bán.",
  "Profit/unit = Price − Net FCA (Gross FCA − Rebate), unit-weighted. BB/PMD from PO bundles, domestic from the month's price list."),
 # ---- top 10
-("TOÀN BỘ MÃ KHÁCH ĐÃ MUA","ALL SKUs PURCHASED"),("TOP 10 BODY","TOP 10 BODIES"),("Toàn bộ mã – phân cấp sản phẩm","All SKUs – product hierarchy"),
-("Top 10 Body – phân cấp sản phẩm","Top 10 bodies – product hierarchy"),("phân cấp sản phẩm","product hierarchy"),("PHÂN CẤP SẢN PHẨM","PRODUCT HIERARCHY"),
+("TOÀN BỘ MÃ KHÁCH ĐÃ MUA","ALL SKUs PURCHASED"),("TOP 10 SẢN PHẨM","TOP 10 PRODUCTS"),("Toàn bộ mã – phân cấp sản phẩm","All SKUs – product hierarchy"),
+("Top 10 sản phẩm – phân cấp sản phẩm","Top 10 products – product hierarchy"),("phân cấp sản phẩm","product hierarchy"),("PHÂN CẤP SẢN PHẨM","PRODUCT HIERARCHY"),
 ("Bấm ▸ ở mã để thả xuống: Body (vd. Z8) → Combo theo khách hàng → Thành phần (kit gốc, phụ kiện) → Tham chiếu trong kit. Mỗi nhóm Gross FCA, Rebate, Giá bán có đủ 6 tháng và xu hướng. Bấm 📈 để xem biểu đồ.",
  "Click ▸ to drill down: Body (e.g. Z8) → Combo by customer → Components (base kit, accessories) → In-kit reference. Gross FCA, Rebate and Price each show 6 months and a trend. Click 📈 for a chart."),
 ("Mã body / Combo / Thành phần","Body / Combo / Component"),("Mã body / Cấu hình / Thành phần","Body / Configuration / Component"),

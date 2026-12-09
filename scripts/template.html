@@ -356,6 +356,7 @@ aside.side{position:sticky!important;top:0;height:auto!important;width:auto!impo
 #aiT input{width:84px;height:30px;border:1px solid var(--line);border-radius:8px;padding:0 6px;text-align:right;font:inherit;font-size:13px;background:var(--surface);color:var(--text)}
 .star{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#F5C400;color:#191919;font-weight:900;flex:none}
 
+.skr{cursor:pointer}.skr:hover td{background:#F8FAFC}.skr[aria-selected="true"] td{background:#FFF8D6}.skr[aria-selected="true"] td:first-child{box-shadow:inset 3px 0 #F5C400}#skT input{width:80px}.amix{white-space:nowrap}.amix small{color:var(--muted)}
 .recb{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;color:var(--rc);background:color-mix(in srgb,var(--rc) 13%,var(--surface));border:1.5px solid var(--rc)} [data-recf]{cursor:pointer} [data-recf]:hover{outline:2px solid var(--line)}
 .chbox{display:flex;gap:6px;flex-wrap:wrap}
 .chk{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
@@ -543,7 +544,7 @@ function renderTop10(){
   const BP0=BV.filter(b=>b.prof!=null), BP=BP0.filter(b=>b.q>=10).length?BP0.filter(b=>b.q>=10):BP0, best=[...BP].sort((a,b)=>b.prof-a.prof)[0], worst=[...BP].sort((a,b)=>a.prof-b.prof)[0];
   const fTxt=[S1.ck?'KHÁCH '+cl(S1.ck).toUpperCase():S1.chs.size<3?CHG.filter(g=>S1.chs.has(g[0])).map(g=>g[1].toUpperCase()).join(' + '):'TẤT CẢ KÊNH', S1.m!==''?ML[S1.m]+'/2026':ML[0]+'–'+ML[5]+'/2026'].join(' · ');
   const mh=ML.map((m,i)=>`<th class="${S1.m===i?'msel':''}">${m}/26</th>`).join('')+'<th>Xu hướng</th>';
-  $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">${S1.scope==='top10'?'TOP 10 BODY':'TOÀN BỘ MÃ KHÁCH ĐÃ MUA'} · ${fTxt}</div><h1>${S1.scope==='top10'?'Top 10 Body':'Toàn bộ mã'} – phân cấp sản phẩm</h1>
+  $('#page').innerHTML=`<div class="ph"><div><div class="eyebrow">${S1.scope==='top10'?'TOP 10 SẢN PHẨM':'TOÀN BỘ MÃ KHÁCH ĐÃ MUA'} · ${fTxt}</div><h1>${S1.scope==='top10'?'Top 10 sản phẩm':'Toàn bộ mã'} – phân cấp sản phẩm</h1>
     <p class="sub">Bấm ▸ ở mã để thả xuống: Body (vd. Z8) → Combo theo khách hàng → Thành phần (kit gốc, phụ kiện) → Tham chiếu trong kit. Mỗi nhóm Gross FCA, Rebate, Giá bán có đủ 6 tháng và xu hướng. Bấm 📈 để xem biểu đồ.</p></div></div>
    <div class="grid kpis">
      <div class="card kpi hl"><div class="l">SL mua${S1.m!==''?' '+ML[S1.m]:' 6 tháng'}</div><div class="v num">${fmt(totQ)}</div><div class="s">${BV.length} body · ${nC} cấu hình</div></div>
@@ -866,16 +867,16 @@ function skuGroupsOf(B){ if(SGC[B.id]) return SGC[B.id]; const q={}; rowsOf(B).f
 const cfgCodes=c=>c.code.split('/').map(x=>x.trim());
 function s2Grp(){ const B=NODE[S2.b]; return S2.g?skuGroupsOf(B).find(x=>x.key===S2.g):null; }
 function s2Cfgs(){ const B=NODE[S2.b], G=s2Grp(); return G?cfgsOf(B).filter(c=>cfgCodes(c).some(k=>G.skus.includes(k))):cfgsOf(B); }
-function prodBar(){ const B=NODE[S2.b], cs=s2Cfgs().map(cfgV).filter(c=>c.q>0||c.key===S2.c), G=s2Grp(), gs=skuGroupsOf(B).map(g=>({...g,q:groupQ(B,g)})).filter(g=>g.q>0||g.key===S2.g), gq=G?groupQ(B,G):bodyQ(B);
+function prodBar(o={}){ const B=NODE[S2.b], cs=s2Cfgs().map(cfgV).filter(c=>c.q>0||c.key===S2.c), G=s2Grp(), gs=skuGroupsOf(B).map(g=>({...g,q:groupQ(B,g)})).filter(g=>g.q>0||g.key===S2.g), gq=G?groupQ(B,G):bodyQ(B);
   return `<div class="pbar" role="region" aria-label="Lọc sản phẩm">
   <div class="pbar-r"><div class="seg" id="p2s">${[['all','Toàn bộ'],['top10','Top 10']].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S2.scope===v}">${l}</button>`).join('')}</div>
    <div class="pf" style="flex:none"><span>Kênh bán (tích chọn 1 hoặc nhiều)</span>${chBox('p2chs',S2.chs)}</div>
    <div class="pf psearch"><span>Tìm mã / cấu hình</span><input type="search" id="p2q" placeholder="VD: Z 30, Z8, 180-600, VOK110…" autocomplete="off" aria-label="Tìm mã body hoặc cấu hình"><div class="pres" id="p2r" role="listbox" hidden></div></div>
    <label class="pf"><span>Mã body</span><select id="p2b">${s2Bodies().map(b=>`<option value="${b.id}" ${b.id===S2.b?'selected':''}>${esc(bodyLab(b))} · ${fmt(bodyQ(b))} máy</option>`).join('')}</select></label>
    <label class="pf"><span>Sản phẩm (nhóm SKU)</span><select id="p2g"><option value="">Tất cả sản phẩm · ${gs.length} nhóm · ${fmt(bodyQ(B))} máy</option>${gs.map(g=>`<option value="${esc(g.key)}" ${g.key===S2.g?'selected':''}>${esc(g.lab)} · ${fmt(g.q)} máy</option>`).join('')}</select></label>
-   <label class="pf"><span>Cấu hình thực tế</span><select id="p2c"><option value="">Tất cả cấu hình · ${fmt(gq)} máy</option>${cs.map(c=>`<option value="${esc(c.key)}" ${c.key===S2.c?'selected':''}>${esc(c.lab.slice(0,70))} · ${fmt(c.q)} máy · ${c.nC} khách</option>`).join('')}</select></label></div>
-  ${G||gs.length>1?`<div class="pskus"><span class="pf" style="flex:none"><span>SKU</span></span>${(G?G.skus:gs.flatMap(g=>g.skus)).map(k=>`<button type="button" class="skuchip" data-skuf="${esc(k)}" aria-pressed="${S2.sku===k}" title="${esc(PN[k]||'')}"><i></i>${esc(k)}</button>`).join('')}</div>`:''}
-  <div class="pchips"><button type="button" class="pchip" data-cfg="" aria-current="${!S2.c}"><b>Tất cả</b> <small>${fmt(gq)}</small></button>${cs.map(c=>`<button type="button" class="pchip" data-cfg="${esc(c.key)}" aria-current="${c.key===S2.c}" title="${esc(c.code+' | '+c.name)}"><i class="sd ${c.ts||'mid'}"></i>${esc(c.lab.slice(0,56))} <small>${fmt(c.q)} máy · <span class="${cls(c.prof)}">${sgn(c.prof)}</span></small></button>`).join('')}</div></div>`; }
+${o.alloc?'':`   <label class="pf"><span>Cấu hình thực tế</span><select id="p2c"><option value="">Tất cả cấu hình · ${fmt(gq)} máy</option>${cs.map(c=>`<option value="${esc(c.key)}" ${c.key===S2.c?'selected':''}>${esc(c.lab.slice(0,70))} · ${fmt(c.q)} máy · ${c.nC} khách</option>`).join('')}</select></label>`}</div>
+  ${!o.alloc&&(G||gs.length>1)?`<div class="pskus"><span class="pf" style="flex:none"><span>SKU</span></span>${(G?G.skus:gs.flatMap(g=>g.skus)).map(k=>`<button type="button" class="skuchip" data-skuf="${esc(k)}" aria-pressed="${S2.sku===k}" title="${esc(PN[k]||'')}"><i></i>${esc(k)}</button>`).join('')}</div>`:''}
+  ${o.alloc?'':`<div class="pchips"><button type="button" class="pchip" data-cfg="" aria-current="${!S2.c}"><b>Tất cả</b> <small>${fmt(gq)}</small></button>${cs.map(c=>`<button type="button" class="pchip" data-cfg="${esc(c.key)}" aria-current="${c.key===S2.c}" title="${esc(c.code+' | '+c.name)}"><i class="sd ${c.ts||'mid'}"></i>${esc(c.lab.slice(0,56))} <small>${fmt(c.q)} máy · <span class="${cls(c.prof)}">${sgn(c.prof)}</span></small></button>`).join('')}</div>`}</div>`; }
 const nz=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
 function p2Search(q){ const k=nz(q), out=[]; if(!k) return out;
   s2Bodies().forEach(b=>{ const bt=nz(b.code+' '+b.model+' '+(b.syn?'':b.label)), bm=bt.includes(k);
@@ -895,7 +896,7 @@ function side2Events(){
   $('#p2b').onchange=e=>{S2.b=e.target.value; S2.c=''; S2.g=''; S2.sku=''; route();};
   $('#p2g').onchange=e=>{S2.g=e.target.value; S2.c=''; S2.sku=''; route();};
   document.querySelectorAll('.pbar [data-skuf]').forEach(b=>b.onclick=()=>{ const k=b.dataset.skuf; S2.sku=S2.sku===k?'':k; if(S2.sku&&!S2.g){ const g=skuGroupsOf(NODE[S2.b]).find(x=>x.skus.includes(k)); if(g) S2.g=g.key; } route(); });
-  $('#p2c').onchange=e=>{S2.c=e.target.value; route();};
+  if($('#p2c')) $('#p2c').onchange=e=>{S2.c=e.target.value; route();};
   document.querySelectorAll('.pbar [data-cfg]').forEach(b=>b.onclick=()=>{S2.c=b.dataset.cfg; route();});
   document.querySelector('.pchip[aria-current="true"]')?.scrollIntoView({block:'nearest',inline:'center'}); }
 
@@ -996,34 +997,41 @@ function cmpEvents(){
 // =====================================================================
 // TỐI ƯU PHÂN BỔ · dùng chung bộ lọc & dữ liệu với Dashboard sản phẩm / So sánh khách hàng
 // =====================================================================
-const S4={key:'',p:null,month:null,avail:0,rows:[],touched:false,force:true};
+const S4={st:{},month:null,p:null,force:true};
 const ALM=p=>[...new Set([...Object.keys(D.alloc[p]||{}),...Object.keys(D.demand[p]||{}),...M])].filter(m=>m>=M[0]).sort();
 function allocCtx(){
-  const cd=cmpData(); const q={}; cd.rows.forEach(r=>q[r.p]=(q[r.p]||0)+r.q);
-  const skus=Object.keys(q).sort((a,b)=>q[b]-q[a]); const p=S2.sku&&q[S2.sku]?S2.sku:skus[0]||NODE[S2.b].code;
-  const rowsP=cd.rows.filter(r=>r.p===p), recMap={}, A=agg(rowsP), RW=M.filter(m=>rowsP.some(r=>r.m===m)).slice(-3);
+  cmpData(); const B=NODE[S2.b], G=s2Grp();
+  if(S2.c){ const c0=cfgsOf(B).find(x=>x.key===S2.c); const ks=c0?cfgCodes(c0).filter(k=>!G||G.skus.includes(k)):[]; if(ks.length&&!ks.includes(S2.sku)) S2.sku=ks[0]; }
+  const rowsB=chRows(G?rowsOf(B).filter(r=>G.skus.includes(r.p)):rowsOf(B)), q={}; rowsB.forEach(r=>q[r.p]=(q[r.p]||0)+r.q);
+  const pool=G?G.skus:skuGroupsOf(B).flatMap(g=>g.skus), skus=[...new Set([...Object.keys(q).sort((a,b)=>q[b]-q[a]),...pool.filter(k=>D.alloc[k]||(D.scen.p===k))])];
+  if(!skus.length) skus.push(B.code);
+  const p=S2.sku&&skus.includes(S2.sku)?S2.sku:skus[0];
+  const CM=new Map(); cfgsOf(B).forEach(c=>c.rows.forEach(r=>CM.set(r,c)));
+  return {B,G,skus,p,rowsB,CM};
+}
+function skuCtx(ctx,p){ const rowsP=ctx.rowsB.filter(r=>r.p===p), recMap={}, A=agg(rowsP), RW=M.filter(m=>rowsP.some(r=>r.m===m)).slice(-3);
   Object.entries(byKey(rowsP,r=>r.c)).forEach(([c,rs])=>{ const a=agg(rs), rr=rs.filter(r=>RW.includes(r.m)), ar=rr.length?agg(rr):null, cuR=ar&&ar.nq?ar.cu:null, cuX=cuR??a.cu, months=new Set(rs.map(r=>r.m)).size;
     let rec='con'; if((cuX!=null&&cuX<0)||(a.cu!=null&&a.cu<0&&(cuR==null||cuR<0))) rec='lim'; else if(cuR!=null&&cuR>0&&(A.cu==null||cuR>=A.cu)&&a.q>=S5.minQ&&months>=S5.minAct) rec='pri'; recMap[c]=rec; });
-  return {...cd,p,skus,rowsP,recMap};
-}
-function allocDefaults(ctx,month){
-  const {p,rowsP,recMap}=ctx, pl=D.plist[p]||{}, plm=Object.keys(pl).filter(m=>m<=month).sort().pop()||Object.keys(pl).sort().pop(), PL=plm?pl[plm]:null;
+  return {p,rowsP,recMap}; }
+function allocDefaults(sc0,month){
+  const {p,rowsP,recMap}=sc0, pl=D.plist[p]||{}, plm=Object.keys(pl).filter(m=>m<=month).sort().pop()||Object.keys(pl).sort().pop(), PL=plm?pl[plm]:null;
   const act=[...new Set(rowsP.map(r=>r.m))].sort(), RW=act.filter(m=>m<=month).slice(-3), sc=D.scen.p===p&&D.scen.month===month?D.scen:null;
   const cs=new Set([...rowsP.map(r=>r.c),...(sc?sc.cust.filter(x=>x.dem>0).map(x=>x.c):[])].filter(c=>chOk(S2.chs,c)));
   const rows=[...cs].map(c=>{ const rs=rowsP.filter(r=>r.c===c), rr=rs.filter(r=>RW.includes(r.m)), a=rr.length?agg(rr):rs.length?agg(rs):null, s=sc&&sc.cust.find(x=>x.c===c);
     const gross=a&&a.nq?a.gross:PL?PL[0]:0, reb=s?.reb??(a&&a.nq?a.reb:PL?PL[1]:0), price=s?.price??(a&&a.nq?a.aspN:a?.asp??0);
     return {c,src:a&&a.nq?(rr.length?'3T gần nhất':'6 tháng'):'bảng giá',recent:rr.reduce((t,r)=>t+r.q,0)/Math.max(1,RW.length),q6:rs.reduce((t,r)=>t+r.q,0),
       gross:+(+gross).toFixed(2),reb:+(+reb).toFixed(2),price:+(+price).toFixed(2),minq:s?.minq??0,dem:s?s.dem:0,rec:recMap[c]||'con',ch:chGroup(c)}; });
-  // nhu cầu mặc định: Monthly PO (Xuất → Wholesales, NKD → B2B/B2C) chia theo tỷ trọng mua gần nhất; không có PO → SL TB/tháng gần nhất
   const dm=D.demand[p]?.[month];
   if(!sc){ const split=(tot,list)=>{ const w=list.reduce((t,r)=>t+(r.recent||r.q6/6),0); let left=Math.round(tot||0);
       list.forEach((r,i)=>{ const v=i===list.length-1?left:Math.round((tot||0)*((r.recent||r.q6/6)/(w||1))); r.dem=Math.max(0,Math.min(left,v)); left-=r.dem; }); };
     const ws=rows.filter(r=>r.ch==='WS'), dom=rows.filter(r=>r.ch!=='WS');
     if(dm&&(dm.exp||dm.nkd)){ if(ws.length) split(dm.exp,ws); if(dom.length) split(dm.nkd,dom); }
     else rows.forEach(r=>r.dem=Math.round(r.recent||r.q6/6)); }
-  const al=D.alloc[p]?.[month]; const avail=sc?sc.avail:al?((al.plan||0)+(al.soh||0)):Math.round(rows.reduce((t,r)=>t+r.dem,0));
+  const al=D.alloc[p]?.[month]; const avail=sc?sc.avail:al?((al.plan||0)+(al.soh||0)):0;
   return {rows:rows.sort((a,b)=>b.dem-a.dem||b.q6-a.q6),avail,PL,plm,dm,al,RW,sc};
 }
+const aKey=p=>[p,S4.month,chKey()].join('|');
+function aState(ctx,p){ const k=aKey(p); if(!S4.st[k]){ const d=allocDefaults(skuCtx(ctx,p),S4.month); S4.st[k]={rows:d.rows.map(r=>({...r})),avail:d.avail,dfl:d}; } return S4.st[k]; }
 const aNet=r=>(+r.gross||0)-(+r.reb||0), aCu=r=>(+r.price||0)-aNet(r);
 function aOpt(rows,avail){ const R=rows.map(r=>({...r,net:aNet(r),cu:aCu(r),alloc:0})); let left=avail; const ord=[...R].sort((a,b)=>b.cu-a.cu);
   ord.forEach(r=>{ const m=Math.max(0,Math.min(+r.minq||0,+r.dem||0,left)); r.alloc+=m; left-=m; });
@@ -1033,34 +1041,52 @@ function aShare(rows,avail,w){ const R=rows.map(r=>({...r,net:aNet(r),cu:aCu(r),
   const give=Math.min(avail,R.reduce((s,r)=>s+(+r.dem||0),0)); if(!tot) return R;
   R.forEach(r=>r.alloc=Math.min(cap(r),Math.floor(give*(w==='dem'?(+r.dem||0):(r.recent||0))/tot))); let left=give-R.reduce((s,r)=>s+r.alloc,0);
   [...R].sort((a,b)=>(w==='dem'?b.dem-b.alloc-(a.dem-a.alloc):(b.recent||0)-(a.recent||0))).forEach(r=>{ if(left>0&&r.alloc<cap(r)){ r.alloc++; left--; } }); return R; }
-const aSumX=0;
 const aSum=R=>({dem:R.reduce((s,r)=>s+(+r.dem||0),0),alloc:R.reduce((s,r)=>s+r.alloc,0),rev:R.reduce((s,r)=>s+r.alloc*(+r.price||0),0),con:R.reduce((s,r)=>s+r.alloc*r.cu,0)});
+// cấu hình chính mỗi khách mua (cùng mã SKU, ưu tiên 3 tháng gần nhất)
+function aCfgMix(ctx,rowsP,c,RW){ let rs=rowsP.filter(r=>r.c===c); const rr=rs.filter(r=>RW.includes(r.m)); if(rr.length) rs=rr; if(!rs.length) return null;
+  const g=byKey(rs,r=>ctx.CM.get(r)?.key||'?'), tot=rs.reduce((t,r)=>t+r.q,0)||1;
+  const L=Object.entries(g).map(([k,x])=>{ const cf=ctx.CM.get(x[0]), a=agg(x); return {lab:cf?cf.lab:'—',q:x.reduce((t,r)=>t+r.q,0),cu:a.cu}; }).sort((a,b)=>b.q-a.q);
+  return {top:L[0],sh:L[0].q/tot,n:L.length,all:L,tot}; }
 function renderAlloc(){
-  const ctx=allocCtx(), {B,C,p,skus}=ctx, months=ALM(p);
-  if(!S4.month||!months.includes(S4.month)) S4.month=(D.scen.p===p&&months.includes(D.scen.month))?D.scen.month:[...months].reverse().find(m=>D.alloc[p]?.[m]?.plan)||months[months.length-1];
-  const key=[p,S4.month,chKey(),S2.c].join('|'), dfl=allocDefaults(ctx,S4.month);
-  if(S4.key!==key){ S4.key=key; S4.p=p; S4.rows=dfl.rows.map(r=>({...r})); S4.avail=dfl.avail; S4.touched=false; }
-  const R=aOpt(S4.rows,+S4.avail||0), O=aSum(R), PD=aSum(aShare(S4.rows,+S4.avail||0,'dem')), PS=aSum(aShare(S4.rows,+S4.avail||0,'recent'));
-  const CO={}; let k=0; [...S4.rows].sort((a,b)=>b.q6-a.q6).forEach(r=>{ CO[r.c]=r.c==='PRINT MACHINERY DIGITAL PTE LTD'?YEL:r.c==='BEST BUY COMPANY'?INK:(k<CPAL.length?CPAL[k++]:'#9CA3AF'); });
-  const gap=(+S4.avail||0)-O.dem, shown=[...R].filter(r=>(+r.dem||0)>0||r.alloc>0).sort((a,b)=>b.cu-a.cu), mx=Math.max(1,...shown.map(r=>Math.max(+r.dem||0,r.alloc)));
+  const ctx=allocCtx(), {B,G,skus,p}=ctx; S4.p=p;
+  const months=[...new Set(skus.flatMap(ALM))].sort();
+  if(!S4.month||!months.includes(S4.month)) S4.month=(skus.includes(D.scen.p)&&months.includes(D.scen.month))?D.scen.month:[...months].reverse().find(m=>D.alloc[p]?.[m]?.plan)||months[months.length-1];
+  const ST=aState(ctx,p), dfl=ST.dfl, sc0=skuCtx(ctx,p);
+  const R=aOpt(ST.rows,+ST.avail||0), O=aSum(R), PD=aSum(aShare(ST.rows,+ST.avail||0,'dem')), PS=aSum(aShare(ST.rows,+ST.avail||0,'recent'));
+  // bảng nguồn hàng theo SKU
+  const SK=skus.map(k=>{ const st=aState(ctx,k), r=aOpt(st.rows,+st.avail||0), o=aSum(r), pd=aSum(aShare(st.rows,+st.avail||0,'dem')), al=D.alloc[k]?.[S4.month]; return {k,st,o,pd,al}; });
+  const T=SK.reduce((t,x)=>({plan:t.plan+(x.al?.plan||0),soh:t.soh+(x.al?.soh||0),av:t.av+(+x.st.avail||0),dem:t.dem+x.o.dem,alloc:t.alloc+x.o.alloc,con:t.con+x.o.con,pd:t.pd+x.pd.con}),{plan:0,soh:0,av:0,dem:0,alloc:0,con:0,pd:0});
+  const CO={}; let k=0; [...ST.rows].sort((a,b)=>b.q6-a.q6).forEach(r=>{ CO[r.c]=r.c==='PRINT MACHINERY DIGITAL PTE LTD'?YEL:r.c==='BEST BUY COMPANY'?INK:(k<CPAL.length?CPAL[k++]:'#9CA3AF'); });
+  const gap=(+ST.avail||0)-O.dem, shown=[...R].filter(r=>(+r.dem||0)>0||r.alloc>0).sort((a,b)=>b.cu-a.cu), mx=Math.max(1,...shown.map(r=>Math.max(+r.dem||0,r.alloc)));
   const cut=R.filter(r=>r.alloc<(+r.dem||0)).sort((a,b)=>a.cu-b.cu), full=R.filter(r=>(+r.dem||0)>0&&r.alloc>=(+r.dem||0)).sort((a,b)=>b.cu-a.cu);
   const ins=[]; if(gap<0) ins.push(`Thiếu <b>${fmt(-gap)}</b> máy so với nhu cầu → cắt bớt ở ${cut.slice(0,3).map(r=>`<b>${esc(cl(r.c))}</b> (${sgn(r.cu)}/máy, giao ${fmt(r.alloc)}/${fmt(+r.dem)})`).join(', ')}.`);
   else if(gap>0) ins.push(`Dư <b>${fmt(gap)}</b> máy so với nhu cầu — có thể chào thêm cho khách lãi cao: ${R.filter(r=>r.cu>0).sort((a,b)=>b.cu-a.cu).slice(0,3).map(r=>`<b>${esc(cl(r.c))}</b> (${sgn(r.cu)}/máy)`).join(', ')||'–'}.`);
   if(full.length) ins.push(`Giao đủ cho ${full.slice(0,4).map(r=>`<b>${esc(cl(r.c))}</b>`).join(', ')}.`);
   const lose=R.filter(r=>r.cu<0&&r.alloc>0); if(lose.length) ins.push(`Có ${fmt(lose.reduce((s,r)=>s+r.alloc,0))} máy giao ở mức lỗ (${lose.map(r=>`${esc(cl(r.c))} ${sgn(r.cu)}/máy`).join(', ')}) ${S4.force?'vì phải giao hết hàng':'do SL tối thiểu đã cam kết'} → cần đàm phán lại giá bán / FCA / rebate.`);
-  if(!S4.force&&O.alloc<Math.min(+S4.avail||0,O.dem)) ins.push(`Còn ${fmt(Math.min(+S4.avail||0,O.dem)-O.alloc)} máy chưa giao vì các khách còn lại đang lỗ — bật “Giao hết hàng có sẵn” nếu bắt buộc phải bán.`);
+  if(!S4.force&&O.alloc<Math.min(+ST.avail||0,O.dem)) ins.push(`Còn ${fmt(Math.min(+ST.avail||0,O.dem)-O.alloc)} máy chưa giao vì các khách còn lại đang lỗ — bật “Giao hết hàng có sẵn” nếu bắt buộc phải bán.`);
   const recB=r=>`<span class="recb" style="--rc:${REC[r.rec][1]}">${REC[r.rec][0]}</span>`;
   const scen=[['Tối ưu lãi (đề xuất)',O,true],['Chia theo nhu cầu',PD],['Giữ tỷ trọng mua gần nhất',PS]];
-  $('#page').innerHTML=prodBar()+`<div class="ph"><div><div class="eyebrow">TỐI ƯU PHÂN BỔ · ${B.syn?'NGOÀI TOP 10':'TOP 10 · HẠNG '+B.rank} · CUNG • CẦU • HIỆU QUẢ</div><h1>${esc(p)} · ${mLab(S4.month)}/${S4.month.slice(2,4)}</h1>
-     <p class="sub">${esc(PN[p]||'')}${C?` · cấu hình <b>${esc(C.name)}</b>`:''}. Phân bổ theo mã SKU (Nikon phân bổ theo mã)${skus.length>1?` — body này có ${skus.length} mã, đổi mã bằng nút SKU phía trên`:''}. Giá, FCA, rebate mặc định = số thực tế bình quân 3 tháng gần nhất của từng khách (cùng nguồn các tab khác).</p></div></div>
+  const mix=c=>{ const x=aCfgMix(ctx,sc0.rowsP,c,dfl.RW); if(!x) return '<span class="muted">–</span>';
+    const tip=tid(`<b class=h>${esc(cl(c))} · ${fmt(x.tot)} máy</b>`+x.all.map(y=>`<div class=row><span>${esc(y.lab.slice(0,48))}</span><b>${fmt(y.q)} · <span class="${cls(y.cu)}">${sgn(y.cu)}</span></b></div>`).join(''));
+    return `<span class="amix" data-t="${tip}">${esc(x.top.lab.slice(0,34))} <small>· ${pct(x.sh,0)} · <span class="${cls(x.top.cu)}">${sgn(x.top.cu)}</span>${x.n>1?` · +${x.n-1}`:''}</small></span>`; };
+  $('#page').innerHTML=prodBar({alloc:true})+`<div class="ph"><div><div class="eyebrow">TỐI ƯU PHÂN BỔ · ${B.syn?'NGOÀI TOP 10':'TOP 10 · HẠNG '+B.rank} · CUNG • CẦU • HIỆU QUẢ</div><h1>${esc(bodyLab(B))}${G?` · ${esc(G.name)}`:''} · ${mLab(S4.month)}/${S4.month.slice(2,4)}</h1>
+     <p class="sub">Nikon phân bổ theo mã SKU → mỗi SKU nhập số máy có sẵn ở bảng dưới, hệ thống tự chia cho khách có lãi/máy cao nhất. Bấm một dòng SKU để xem chi tiết. Giá, FCA, rebate mặc định = số thực tế bình quân 3 tháng gần nhất của từng khách (cùng nguồn các tab khác).</p></div></div>
    <div class="card cfbar" style="display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap">
-     <label class="pf" style="flex:none"><span>Tháng phân bổ</span><select id="a4m">${months.map(m=>`<option value="${m}" ${m===S4.month?'selected':''}>${mLab(m)}/${m.slice(2,4)}${D.alloc[p]?.[m]?` · KH ${fmt(D.alloc[p][m].plan||0)}`:''}</option>`).join('')}</select></label>
-     <label class="pf" style="flex:none"><span>Số máy có để phân bổ</span><input type="number" id="a4a" min="0" value="${S4.avail}" class="bigin"></label>
-     <div class="cs" style="margin:0 0 6px">Mặc định = ${dfl.sc?'Allocation_Inputs':dfl.al?`KH phân bổ ${fmt(dfl.al.plan||0)} + tồn ${fmt(dfl.al.soh||0)}`:'tổng nhu cầu'} · nhu cầu mặc định = ${dfl.sc?'Allocation_Inputs':dfl.dm&&(dfl.dm.exp||dfl.dm.nkd)?`Monthly PO (Xuất ${fmt(dfl.dm.exp||0)} · NKD ${fmt(dfl.dm.nkd||0)}) chia theo tỷ trọng mua gần nhất`:'SL TB/tháng gần nhất của từng khách'}.</div>
+     <label class="pf" style="flex:none"><span>Tháng phân bổ</span><select id="a4m">${months.map(m=>`<option value="${m}" ${m===S4.month?'selected':''}>${mLab(m)}/${m.slice(2,4)}</option>`).join('')}</select></label>
      <label class="chk" aria-pressed="${S4.force}" style="--cc:#2563EB;height:40px" ><input type="checkbox" id="a4f" ${S4.force?'checked':''} style="display:none"><i></i><b>Giao hết hàng có sẵn</b><small>kể cả khách lỗ — ưu tiên khách lỗ ít nhất</small></label>
-     <button class="btn" type="button" id="a4reset" style="margin-left:auto">Khôi phục theo dữ liệu</button></div>
+     <button class="btn" type="button" id="a4resetAll" style="margin-left:auto">Khôi phục tất cả theo dữ liệu</button></div>
+   <div class="card pc"><h3 class="ct">Nguồn hàng theo SKU · ${SK.length} mã</h3><p class="cs">Sửa cột “Có sẵn” để thử số máy khác. Có sẵn mặc định = KH phân bổ + tồn (Allocation_Inputs nếu có). Nhu cầu mặc định = Monthly PO chia theo tỷ trọng mua gần nhất.</p>
+    <div class="tbl-wrap"><table class="t num tbig" id="skT"><thead><tr><th style="text-align:left">SKU</th><th style="text-align:left">Tên</th><th>KH phân bổ</th><th>Tồn</th><th>Có sẵn</th><th>Nhu cầu</th><th>Thiếu / dư</th><th>Giao (tối ưu)</th><th>Lãi dự kiến</th><th>Lãi/máy</th><th>Hơn chia theo nhu cầu</th></tr></thead><tbody>
+    ${SK.map(x=>{ const g=(+x.st.avail||0)-x.o.dem; return `<tr class="skr" data-sk="${esc(x.k)}" aria-selected="${x.k===p}"><td style="text-align:left"><b>${esc(x.k)}</b></td><td style="text-align:left" class="muted">${esc((PN[x.k]||'').replace(/Digital Camera\s*/i,'').slice(0,46))}</td><td>${x.al?fmt(x.al.plan||0):'–'}</td><td>${x.al?fmt(x.al.soh||0):'–'}</td>
+      <td><input type="number" min="0" data-av="${esc(x.k)}" value="${x.st.avail}"></td><td>${fmt(x.o.dem)}</td><td class="${g<0?'neg':g>0?'pos':''}">${g<0?'−'+fmt(-g):g>0?'+'+fmt(g):'0'}</td><td><b>${fmt(x.o.alloc)}</b></td><td class="${cls(x.o.con)}"><b>${sgn(x.o.con,0)}</b></td><td>${sgn(x.o.alloc?x.o.con/x.o.alloc:null)}</td><td class="${cls(x.o.con-x.pd.con)}">${sgn(x.o.con-x.pd.con,0)}</td></tr>`; }).join('')}</tbody>
+    ${SK.length>1?`<tfoot><tr><td style="text-align:left" colspan="2"><b>Tổng ${esc(bodyLab(B))}${G?' · '+esc(G.name):''}</b></td><td>${fmt(T.plan)}</td><td>${fmt(T.soh)}</td><td><b>${fmt(T.av)}</b></td><td>${fmt(T.dem)}</td><td class="${T.av-T.dem<0?'neg':'pos'}">${T.av-T.dem<0?'−'+fmt(T.dem-T.av):'+'+fmt(T.av-T.dem)}</td><td><b>${fmt(T.alloc)}</b></td><td class="${cls(T.con)}"><b>${sgn(T.con,0)}</b></td><td>${sgn(T.alloc?T.con/T.alloc:null)}</td><td class="${cls(T.con-T.pd)}">${sgn(T.con-T.pd,0)}</td></tr></tfoot>`:''}</table></div></div>
+   <div class="ph" style="margin-top:8px"><div><div class="eyebrow">CHI TIẾT SKU</div><h2 style="margin:2px 0">${esc(p)} <small class="muted" style="font-weight:500;font-size:14px">${esc(PN[p]||'')}</small></h2></div></div>
+   <div class="card cfbar" style="display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap">
+     <label class="pf" style="flex:none"><span>Số máy có để phân bổ · ${esc(p)}</span><input type="number" id="a4a" min="0" value="${ST.avail}" class="bigin"></label>
+     <div class="cs" style="margin:0 0 6px">Mặc định = ${dfl.sc?'Allocation_Inputs':dfl.al?`KH phân bổ ${fmt(dfl.al.plan||0)} + tồn ${fmt(dfl.al.soh||0)}`:'0 (tháng này chưa có KH phân bổ trong file — nhập số máy để thử)'} · nhu cầu mặc định = ${dfl.sc?'Allocation_Inputs':dfl.dm&&(dfl.dm.exp||dfl.dm.nkd)?`Monthly PO (Xuất ${fmt(dfl.dm.exp||0)} · NKD ${fmt(dfl.dm.nkd||0)}) chia theo tỷ trọng mua gần nhất`:'SL TB/tháng gần nhất của từng khách'}.</div>
+     <button class="btn" type="button" id="a4reset" style="margin-left:auto">Khôi phục mã này</button></div>
    <div class="grid kpis">
-    <div class="card kpi"><div class="l">Có để phân bổ</div><div class="v num">${fmt(+S4.avail)}</div><div class="s">${dfl.PL?`bảng giá ${mLab(dfl.plm)}: Gross ${usd(dfl.PL[0])}`:'chưa có bảng giá'}</div></div>
+    <div class="card kpi"><div class="l">Có để phân bổ</div><div class="v num">${fmt(+ST.avail)}</div><div class="s">${dfl.PL?`bảng giá ${mLab(dfl.plm)}: Gross ${usd(dfl.PL[0])}`:'chưa có bảng giá'}</div></div>
     <div class="card kpi"><div class="l">Tổng nhu cầu</div><div class="v num">${fmt(O.dem)}</div><div class="s">${R.filter(r=>+r.dem>0).length} khách có nhu cầu</div></div>
     <div class="card kpi"><div class="l">${gap<0?'Thiếu':'Dư'}</div><div class="v num ${gap<0?'neg':'pos'}">${fmt(Math.abs(gap))}</div><div class="s">đáp ứng ${pct(O.dem?O.alloc/O.dem:null,0)} · đã giao ${fmt(O.alloc)}</div></div>
     <div class="card kpi hl"><div class="l">Lãi dự kiến (tối ưu)</div><div class="v num ${cls(O.con)}">${sgn(O.con,0)}</div><div class="s">doanh thu ${kusd(O.rev)} · ${sgn(O.alloc?O.con/O.alloc:null)}/máy</div></div>
@@ -1078,29 +1104,35 @@ function renderAlloc(){
       ${scen.map(([n,x,b])=>`<tr ${b?'style="font-weight:800"':''}><td style="text-align:left">${n}</td><td>${fmt(x.alloc)}</td><td>${usd(x.rev,0)}</td><td class="${cls(x.con)}">${sgn(x.con,0)}</td><td>${sgn(x.alloc?x.con/x.alloc:null)}</td><td class="${b?'':'neg'}">${b?'–':sgn(x.con-O.con,0)}</td></tr>`).join('')}</tbody></table>
       <p class="cs" style="margin-top:10px">“Giữ tỷ trọng” = chia theo tỷ trọng SL mua TB/tháng gần nhất của từng khách, không vượt nhu cầu.</p></div>
    </div>
-   <div class="card pc"><h3 class="ct">Kịch bản đầu vào · sửa trực tiếp</h3><p class="cs">Net FCA = Gross FCA − Rebate · Lãi/máy = Giá bán − Net FCA. Nguồn mặc định ghi ở cột “Nguồn”. Bấm tên khách để xem ở So sánh khách hàng.</p>
-    <div class="tbl-wrap"><table class="t num tbig" id="aiT"><thead><tr><th style="text-align:left">Khách hàng</th><th style="text-align:left">Kênh</th><th title="Theo lịch sử bán của mã này (cùng quy tắc tab So sánh khách hàng)">Đề xuất (lịch sử)</th><th>Mua TB/tháng</th><th>Nhu cầu</th><th>Tối thiểu</th><th>Giá bán</th><th>Gross FCA</th><th>Rebate</th><th>Net FCA</th><th>Lãi/máy</th><th>Giao</th><th style="text-align:left">Nguồn</th><th></th></tr></thead><tbody>
-     ${R.map((r,i)=>`<tr><td style="text-align:left;white-space:nowrap"><i class="cdot" style="background:${CO[r.c]}"></i> <u class="lnk" data-cc3="${esc(r.c)}">${esc(cl(r.c))}</u></td><td style="text-align:left">${CHG.find(g=>g[0]===r.ch)[1]}</td><td>${recB(r)}</td><td>${fmt(r.recent,1)}</td>
+   <div class="card pc"><h3 class="ct">Kịch bản đầu vào · sửa trực tiếp</h3><p class="cs">Net FCA = Gross FCA − Rebate · Lãi/máy = Giá bán − Net FCA (bình quân mọi cấu hình của mã). Cột “Cấu hình chính” = cấu hình khách mua nhiều nhất · tỷ trọng · lãi/máy của cấu hình đó (rê chuột xem đủ). Bấm tên khách để xem ở So sánh khách hàng.</p>
+    <div class="tbl-wrap"><table class="t num tbig" id="aiT"><thead><tr><th style="text-align:left">Khách hàng</th><th style="text-align:left">Kênh</th><th title="Theo lịch sử bán của mã này (cùng quy tắc tab So sánh khách hàng)">Đề xuất (lịch sử)</th><th style="text-align:left">Cấu hình chính</th><th>Mua TB/tháng</th><th>Nhu cầu</th><th>Tối thiểu</th><th>Giá bán</th><th>Gross FCA</th><th>Rebate</th><th>Net FCA</th><th>Lãi/máy</th><th>Giao</th><th style="text-align:left">Nguồn</th><th></th></tr></thead><tbody>
+     ${R.map((r,i)=>`<tr><td style="text-align:left;white-space:nowrap"><i class="cdot" style="background:${CO[r.c]}"></i> <u class="lnk" data-cc3="${esc(r.c)}">${esc(cl(r.c))}</u></td><td style="text-align:left">${CHG.find(g=>g[0]===r.ch)[1]}</td><td>${recB(r)}</td><td style="text-align:left">${mix(r.c)}</td><td>${fmt(r.recent,1)}</td>
        <td><input type="number" min="0" data-i="${i}" data-k="dem" value="${r.dem}"></td><td><input type="number" min="0" data-i="${i}" data-k="minq" value="${r.minq}"></td>
        <td><input type="number" step="0.01" data-i="${i}" data-k="price" value="${r.price}"></td><td><input type="number" step="0.01" data-i="${i}" data-k="gross" value="${r.gross}"></td><td><input type="number" step="0.01" data-i="${i}" data-k="reb" value="${r.reb}"></td>
        <td>${usd(r.net)}</td><td class="${cls(r.cu)}"><b>${sgn(r.cu)}</b></td><td><b>${fmt(r.alloc)}</b></td><td style="text-align:left" class="muted">${r.src}</td><td><button class="xbtn" type="button" data-del="${i}" aria-label="Bỏ khách">✕</button></td></tr>`).join('')}</tbody></table></div>
-    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><select id="addC" class="addc"><option value="">+ Thêm khách hàng…</option>${Object.keys(CUST).filter(c=>!S4.rows.some(r=>r.c===c)&&chOk(S2.chs,c)).sort((a,b)=>cl(a).localeCompare(cl(b))).map(c=>`<option value="${esc(c)}">${esc(cl(c))}</option>`).join('')}</select></div></div>`;
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><select id="addC" class="addc"><option value="">+ Thêm khách hàng…</option>${Object.keys(CUST).filter(c=>!ST.rows.some(r=>r.c===c)&&chOk(S2.chs,c)).sort((a,b)=>cl(a).localeCompare(cl(b))).map(c=>`<option value="${esc(c)}">${esc(cl(c))}</option>`).join('')}</select></div></div>`;
 }
 function allocEvents(){
   side2Events();
   $('#p2chs').onclick=e=>{const b=e.target.closest('[data-ch]'); if(!b) return; const k=b.dataset.ch; if(S2.chs.has(k)){ if(S2.chs.size>1) S2.chs.delete(k); } else S2.chs.add(k); keepY(route);};
+  const cur=()=>S4.st[aKey(S4.p)];
   $('#a4m').onchange=e=>{ S4.month=e.target.value; keepY(route); };
-  $('#a4a').onchange=e=>{ S4.avail=Math.max(0,+e.target.value||0); keepY(route); };
+  $('#a4a').onchange=e=>{ cur().avail=Math.max(0,+e.target.value||0); keepY(route); };
   $('#a4f').closest('label').onclick=e=>{ e.preventDefault(); S4.force=!S4.force; keepY(route); };
-  $('#a4reset').onclick=()=>{ S4.key=''; keepY(route); };
+  $('#a4reset').onclick=()=>{ delete S4.st[aKey(S4.p)]; keepY(route); };
+  $('#a4resetAll').onclick=()=>{ S4.st={}; keepY(route); };
+  const sk=$('#skT');
+  sk.onchange=e=>{ const t=e.target.closest('[data-av]'); if(!t) return; S4.st[aKey(t.dataset.av)].avail=Math.max(0,+t.value||0); keepY(route); };
+  sk.onclick=e=>{ if(e.target.closest('input')) return; const tr=e.target.closest('[data-sk]'); if(!tr) return; const k=tr.dataset.sk; S2.sku=k; S2.c='';
+    if(!S2.g){ const g=skuGroupsOf(NODE[S2.b]).find(x=>x.skus.includes(k)); if(g&&skuGroupsOf(NODE[S2.b]).length>1){} } keepY(route); };
   const tb=$('#aiT');
-  tb.oninput=e=>{ const t=e.target; if(t.dataset.i==null) return; S4.rows[+t.dataset.i][t.dataset.k]=t.value===''?0:+t.value; clearTimeout(S4.t);
+  tb.oninput=e=>{ const t=e.target; if(t.dataset.i==null) return; cur().rows[+t.dataset.i][t.dataset.k]=t.value===''?0:+t.value; clearTimeout(S4.t);
     S4.t=setTimeout(()=>{ const pos=[t.dataset.i,t.dataset.k]; keepY(route); const el=document.querySelector(`#aiT input[data-i="${pos[0]}"][data-k="${pos[1]}"]`); if(el){ el.focus(); const v=el.value; el.value=''; el.value=v; } },600); };
-  tb.onclick=e=>{ const d=e.target.closest('[data-del]'); if(d){ S4.rows.splice(+d.dataset.del,1); keepY(route); return; } const l=e.target.closest('[data-cc3]'); if(l){ location.hash='#compare'; } };
+  tb.onclick=e=>{ const d=e.target.closest('[data-del]'); if(d){ cur().rows.splice(+d.dataset.del,1); keepY(route); return; } const l=e.target.closest('[data-cc3]'); if(l){ location.hash='#compare'; } };
   $('#addC').onchange=e=>{ const c=e.target.value; if(!c) return; const p=S4.p, pl=D.plist[p]||{}, lm=Object.keys(pl).sort().pop(), PL=lm?pl[lm]:[0,0,0];
-    S4.rows.push({c,src:'bảng giá',recent:0,q6:0,gross:PL[0],reb:PL[1],price:0,minq:0,dem:0,rec:'con',ch:chGroup(c)}); keepY(route); };
+    cur().rows.push({c,src:'bảng giá',recent:0,q6:0,gross:PL[0],reb:PL[1],price:0,minq:0,dem:0,rec:'con',ch:chGroup(c)}); keepY(route); };
 }
-function initAlloc(p){ S2.sku=p; S4.key=''; S4.month=null; }
+function initAlloc(p){ S2.sku=p; S4.month=null; }
 
 
 // =====================================================================
