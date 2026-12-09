@@ -1025,13 +1025,19 @@ function allocDefaults(sc0,month){
     return {c,src:a&&a.nq?(rr.length?'3T gần nhất':'6 tháng'):'bảng giá',recent:rr.reduce((t,r)=>t+r.q,0)/Math.max(1,RW.length),q6:rs.reduce((t,r)=>t+r.q,0),
       gross:+(+gross).toFixed(2),reb:+(+reb).toFixed(2),price:+(+price).toFixed(2),minq:s?.minq??0,dem:s?s.dem:0,rec:recMap[c]||'con',ch:chGroup(c)}; });
   const dm=D.demand[p]?.[month];
-  if(!sc){ const split=(tot,list)=>{ const w=list.reduce((t,r)=>t+(r.recent||r.q6/6),0); let left=Math.round(tot||0);
-      list.forEach((r,i)=>{ const v=i===list.length-1?left:Math.round((tot||0)*((r.recent||r.q6/6)/(w||1))); r.dem=Math.max(0,Math.min(left,v)); left-=r.dem; }); };
-    const ws=rows.filter(r=>r.ch==='WS'), dom=rows.filter(r=>r.ch!=='WS');
-    if(dm&&(dm.exp||dm.nkd)){ if(ws.length) split(dm.exp,ws); if(dom.length) split(dm.nkd,dom); }
-    else rows.forEach(r=>r.dem=Math.round(r.recent||r.q6/6)); }
-  const al=D.alloc[p]?.[month]; const avail=sc?sc.avail:al?Math.max(0,(al.plan||0)-(al.soh||0)):0;
-  return {rows:rows.sort((a,b)=>b.dem-a.dem||b.q6-a.q6),avail,PL,plm,dm,al,RW,sc};
+  const split=(tot,list)=>{ const w=list.reduce((t,r)=>t+(r.recent||r.q6/6||0),0); let left=Math.round(tot||0);
+      list.forEach((r,i)=>{ const v=i===list.length-1?left:Math.round((tot||0)*((r.recent||r.q6/6||0)/(w||1))); r.dem=Math.max(0,Math.min(left,v)); left-=r.dem; }); };
+  let dsrc;
+  if(dm&&dm.tot!=null){ rows.forEach(r=>r.dem=0); const ws=rows.filter(r=>r.ch==='WS'), dom=rows.filter(r=>r.ch!=='WS');
+    // PO theo SKU: Xuất → khách Wholesales, NKD → B2B/B2C; nhóm nào không có khách thì chia cho mọi khách
+    const ex=dm.exp||0, nk=dm.nkd||0, rest=Math.max(0,dm.tot-ex-nk);
+    if(ex) split(ex,ws.length?ws:rows); const keep=rows.map(r=>r.dem); rows.forEach(r=>r.dem=0);
+    if(nk+rest) split(nk+rest,dom.length?dom:rows); rows.forEach((r,i)=>r.dem+=keep[i]);
+    dsrc='po'; }
+  else if(sc){ dsrc='scen'; }
+  else { rows.forEach(r=>r.dem=Math.round(r.recent||r.q6/6)); dsrc='recent'; }
+  const al=D.alloc[p]?.[month]; const avail=al?Math.max(0,(al.plan||0)-(al.soh||0)):sc?sc.avail:0;
+  return {rows:rows.sort((a,b)=>b.dem-a.dem||b.q6-a.q6),avail,PL,plm,dm,al,RW,sc,dsrc};
 }
 const aKey=p=>[p,S4.month,chKey()].join('|');
 function aState(ctx,p){ const k=aKey(p); if(!S4.st[k]){ const d=allocDefaults(skuCtx(ctx,p),S4.month); S4.st[k]={rows:d.rows.map(r=>({...r})),avail:d.avail,dfl:d}; } return S4.st[k]; }
@@ -1075,22 +1081,22 @@ function renderAlloc(){
   $('#page').innerHTML=prodBar({alloc:true})+`<div class="ph"><div><div class="eyebrow">TỐI ƯU PHÂN BỔ · ${B.syn?'NGOÀI TOP 10':'TOP 10 · HẠNG '+B.rank} · CUNG • CẦU • HIỆU QUẢ</div><h1>${esc(bodyLab(B))}${G?` · ${esc(G.name)}`:''} · ${mLab(S4.month)}/${S4.month.slice(2,4)}</h1>
      <p class="sub">Nikon phân bổ theo mã SKU → mỗi SKU nhập số máy có sẵn ở bảng dưới, hệ thống tự chia cho khách có lãi/máy cao nhất. Bấm một dòng SKU để xem chi tiết. Giá, FCA, rebate mặc định = số thực tế bình quân 3 tháng gần nhất của từng khách (cùng nguồn các tab khác).</p></div></div>
    <div class="card cfbar" style="display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap">
-     <label class="pf" style="flex:none"><span>Tháng phân bổ</span><select id="a4m">${months.map(m=>`<option value="${m}" ${m===S4.month?'selected':''}>${mLab(m)}/${m.slice(2,4)}</option>`).join('')}</select></label>
+     <label class="pf" style="flex:none"><span>Tháng phân bổ</span><select id="a4m">${months.map(m=>{ const po=skus.reduce((t,k)=>t+(D.demand[k]?.[m]?.tot||0),0), al=skus.reduce((t,k)=>t+(D.alloc[k]?.[m]?((D.alloc[k][m].plan||0)-(D.alloc[k][m].soh||0)):0),0); return `<option value="${m}" ${m===S4.month?'selected':''}>${mLab(m)}/${m.slice(2,4)} · PO ${fmt(po)} · Nikon ${fmt(al)}</option>`; }).join('')}</select></label>
      <label class="chk" aria-pressed="${S4.force}" style="--cc:#2563EB;height:40px" ><input type="checkbox" id="a4f" ${S4.force?'checked':''} style="display:none"><i></i><b>Giao hết hàng có sẵn</b><small>kể cả khách lỗ — ưu tiên khách lỗ ít nhất</small></label>
      <button class="btn" type="button" id="a4resetAll" style="margin-left:auto">Khôi phục tất cả theo dữ liệu</button></div>
-   <div class="card pc"><h3 class="ct">Nguồn hàng theo SKU · ${SK.length} mã</h3><p class="cs">Sửa cột “Có sẵn” để thử số máy khác. Có sẵn mặc định = số Nikon phân bổ trong tháng (Allocation_Inputs nếu có). Nhu cầu mặc định = Monthly PO chia theo tỷ trọng mua gần nhất.</p>
-    <div class="tbl-wrap"><table class="t num tbig" id="skT"><thead><tr><th style="text-align:left">SKU</th><th style="text-align:left">Tên</th><th>PO mình đặt</th><th>Nikon phân bổ</th><th>Có sẵn</th><th>Nhu cầu</th><th>Thiếu / dư</th><th>Giao (tối ưu)</th><th>Lãi dự kiến</th><th>Lãi/máy</th><th>Hơn chia theo nhu cầu</th></tr></thead><tbody>
-    ${SK.map(x=>{ const g=(+x.st.avail||0)-x.o.dem; return `<tr class="skr" data-sk="${esc(x.k)}" aria-selected="${x.k===p}"><td style="text-align:left"><b>${esc(x.k)}</b></td><td style="text-align:left" class="muted">${esc((PN[x.k]||'').replace(/Digital Camera\s*/i,'').slice(0,46))}</td><td>${D.demand[x.k]?.[S4.month]?.tot!=null?fmt(D.demand[x.k][S4.month].tot):'–'}</td><td>${x.al?fmt((x.al.plan||0)-(x.al.soh||0)):'–'}</td>
+   <div class="card pc"><h3 class="ct">Nguồn hàng theo SKU · ${SK.length} mã</h3><p class="cs">Sửa cột “Có sẵn” để thử số máy khác. Có sẵn mặc định = số Nikon phân bổ trong tháng (Allocation_Inputs nếu có). Nhu cầu = PO tháng đó (Xuất → khách Wholesales, NKD → khách trong nước), chia theo tỷ trọng mua gần nhất.</p>
+    <div class="tbl-wrap"><table class="t num tbig" id="skT"><thead><tr><th style="text-align:left">SKU</th><th style="text-align:left">Tên</th><th>PO mình đặt</th><th>Nikon phân bổ</th><th>Đáp ứng PO</th><th>Có sẵn</th><th>Nhu cầu</th><th>Thiếu / dư</th><th>Giao (tối ưu)</th><th>Lãi dự kiến</th><th>Lãi/máy</th><th>Hơn chia theo nhu cầu</th></tr></thead><tbody>
+    ${SK.map(x=>{ const g=(+x.st.avail||0)-x.o.dem; return `<tr class="skr" data-sk="${esc(x.k)}" aria-selected="${x.k===p}"><td style="text-align:left"><b>${esc(x.k)}</b></td><td style="text-align:left" class="muted">${esc((PN[x.k]||'').replace(/Digital Camera\s*/i,'').slice(0,46))}</td><td>${D.demand[x.k]?.[S4.month]?.tot!=null?fmt(D.demand[x.k][S4.month].tot):'–'}</td><td>${x.al?fmt((x.al.plan||0)-(x.al.soh||0)):'–'}</td><td>${(()=>{const po=D.demand[x.k]?.[S4.month]?.tot, a=x.al?(x.al.plan||0)-(x.al.soh||0):null; return po&&a!=null?`<span class="${a/po>=1?'pos':a/po>=.7?'':'neg'}">${pct(a/po,0)}</span>`:'–';})()}</td>
       <td><input type="number" min="0" data-av="${esc(x.k)}" value="${x.st.avail}"></td><td>${fmt(x.o.dem)}</td><td class="${g<0?'neg':g>0?'pos':''}">${g<0?'−'+fmt(-g):g>0?'+'+fmt(g):'0'}</td><td><b>${fmt(x.o.alloc)}</b></td><td class="${cls(x.o.con)}"><b>${sgn(x.o.con,0)}</b></td><td>${sgn(x.o.alloc?x.o.con/x.o.alloc:null)}</td><td class="${cls(x.o.con-x.pd.con)}">${sgn(x.o.con-x.pd.con,0)}</td></tr>`; }).join('')}</tbody>
-    ${SK.length>1?`<tfoot><tr><td style="text-align:left" colspan="2"><b>Tổng ${esc(bodyLab(B))}${G?' · '+esc(G.name):''}</b></td><td>${fmt(T.po)}</td><td>${fmt(T.plan-T.soh)}</td><td><b>${fmt(T.av)}</b></td><td>${fmt(T.dem)}</td><td class="${T.av-T.dem<0?'neg':'pos'}">${T.av-T.dem<0?'−'+fmt(T.dem-T.av):'+'+fmt(T.av-T.dem)}</td><td><b>${fmt(T.alloc)}</b></td><td class="${cls(T.con)}"><b>${sgn(T.con,0)}</b></td><td>${sgn(T.alloc?T.con/T.alloc:null)}</td><td class="${cls(T.con-T.pd)}">${sgn(T.con-T.pd,0)}</td></tr></tfoot>`:''}</table></div></div>
+    ${SK.length>1?`<tfoot><tr><td style="text-align:left" colspan="2"><b>Tổng ${esc(bodyLab(B))}${G?' · '+esc(G.name):''}</b></td><td>${fmt(T.po)}</td><td>${fmt(T.plan-T.soh)}</td><td>${T.po?pct((T.plan-T.soh)/T.po,0):'–'}</td><td><b>${fmt(T.av)}</b></td><td>${fmt(T.dem)}</td><td class="${T.av-T.dem<0?'neg':'pos'}">${T.av-T.dem<0?'−'+fmt(T.dem-T.av):'+'+fmt(T.av-T.dem)}</td><td><b>${fmt(T.alloc)}</b></td><td class="${cls(T.con)}"><b>${sgn(T.con,0)}</b></td><td>${sgn(T.alloc?T.con/T.alloc:null)}</td><td class="${cls(T.con-T.pd)}">${sgn(T.con-T.pd,0)}</td></tr></tfoot>`:''}</table></div></div>
    <div class="ph" style="margin-top:8px"><div><div class="eyebrow">CHI TIẾT SKU</div><h2 style="margin:2px 0">${esc(p)} <small class="muted" style="font-weight:500;font-size:14px">${esc(PN[p]||'')}</small></h2></div></div>
    <div class="card cfbar" style="display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap">
      <label class="pf" style="flex:none"><span>Số máy có để phân bổ · ${esc(p)}</span><input type="number" id="a4a" min="0" value="${ST.avail}" class="bigin"></label>
-     <div class="cs" style="margin:0 0 6px">Mặc định = ${dfl.sc?'Allocation_Inputs':dfl.al?`Nikon phân bổ ${fmt((dfl.al.plan||0)-(dfl.al.soh||0))}`:'0 (tháng này chưa có KH phân bổ trong file — nhập số máy để thử)'} · nhu cầu mặc định = ${dfl.sc?'Allocation_Inputs':dfl.dm&&(dfl.dm.exp||dfl.dm.nkd)?`Monthly PO (Xuất ${fmt(dfl.dm.exp||0)} · NKD ${fmt(dfl.dm.nkd||0)}) chia theo tỷ trọng mua gần nhất`:'SL TB/tháng gần nhất của từng khách'}.</div>
+     <div class="cs" style="margin:0 0 6px">Mặc định = ${dfl.al?`Nikon phân bổ ${fmt((dfl.al.plan||0)-(dfl.al.soh||0))}`:dfl.sc?'Allocation_Inputs':'0 (tháng này chưa có KH phân bổ trong file — nhập số máy để thử)'} · nhu cầu = ${dfl.dsrc==='po'?`<b>PO tháng ${mLab(S4.month)}: ${fmt(dfl.dm.tot)} máy</b> (Xuất ${fmt(dfl.dm.exp||0)} → khách Wholesales · NKD ${fmt(dfl.dm.nkd||0)} → khách trong nước), chia theo tỷ trọng mua gần nhất`:dfl.dsrc==='scen'?'Allocation_Inputs':'chưa có PO tháng này → SL TB/tháng gần nhất của từng khách'}.</div>
      <button class="btn" type="button" id="a4reset" style="margin-left:auto">Khôi phục mã này</button></div>
    <div class="grid kpis">
     <div class="card kpi"><div class="l">Có để phân bổ</div><div class="v num">${fmt(+ST.avail)}</div><div class="s">${dfl.PL?`bảng giá ${mLab(dfl.plm)}: Gross ${usd(dfl.PL[0])}`:'chưa có bảng giá'}</div></div>
-    <div class="card kpi"><div class="l">Tổng nhu cầu</div><div class="v num">${fmt(O.dem)}</div><div class="s">${R.filter(r=>+r.dem>0).length} khách có nhu cầu</div></div>
+    <div class="card kpi"><div class="l">${dfl.dsrc==='po'?'Nhu cầu theo PO':'Tổng nhu cầu'}</div><div class="v num">${fmt(O.dem)}</div><div class="s">${dfl.dsrc==='po'&&O.dem!==dfl.dm.tot?`PO ${fmt(dfl.dm.tot)} · đã sửa tay · `:''}${R.filter(r=>+r.dem>0).length} khách có nhu cầu</div></div>
     <div class="card kpi"><div class="l">${gap<0?'Thiếu':'Dư'}</div><div class="v num ${gap<0?'neg':'pos'}">${fmt(Math.abs(gap))}</div><div class="s">đáp ứng ${pct(O.dem?O.alloc/O.dem:null,0)} · đã giao ${fmt(O.alloc)}</div></div>
     <div class="card kpi hl"><div class="l">Lãi dự kiến (tối ưu)</div><div class="v num ${cls(O.con)}">${sgn(O.con,0)}</div><div class="s">doanh thu ${kusd(O.rev)} · ${sgn(O.alloc?O.con/O.alloc:null)}/máy</div></div>
     <div class="card kpi"><div class="l">Hơn chia theo nhu cầu</div><div class="v num ${cls(O.con-PD.con)}">${sgn(O.con-PD.con,0)}</div><div class="s">hơn giữ tỷ trọng: ${sgn(O.con-PS.con,0)}</div></div>

@@ -1,5 +1,8 @@
 # VI -> EN phrase dictionary for the dashboard (applied longest-first on rendered text)
 D = [
+("Nhu cầu = PO tháng đó (Xuất → khách Wholesales, NKD → khách trong nước), chia theo tỷ trọng mua gần nhất.","Demand = that month's PO (Export → Wholesales customers, NKD → domestic customers), split by recent purchase mix."),
+("chưa có PO tháng này → SL TB/tháng gần nhất của từng khách","no PO this month → each customer's recent avg units/month"),("khách trong nước","domestic customers"),("→ khách Wholesales","→ Wholesales customers"),
+("Nhu cầu theo PO","Demand from PO"),("Đáp ứng PO","PO fill rate"),("đã sửa tay","edited"),("nhu cầu =","demand ="),("PO tháng","PO for"),
 ("PO = file Monthly PO gửi hãng · Nikon phân bổ = hàng hãng phân bổ trong tháng (file Allocation Plan, không tính tồn kho) · Đáp ứng = Nikon phân bổ ÷ PO · Chênh lệch = Nikon phân bổ − PO (đỏ = hãng giao thiếu so với PO).","PO = Monthly PO sent to Nikon · Nikon allocation = units Nikon allocated this month (Allocation Plan file, excl. stock) · Fill rate = allocation ÷ PO · Gap = allocation − PO (red = Nikon short vs PO)."),
 ("Có sẵn mặc định = số Nikon phân bổ trong tháng (Allocation_Inputs nếu có).","Default available = Nikon's allocation for the month (Allocation_Inputs if present)."),
 ("PO và phân bổ của Nikon","PO vs Nikon allocation"),("PO mình đặt","Our PO"),("Nikon phân bổ","Nikon allocation"),("Monthly PO VHE gửi hãng","Monthly PO VHE sends to Nikon"),("Allo1…Allo5 trong file Allocation Plan (không tính tồn kho)","Allo1…Allo5 in the Allocation Plan file (excl. stock)"),("Đáp ứng","Fill rate"),
